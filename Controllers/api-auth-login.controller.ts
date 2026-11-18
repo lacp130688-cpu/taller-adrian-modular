@@ -23,6 +23,7 @@ import { z } from "zod";
 
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSupabaseAnon } from "@/lib/supabase/server";
 import { ok } from "@/lib/utils/response";
 import { USER_ROLES, type UserRole } from "@/types/api";
@@ -85,6 +86,21 @@ export async function POST(request: NextRequest) {
     }
 
     const { session } = data;
+
+    // Enforce one active session per account: scope `others` keeps the session
+    // just issued and revokes every prior one. A revoked JWT is then rejected
+    // by `getUser` with 401 on the old device's next request, which closes it.
+    // Fail closed: never hand out a session we cannot guarantee is unique.
+    const { error: revokeError } = await getSupabaseAdmin().auth.admin.signOut(
+      session.access_token,
+      "others"
+    );
+
+    if (revokeError !== null) {
+      throw ApiError.internal(
+        "No se pudo cerrar la sesión anterior. Intente iniciar sesión de nuevo."
+      );
+    }
 
     return ok(
       {

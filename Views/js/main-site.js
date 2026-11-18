@@ -263,4 +263,21 @@
     };
     pintarSesion();
 
+    // Si la misma cuenta inicia sesión en otro dispositivo, Supabase revoca
+    // esta sesión: el 401 de /api/auth/me cierra la página automáticamente.
+    if (API.autenticado()) {
+        if (window.__tallerSesionCheck) {
+            clearInterval(window.__tallerSesionCheck);
+        }
+        window.__tallerSesionCheck = setInterval(function () {
+            if (!API.autenticado()) {
+                clearInterval(window.__tallerSesionCheck);
+                return;
+            }
+            // Errores de red se ignoran: sin alerta y sin reintentos.
+            API.get('/api/auth/me', { token: true })
+                .catch(function () { /* el 401 ya cerró la sesión */ });
+        }, 30000);
+    }
+
 })(jQuery);
