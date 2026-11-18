@@ -1,5 +1,19 @@
 # Running locally in Visual Studio Code
 
+## Staging deployment (live)
+
+This copy is deployed separately from the original system. Production was
+NOT touched.
+
+- Frontend: https://taller-adrian-mvc.lacp130688.workers.dev
+- API: https://taller-adrian-api-mvc.lacp130688.workers.dev
+- Source: https://github.com/lacp130688-cpu/taller-adrian-mvc (private)
+
+The staging Workers are deployed with `config/staging.api.wrangler.jsonc`
+and `config/staging.view.wrangler.jsonc`. Because `--config` points inside
+`config/`, Wrangler resolves `main`, `assets.directory` and `$schema`
+relative to that folder, hence the `../` prefixes.
+
 ## 1. Open the right folder
 
 Open **`D:\Edit\taller-adrian-mvc\app`** in VS Code — NOT the parent
