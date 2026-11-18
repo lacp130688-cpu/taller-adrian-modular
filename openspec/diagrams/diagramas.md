@@ -3,7 +3,6 @@
 ```mermaid
 flowchart LR
   cliente["«actor»<br/>Cliente"]
-  administrador["«actor»<br/>Administrador"]
 
   subgraph Sistema["Límite del sistema · Taller Mecánico Adrián"]
     uc1(["Iniciar sesión"])
@@ -18,18 +17,20 @@ flowchart LR
     uc10(["Moderar comentarios"])
   end
 
+  administrador["«actor»<br/>Administrador"]
+
   cliente --- uc1
   cliente --- uc2
   cliente --- uc3
   cliente --- uc4
   cliente --- uc5
 
-  administrador --- uc1
-  administrador --- uc6
-  administrador --- uc7
-  administrador --- uc8
-  administrador --- uc9
-  administrador --- uc10
+  uc1 --- administrador
+  uc6 --- administrador
+  uc7 --- administrador
+  uc8 --- administrador
+  uc9 --- administrador
+  uc10 --- administrador
 ```
 
 ## Clases
