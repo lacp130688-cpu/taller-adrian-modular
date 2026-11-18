@@ -2,67 +2,21 @@
 
 ```mermaid
 flowchart LR
-  subgraph Visitante
-    V1["Alta de cuenta"]
-    V2["Inicio de sesión"]
-    V3["Consultar disponibilidad"]
-    V4["Leer comentarios públicos"]
-  end
+  cliente(["Cliente"])
+  administrador(["Administrador"])
 
-  subgraph Cliente
-    C1["Reservar cita"]
-    C2["Reprogramar cita"]
-    C3["Eliminar cita"]
-    C4["Confirmar cita"]
-    C5["Subir foto de vehículo"]
-    C6["Consultar historial"]
-    C7["Publicar comentario tras 2 citas ATENDIDA"]
-    C8["Gestionar mis vehículos"]
-    C9["Cierre automático de sesión en otro dispositivo"]
-  end
+  cliente --> c1["Iniciar sesión"]
+  cliente --> c2["Reservar una cita"]
+  cliente --> c3["Ver mis citas"]
+  cliente --> c4["Subir foto de mi vehículo"]
+  cliente --> c5["Publicar un comentario"]
 
-  subgraph Administrador
-    A1["Cambiar estado de cita"]
-    A2["Generar orden de servicio"]
-    A3["Generar PDF de recibo"]
-    A4["CRUD de clientes"]
-    A5["CRUD de vehículos"]
-    A6["CRUD de servicios"]
-    A7["CRUD de repuestos e inventario"]
-    A8["Bloquear horarios"]
-    A9["Atender recordatorios de abastecimiento"]
-    A10["Moderar comentarios"]
-  end
-
-  subgraph SupabaseAuth["Supabase/Auth"]
-    S1["Validar JWT ADMIN o CLIENTE"]
-    S2["Revocar sesiones anteriores"]
-  end
-
-  V1 -->|"crea cuenta"| S1
-  V2 -->|"verifica credenciales"| S1
-  V2 -->|"impone"| S2
-  S2 -->|"provoca"| C9
-  V3 -->|"previo a"| C1
-  V4 -->|"alimenta"| C7
-  C1 -->|"requiere"| S1
-  C2 -->|"requiere"| S1
-  C3 -->|"requiere"| S1
-  C4 -->|"requiere"| S1
-  C5 -->|"requiere"| S1
-  C6 -->|"requiere"| S1
-  C7 -->|"requiere"| S1
-  C7 -->|"moderación"| A10
-  A1 -->|"requiere"| S1
-  A2 -->|"requiere"| S1
-  A3 -->|"requiere"| S1
-  A4 -->|"requiere"| S1
-  A5 -->|"requiere"| S1
-  A6 -->|"requiere"| S1
-  A7 -->|"requiere"| S1
-  A8 -->|"requiere"| S1
-  A9 -->|"requiere"| S1
-  A10 -->|"requiere"| S1
+  administrador --> a1["Iniciar sesión"]
+  administrador --> a2["Atender y confirmar citas"]
+  administrador --> a3["Generar orden y recibo PDF"]
+  administrador --> a4["Gestionar clientes y vehículos"]
+  administrador --> a5["Gestionar servicios y repuestos"]
+  administrador --> a6["Moderar comentarios"]
 ```
 
 ## Clases
