@@ -6,7 +6,7 @@
   "lang": "es",
   "dir": "ltr",
   "start_url": "/admin.html",
-  "scope": "/admin.html",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0B2154",
   "theme_color": "#0B2154",
