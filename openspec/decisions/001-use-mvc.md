@@ -1,41 +1,41 @@
-# ADR 001: Use MVC layers with Next.js route adapters
+# ADR 001: Usar capas MVC con adaptadores de rutas de Next.js
 
-**Status:** Accepted.
+**Estado:** Aceptado.
 
-**Decision restated: MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.**
+**Decisión reiterada: las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.**
 
-| Diagram folder | Real location |
-|----------------|---------------|
+| Carpeta del diagrama | Ubicación real |
+|----------------------|----------------|
 | `Controllers/`, `Models/`, `Services/`, `Core/`, `Helpers/`, `Middleware/` | `app/<layer>/` |
-| `Views/` | `app/Views/` — 56-file static View Worker, not React pages; derived from the original frontend; 8 unreferenced assets removed, 4 buttons symmetrized, ids/labels/hooks unchanged; parity verified by tests and build.
-| `routes/` | `app/src/app/api/**/route.ts` — Next.js router, the technical equivalent of `routes/web.php` |
-| `src/` | `app/src/` — only `app/` and `middleware.ts` |
+| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React; derivado del frontend original; 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación. |
+| `routes/` | `app/src/app/api/**/route.ts` — enrutador de Next.js, el equivalente técnico de `routes/web.php` |
+| `src/` | `app/src/` — solo `app/` y `middleware.ts` |
 
-Framework files remain where the toolchain resolves them; no "zero framework files" claim is made.
+Los archivos del framework permanecen donde la cadena de herramientas los resuelve; no se afirma la ausencia total de archivos del framework («cero archivos del framework»).
 
-## Quick path
+## Ruta rápida
 
-1. Keep controllers as the real request/response code.
-2. Keep `route.ts` files at their Next.js paths as thin re-exports.
-3. Keep the original system and its backup untouched.
+1. Mantener los controladores como el código real de solicitud/respuesta.
+2. Mantener los archivos `route.ts` en sus rutas de Next.js como reexportaciones delgadas.
+3. Mantener el sistema original y su respaldo sin modificaciones.
 
-## Details
+## Detalles
 
-| Topic | Decision |
-|-------|----------|
-| Context | The working Next.js 14 API had 50 route handlers, 48 `lib/` files and a separate static View worker. The owner asked for a professional MVC layout. |
-| Decision | Move infrastructure into `Controllers`, `Models`, `Services`, `Core`, `Helpers`, `Middleware` and `Views`; leave `app/src/app/api/**/route.ts` as adapters. |
-| Why controllers are real code | HTTP request parsing, auth checks and response construction already lived in route handlers. Copying them byte-for-byte preserves behavior. |
-| Why adapters must remain | Next.js App Router derives public URLs from the physical `app/src/app/api/**/route.ts` paths. Moving a handler to `app/Controllers/` changes its URL; leaving a `route.ts` that re-exports keeps the URL and the export set intact. |
-| Why the original is untouched | The owner required a separate restructured copy. All work happened under `taller-adrian-mvc`; `taller-adrian` and `respaldo/taller-adrian` were only read for verification. |
-| Consequence | Legacy `@/lib/...` imports still resolve through explicit TypeScript aliases, so no import text had to change. |
-| Rejected alternative | Physically moving route handlers into `Controllers/` and deleting `app/src/app/api/**` would break all 50 URLs. |
+| Tema | Decisión |
+|------|----------|
+| Contexto | La API funcional de Next.js 14 tenía 50 manejadores de rutas, 48 archivos en `lib/` y un View worker estático separado. El propietario solicitó una disposición MVC profesional. |
+| Decisión | Trasladar la infraestructura a `Controllers`, `Models`, `Services`, `Core`, `Helpers`, `Middleware` y `Views`; dejar `app/src/app/api/**/route.ts` como adaptadores. |
+| Por qué los controladores son código real | El análisis de solicitudes HTTP, las comprobaciones de autenticación y la construcción de respuestas ya estaban en los manejadores de rutas. Copiarlos byte a byte preserva el comportamiento. |
+| Por qué los adaptadores deben permanecer | El App Router de Next.js deriva las URL públicas de las rutas físicas `app/src/app/api/**/route.ts`. Mover un manejador a `app/Controllers/` cambiaría su URL; dejar un `route.ts` que reexporta mantiene intactas la URL y la exportación. |
+| Por qué el original no se modificó | El propietario exigió una copia reestructurada separada. Todo el trabajo se realizó en `taller-adrian-mvc`; `taller-adrian` y `respaldo/taller-adrian` solo se leyeron para verificación. |
+| Consecuencia | Las importaciones heredadas `@/lib/...` siguen resolviéndose mediante alias explícitos de TypeScript, por lo que no fue necesario cambiar ningún texto de importación. |
+| Alternativa rechazada | Mover físicamente los manejadores de rutas a `Controllers/` y eliminar `app/src/app/api/**` rompería las 50 URL. |
 
-## Checklist
+## Lista de verificación
 
-- [ ] 50 controllers and 50 adapters verified.
-- [ ] Original and backup verified byte-identical after both phases; the derived `app/Views/` (56 files) is not byte-identical (8 unreferenced assets removed, 4 buttons symmetrized; ids, labels and JS hooks unchanged; parity verified by tests and build).
+- [ ] 50 controladores y 50 adaptadores verificados.
+- [ ] El original y el respaldo se verificaron como idénticos byte a byte tras ambas fases; el `app/Views/` derivado (56 archivos) no es idéntico byte a byte (8 recursos sin referencias eliminados, 4 botones simetrizados; ids, etiquetas y hooks de JS sin cambios; paridad verificada mediante pruebas y compilación).
 
-## Next step
+## Siguiente paso
 
-Read `app/openspec/diagrams/architecture.md` for the current layer map and toolchain adapters. All seven layers live at the root of `app/`; `app/` remains the Next.js project root for toolchain files, and `src/` contains only the `app/` router and the `middleware.ts` adapter. The former `routes/` documentation folder was folded into `app/openspec/api/endpoints.md`, and `vendor/` was deleted because Composer concepts do not apply to this Next.js/JS project.
+Consulte `app/openspec/diagrams/architecture.md` para conocer el mapa de capas actual y los adaptadores de la cadena de herramientas. Las siete capas están en la raíz de `app/`; `app/` sigue siendo la raíz del proyecto Next.js para los archivos de herramientas, y `src/` contiene solo el enrutador `app/` y el adaptador `middleware.ts`. La antigua carpeta de documentación `routes/` se incorporó a `app/openspec/api/endpoints.md`, y `vendor/` se eliminó porque los conceptos de Composer no aplican a este proyecto de Next.js/JS.

@@ -1,51 +1,51 @@
-# API contract summary
+# Resumen del contrato de API
 
-**MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** Fifty endpoints are grouped below by resource. Every path is backed by a thin `route.ts` adapter under `app/src/app/api/**` and a controller under `app/Controllers/`. The endpoint-to-controller map at the end replaces the removed `app/routes/` folder.
+**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** Cincuenta endpoints se agrupan a continuación por recurso. Cada ruta cuenta con un adaptador delgado `route.ts` en `app/src/app/api/**` y un controlador en `app/Controllers/`. El mapa de endpoints a controladores al final reemplaza la carpeta `app/routes/` eliminada.
 
-| Diagram folder | Real location |
-|----------------|---------------|
-| `Controllers/` | `app/Controllers/` — 50 real handlers. |
-| `routes/` | `app/src/app/api/**/route.ts` — the Next.js router, the technical equivalent of `routes/web.php`. |
-| `Views/` | `app/Views/` — 56-file static View Worker, not React pages; derived from the original frontend; 8 unreferenced assets removed, 4 buttons symmetrized, ids/labels/hooks unchanged; parity verified by tests and build.
-| `src/` | `app/src/` — only `app/` and `middleware.ts`. |
+| Carpeta del diagrama | Ubicación real |
+|----------------------|----------------|
+| `Controllers/` | `app/Controllers/` — 50 manejadores reales. |
+| `routes/` | `app/src/app/api/**/route.ts` — el enrutador de Next.js, el equivalente técnico de `routes/web.php`. |
+| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React; derivado del frontend original; 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación. |
+| `src/` | `app/src/` — solo `app/` y `middleware.ts`. |
 
-## Quick path
+## Ruta rápida
 
-1. Find the resource group and its method set.
-2. Use the endpoint-to-controller map to locate the real handler.
-3. Expect the shared response envelope described below.
+1. Ubique el grupo de recursos y su conjunto de métodos.
+2. Use el mapa de endpoints a controladores para localizar el manejador real.
+3. Espere la envoltura de respuesta compartida que se describe a continuación.
 
-## Details
+## Detalles
 
-| Group | Endpoints | Methods in the group |
-|-------|-----------|----------------------|
+| Grupo | Endpoints | Métodos del grupo |
+|-------|-----------|-------------------|
 | auth | 6 | POST login, register, logout, forgot-password, bootstrap-admin; GET me. |
-| citas | 8 | Collection GET/POST; item GET/PATCH/DELETE; confirmar, estado, pdf, alertas, conteo, disponibilidad. |
-| clientes | 4 | Collection GET/POST; item GET/PATCH/DELETE; me GET/PATCH. |
-| comentarios | 2 | Collection GET/POST; item DELETE. |
-| consumos | 1 | Item PATCH/DELETE. |
-| horarios-bloqueados | 4 | Collection GET/POST; item GET/PATCH/DELETE; conflictos GET; abastecimiento GET/POST. |
-| inventario | 5 | Collection GET; entradas POST; salidas POST; movimientos GET; stock item GET. |
-| mis-citas | 3 | Collection GET/POST; item GET/PATCH/DELETE; confirmar POST. |
-| mis-vehiculos | 3 | Collection GET/POST; item GET/PATCH/DELETE; historial GET. |
-| repuestos | 3 | Collection GET/POST; item GET/PATCH/DELETE; movimientos GET. |
-| servicios | 7 | Collection GET/POST; item GET/PATCH/DELETE; concluir, reabrir, recibo, costo; consumos GET/POST. |
-| vehiculos | 4 | Collection GET/POST; item GET/PATCH/DELETE; foto POST/DELETE; historial GET. |
+| citas | 8 | Colección GET/POST; elemento GET/PATCH/DELETE; confirmar, estado, pdf, alertas, conteo, disponibilidad. |
+| clientes | 4 | Colección GET/POST; elemento GET/PATCH/DELETE; me GET/PATCH. |
+| comentarios | 2 | Colección GET/POST; elemento DELETE. |
+| consumos | 1 | Elemento PATCH/DELETE. |
+| horarios-bloqueados | 4 | Colección GET/POST; elemento GET/PATCH/DELETE; conflictos GET; abastecimiento GET/POST. |
+| inventario | 5 | Colección GET; entradas POST; salidas POST; movimientos GET; elemento de stock GET. |
+| mis-citas | 3 | Colección GET/POST; elemento GET/PATCH/DELETE; confirmar POST. |
+| mis-vehiculos | 3 | Colección GET/POST; elemento GET/PATCH/DELETE; historial GET. |
+| repuestos | 3 | Colección GET/POST; elemento GET/PATCH/DELETE; movimientos GET. |
+| servicios | 7 | Colección GET/POST; elemento GET/PATCH/DELETE; concluir, reabrir, recibo, costo; consumos GET/POST. |
+| vehiculos | 4 | Colección GET/POST; elemento GET/PATCH/DELETE; foto POST/DELETE; historial GET. |
 
-Response envelopes, from `README.md`:
+Envolturas de respuesta, según `README.md`:
 
-| Outcome | Shape |
-|---------|-------|
-| Success | `{ success, data, message }` |
+| Resultado | Forma |
+|-----------|-------|
+| Éxito | `{ success, data, message }` |
 | Error | `{ success, error: { code, message, details } }` |
 
-Authentication uses a JWT in the `Authorization` header. `app/src/middleware.ts` re-exports the CORS and fixed-window rate-limit middleware from `app/Middleware/middleware.ts`, which runs before dispatch.
+La autenticación utiliza un JWT en la cabecera `Authorization`. `app/src/middleware.ts` reexporta el middleware de CORS y de limitación de velocidad por ventana fija de `app/Middleware/middleware.ts`, que se ejecuta antes del despacho.
 
-## Endpoint-to-controller map
+## Mapa de endpoints a controladores
 
-Derived from the current `app/src/app/api/**/route.ts` exports. `[id]` is a Next.js dynamic segment. There are 50 adapters and 50 controllers.
+Derivado de las exportaciones actuales de `app/src/app/api/**/route.ts`. `[id]` es un segmento dinámico de Next.js. Hay 50 adaptadores y 50 controladores.
 
-| Controller | Endpoint | Methods |
+| Controlador | Endpoint | Métodos |
 |---|---|---|
 | `app/Controllers/api-auth-bootstrap-admin.controller.ts` | `/api/auth/bootstrap-admin` | POST |
 | `app/Controllers/api-auth-forgot-password.controller.ts` | `/api/auth/forgot-password` | POST |
@@ -98,12 +98,12 @@ Derived from the current `app/src/app/api/**/route.ts` exports. `[id]` is a Next
 | `app/Controllers/api-vehiculos-id.controller.ts` | `/api/vehiculos/[id]` | GET, PATCH, DELETE |
 | `app/Controllers/api-vehiculos.controller.ts` | `/api/vehiculos` | GET, POST |
 
-## Checklist
+## Lista de verificación
 
-- [ ] Group counts add up to 50 endpoints.
-- [ ] The endpoint-to-controller map has 50 rows and no duplicate controller name.
-- [ ] No credentials or tokens are documented here.
+- [ ] Los recuentos por grupo suman 50 endpoints.
+- [ ] El mapa de endpoints a controladores tiene 50 filas y ningún nombre de controlador duplicado.
+- [ ] Aquí no se documentan credenciales ni tokens.
 
-## Next step
+## Siguiente paso
 
-Read `app/openspec/specs/README.md` for the behavior behind these endpoints.
+Consulte `app/openspec/specs/README.md` para conocer el comportamiento detrás de estos endpoints.

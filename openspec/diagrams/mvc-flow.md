@@ -1,52 +1,52 @@
-# MVC request flow
+# Flujo de solicitudes MVC
 
-**MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** Every `/api/*` call passes through the thin route adapter before reaching the controller that holds the original handler code.
+**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** Todas las llamadas `/api/*` pasan por el adaptador delgado de rutas antes de llegar al controlador que contiene el código original del manejador.
 
-| Diagram folder | Real location |
-|----------------|---------------|
-| `Views/` | `app/Views/` — the 56-file static View Worker, not React pages. Derived from the original frontend; 8 unreferenced assets removed and 4 auth/hero/citas buttons given symmetric padding; all functionality, ids, labels and JS hooks unchanged. Functional parity verified by full test suite and build.
-| `Middleware/` | `app/Middleware/middleware.ts`, reached through the `app/src/middleware.ts` adapter. |
-| `routes/` | `app/src/app/api/**/route.ts` — the Next.js router, the technical equivalent of `routes/web.php`. |
+| Carpeta del diagrama | Ubicación real |
+|----------------------|----------------|
+| `Views/` | `app/Views/` — el View Worker estático de 56 archivos, no páginas React. Derivado del frontend original; 8 recursos sin referencias eliminados y 4 botones de auth/hero/citas con relleno simétrico; todas las funcionalidades, ids, etiquetas y hooks de JS permanecen sin cambios. La paridad funcional se verificó con la suite completa de pruebas y la compilación. |
+| `Middleware/` | `app/Middleware/middleware.ts`, al que se accede mediante el adaptador `app/src/middleware.ts`. |
+| `routes/` | `app/src/app/api/**/route.ts` — el enrutador de Next.js, el equivalente técnico de `routes/web.php`. |
 | `Controllers/`, `Services/`, `Models/`, `Core/`, `Helpers/` | `app/<layer>/`. |
 
-## Quick path
+## Ruta rápida
 
-1. `app/Views/` sends `fetch` with `Authorization: Bearer <JWT>` and `Content-Type: application/json`.
-2. `app/src/middleware.ts` re-exports the CORS and rate-limit middleware from `app/Middleware/middleware.ts`.
-3. The adapter re-exports the controller's `GET`, `POST`, `PATCH` or `DELETE`.
-4. The response envelope is produced by the shared helpers.
+1. `app/Views/` envía `fetch` con `Authorization: Bearer <JWT>` y `Content-Type: application/json`.
+2. `app/src/middleware.ts` reexporta el middleware de CORS y de limitación de velocidad de `app/Middleware/middleware.ts`.
+3. El adaptador reexporta el `GET`, `POST`, `PATCH` o `DELETE` del controlador.
+4. La envoltura de respuesta la producen las utilidades compartidas.
 
-## Details
+## Detalles
 
 ```mermaid
 sequenceDiagram
-  participant V as Views worker
+  participant V as worker de Views
   participant MW as Middleware
-  participant R as route.ts adapter
-  participant C as Controller
-  participant S as Service
-  participant M as Model repository
+  participant R as adaptador route.ts
+  participant C as Controlador
+  participant S as Servicio
+  participant M as repositorio del modelo
   participant DB as Supabase
 
   V->>MW: /api/* (Authorization JWT)
-  MW->>MW: CORS headers, fixed-window rate limit
-  MW->>R: Next.js dispatch
-  R->>C: re-exported handler
-  C->>S: validated input
-  S->>M: repository call
+  MW->>MW: cabeceras CORS, limitación de velocidad por ventana fija
+  MW->>R: despacho de Next.js
+  R->>C: manejador reexportado
+  C->>S: entrada validada
+  S->>M: llamada al repositorio
   M->>DB: PostgREST / Auth / Storage
-  DB-->>M: rows or error
-  M-->>S: typed data
-  S-->>C: domain result
-  C-->>R: success or error response
-  R-->>V: JSON envelope
+  DB-->>M: filas o error
+  M-->>S: datos tipados
+  S-->>C: resultado de dominio
+  C-->>R: respuesta de éxito o error
+  R-->>V: envoltura JSON
 ```
 
-## Checklist
+## Lista de verificación
 
-- [ ] Auth checks remain in controllers and Core helpers.
-- [ ] Response shapes are unchanged from phase 1.
+- [ ] Las comprobaciones de autenticación permanecen en los controladores y en las utilidades de Core.
+- [ ] Las formas de las respuestas no han cambiado desde la fase 1.
 
-## Next step
+## Siguiente paso
 
-Open `app/Controllers/api-citas.controller.ts` as a representative controller.
+Abra `app/Controllers/api-citas.controller.ts` como controlador representativo.

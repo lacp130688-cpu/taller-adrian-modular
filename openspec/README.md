@@ -1,40 +1,41 @@
-# OpenSpec index
+# Índice de OpenSpec
 
-**MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** This tree documents the current Taller Adrian system: a Next.js 14 API on Cloudflare Workers, Supabase persistence and a standalone static View worker. It contains no PHP assumptions and no invented features. Paths inside this tree are relative to `taller-adrian-mvc/`; the API project root is `app/`, the MVC layers sit at its root, and `src/` holds only `app/` (the router) and `middleware.ts` (the adapter). The former `app/routes/` docs were folded into `api/endpoints.md`, and `app/vendor/` was deleted; toolchain files with fixed names remain at `app/`.
+**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** Este árbol documenta el sistema actual de Taller Adrian: una API de Next.js 14 sobre Cloudflare Workers, persistencia en Supabase y un View Worker estático independiente. No contiene supuestos sobre PHP ni funcionalidades inventadas. Las rutas de este árbol son relativas a `taller-adrian-mvc/`; la raíz del proyecto de API es `app/`, las capas MVC se encuentran en su raíz y `src/` contiene solo `app/` (el enrutador) y `middleware.ts` (el adaptador). Los documentos anteriores de `app/routes/` se incorporaron a `api/endpoints.md`, y `app/vendor/` se eliminó; los archivos de herramientas con nombres fijos permanecen en `app/`.
 
-| Diagram folder | Real location |
-|----------------|---------------|
+| Carpeta del diagrama | Ubicación real |
+|----------------------|----------------|
 | `Controllers/`, `Models/`, `Services/`, `Core/`, `Helpers/`, `Middleware/` | `app/<layer>/` |
-| `Views/` | `app/Views/` — 56-file static View Worker, not React pages; derived from the original frontend; 8 unreferenced assets removed, 4 buttons symmetrized, ids/labels/hooks unchanged; parity verified by tests and build.
-| `routes/` | `app/src/app/api/**/route.ts` — Next.js router, the technical equivalent of `routes/web.php` |
-| `src/` | `app/src/` — only `app/` and `middleware.ts` |
+| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React; derivado del frontend original; 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación. |
+| `routes/` | `app/src/app/api/**/route.ts` — enrutador de Next.js, el equivalente técnico de `routes/web.php` |
+| `src/` | `app/src/` — solo `app/` y `middleware.ts` |
 
-Framework files are not omitted or denied: see `diagrams/architecture.md` for the full list.
+Los archivos del framework no se omiten ni se niegan: consulte `diagrams/architecture.md` para la lista completa.
 
-## Quick path
+## Ruta rápida
 
-1. Start with [diagrams/architecture.md](diagrams/architecture.md) for the layer map.
-2. Follow [diagrams/mvc-flow.md](diagrams/mvc-flow.md) for a request.
-3. Use [api/endpoints.md](api/endpoints.md) and [database/schema.md](database/schema.md) for contracts.
-4. Read [decisions/001-use-mvc.md](decisions/001-use-mvc.md) for the layout rationale.
+1. Comience con [diagrams/architecture.md](diagrams/architecture.md) para conocer el mapa de capas.
+2. Siga [diagrams/mvc-flow.md](diagrams/mvc-flow.md) para recorrer una solicitud.
+3. Use [api/endpoints.md](api/endpoints.md) y [database/schema.md](database/schema.md) para los contratos.
+4. Lea [decisions/001-use-mvc.md](decisions/001-use-mvc.md) para conocer la justificación de la disposición.
 
-## Details
+## Detalles
 
-| Path | Contents |
-|------|----------|
-| `diagrams/` | Architecture, request flow and deployment diagrams. |
-| `specs/` | Feature notes derived from existing code. |
-| `api/` | Endpoint groups and response envelope. |
-| `database/` | Entity overview pointing to migrations. |
-| `decisions/` | Architecture decision records. |
-| `requirements/` | Functional requirements derived from existing features. |
-| `changelog/` | Restructure history. |
+| Ruta | Contenido |
+|------|-----------|
+| `diagrams/` | Diagramas de arquitectura, flujo de solicitudes y despliegue. |
+| [diagrams/diagramas.md](diagrams/diagramas.md) | Diagramas de caso de uso, clases, base de datos, componentes y secuencia. |
+| `specs/` | Notas sobre funcionalidades derivadas del código existente. |
+| `api/` | Grupos de endpoints y envoltura de respuestas. |
+| `database/` | Resumen de entidades con referencias a las migraciones. |
+| `decisions/` | Registros de decisiones de arquitectura. |
+| `requirements/` | Requisitos funcionales derivados de las funcionalidades existentes. |
+| `changelog/` | Historial de la reestructuración. |
 
-## Checklist
+## Lista de verificación
 
-- [ ] Every statement is traceable to code, config or migrations in this repository.
-- [ ] No secrets appear in this tree.
+- [ ] Cada afirmación puede rastrearse hasta el código, la configuración o las migraciones de este repositorio.
+- [ ] No aparecen secretos en este árbol.
 
-## Next step
+## Siguiente paso
 
-Open `app/openspec/specs/README.md` for the implemented feature list.
+Abra `app/openspec/specs/README.md` para consultar la lista de funcionalidades implementadas.

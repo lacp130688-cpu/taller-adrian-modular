@@ -1,27 +1,27 @@
-# Implemented feature notes
+# Notas sobre funcionalidades implementadas
 
-**MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** These notes describe behavior that already exists in the code. They are not new requirements. Controllers and services referenced below live in `app/Controllers/` and `app/Services/`; `app/src/app/` is the Next.js router (the technical equivalent of `routes/web.php`), and `app/Views/` is the 56-file static View Worker, derived from the original frontend; 8 unreferenced assets removed, 4 buttons symmetrized, ids/labels/hooks unchanged; parity verified by tests and build; not React pages.
+**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** Estas notas describen comportamientos que ya existen en el código. No son requisitos nuevos. Los controladores y servicios mencionados a continuación están en `app/Controllers/` y `app/Services/`; `app/src/app/` es el enrutador de Next.js (el equivalente técnico de `routes/web.php`), y `app/Views/` es el View Worker estático derivado del frontend original; 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación; no son páginas React.
 
-## Quick path
+## Ruta rápida
 
-1. Trace a feature through its controller and service.
-2. Use `app/openspec/api/endpoints.md` for paths and methods.
-3. Use `app/openspec/database/schema.md` for the entities involved.
+1. Rastree una funcionalidad a través de su controlador y su servicio.
+2. Use `app/openspec/api/endpoints.md` para las rutas y los métodos.
+3. Use `app/openspec/database/schema.md` para las entidades implicadas.
 
-## Details
+## Detalles
 
-| Feature | Existing evidence | Summary |
-|---------|-------------------|---------|
-| Appointment confirmation | `api-citas-id-confirmar.controller.ts`, `api-mis-citas-id-confirmar.controller.ts`, `CitaService.confirmar` / `confirmarDeCliente` | Admin and customer routes confirm an existing appointment through the service. |
-| Future-date guard | `CitaService`, `ServicioService`, `HorarioBloqueadoService` | Attending a future-dated appointment and concluding a service order with a future date are rejected; agenda blocks require a current or future date. |
-| Availability blocking | `api-citas-disponibilidad.controller.ts`, `api-horarios-bloqueados.controller.ts`, `api-horarios-bloqueados-abastecimiento.controller.ts` | A day's free slots are computed from existing appointments and blocked hours; admin endpoints manage blocks and supply reminders. |
-| Notices | `api-citas-alertas.controller.ts`, `api-comentarios.controller.ts`, `ComentarioService` | Appointment alerts are available to admins; customer comments are public reads with authenticated creation and admin deletion. |
+| Funcionalidad | Evidencia existente | Resumen |
+|---------------|---------------------|---------|
+| Confirmación de citas | `api-citas-id-confirmar.controller.ts`, `api-mis-citas-id-confirmar.controller.ts`, `CitaService.confirmar` / `confirmarDeCliente` | Las rutas de administrador y de cliente confirman una cita existente mediante el servicio. |
+| Protección contra fechas futuras | `CitaService`, `ServicioService`, `HorarioBloqueadoService` | Se rechazan la asistencia a una cita con fecha futura y la conclusión de una orden de servicio con fecha futura; los bloqueos de agenda requieren una fecha actual o futura. |
+| Bloqueo de disponibilidad | `api-citas-disponibilidad.controller.ts`, `api-horarios-bloqueados.controller.ts`, `api-horarios-bloqueados-abastecimiento.controller.ts` | Las franjas libres de un día se calculan a partir de las citas y las horas bloqueadas existentes; los endpoints de administración gestionan los bloqueos y los recordatorios de abastecimiento. |
+| Avisos | `api-citas-alertas.controller.ts`, `api-comentarios.controller.ts`, `ComentarioService` | Las alertas de citas están disponibles para los administradores; los comentarios de clientes son de lectura pública, con creación autenticada y eliminación por parte del administrador. |
 
-## Checklist
+## Lista de verificación
 
-- [ ] Every feature has a controller or service reference.
-- [ ] No behavior was added during the MVC restructure.
+- [ ] Cada funcionalidad tiene una referencia a un controlador o un servicio.
+- [ ] No se añadió ningún comportamiento durante la reestructuración MVC.
 
-## Next step
+## Siguiente paso
 
-Read `app/openspec/requirements/functional.md` for the requirement-level view.
+Consulte `app/openspec/requirements/functional.md` para ver los requisitos.

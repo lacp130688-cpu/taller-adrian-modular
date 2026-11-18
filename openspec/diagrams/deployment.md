@@ -1,34 +1,34 @@
-# Deployment diagram
+# Diagrama de despliegue
 
-**MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** Deployment uses two Cloudflare Workers with different roots. Names below come from the checked-in Wrangler files. Paths are relative to `taller-adrian-mvc/`; the API project root is `app/`.
+**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** El despliegue utiliza dos Cloudflare Workers con raíces distintas. Los nombres que aparecen a continuación provienen de los archivos de Wrangler incluidos en el repositorio. Las rutas son relativas a `taller-adrian-mvc/`; la raíz del proyecto de API es `app/`.
 
-| Diagram folder | Real location |
-|----------------|---------------|
-| `Views/` | `app/Views/` — the 56-file static View Worker, not React pages. Derived from the original frontend; 8 unreferenced assets removed and 4 auth/hero/citas buttons given symmetric padding; all functionality, ids, labels and JS hooks unchanged. Functional parity verified by full test suite and build.
-| `routes/` | `app/src/app/api/**/route.ts` — the Next.js router, the technical equivalent of `routes/web.php`. |
-| MVC layers | `app/Controllers/`, `app/Models/`, `app/Services/`, `app/Core/`, `app/Helpers/`, `app/Middleware/`. |
-| `src/` | `app/src/` — only `app/` and `middleware.ts`. |
+| Carpeta del diagrama | Ubicación real |
+|----------------------|----------------|
+| `Views/` | `app/Views/` — el View Worker estático de 56 archivos, no páginas React. Derivado del frontend original; 8 recursos sin referencias eliminados y 4 botones de auth/hero/citas con relleno simétrico; todas las funcionalidades, ids, etiquetas y hooks de JS permanecen sin cambios. La paridad funcional se verificó con la suite completa de pruebas y la compilación. |
+| `routes/` | `app/src/app/api/**/route.ts` — el enrutador de Next.js, el equivalente técnico de `routes/web.php`. |
+| Capas MVC | `app/Controllers/`, `app/Models/`, `app/Services/`, `app/Core/`, `app/Helpers/`, `app/Middleware/`. |
+| `src/` | `app/src/` — solo `app/` y `middleware.ts`. |
 
-Framework files are not omitted: npm, Next.js and Wrangler still require fixed names at the project root.
+Los archivos del framework no se omiten: npm, Next.js y Wrangler siguen requiriendo nombres fijos en la raíz del proyecto.
 
-## Quick path
+## Ruta rápida
 
-1. Build the View worker from `app/Views/` with `app/config/assets.wrangler.jsonc`.
-2. Build the API worker from `app/` with `npm run build` then `npx opennextjs-cloudflare build`.
-3. Deploy the API worker with `app/wrangler.jsonc`, a relative file symlink to `config\wrangler.api.jsonc`.
+1. Compile el worker de Views desde `app/Views/` con `app/config/assets.wrangler.jsonc`.
+2. Compile el worker de API desde `app/` con `npm run build` y después `npx opennextjs-cloudflare build`.
+3. Despliegue el worker de API con `app/wrangler.jsonc`, un enlace simbólico de archivo relativo a `config\wrangler.api.jsonc`.
 
-## Details
+## Detalles
 
 ```mermaid
 flowchart TB
   subgraph ViewWorker["Worker: taller-adrian"]
-    Assets["assets.directory: ../Views<br/>single-page-application fallback"]
+    Assets["assets.directory: ../Views<br/>respaldo de aplicación de página única"]
   end
 
   subgraph ApiWorker["Worker: taller-adrian-api"]
     Next["OpenNext worker.js<br/>compatibility_flags: nodejs_compat, global_fetch_strictly_public"]
-    ApiAssets["assets.directory: .open-next/assets<br/>binding: ASSETS"]
-    KV["RATE_LIMIT_KV binding"]
+    ApiAssets["assets.directory: .open-next/assets<br/>enlace: ASSETS"]
+    KV["enlace RATE_LIMIT_KV"]
     Next --> ApiAssets
     Next --> KV
   end
@@ -36,18 +36,18 @@ flowchart TB
   ViewWorker -->|fetch /api/*| ApiWorker
 ```
 
-| Worker | Config | Root |
-|--------|--------|------|
-| `taller-adrian` | `app/config/assets.wrangler.jsonc` | Static assets in `app/Views/`. |
-| `taller-adrian-api` | `app/wrangler.jsonc` (relative symlink) → `config\wrangler.api.jsonc` | OpenNext bundle in `app/.open-next/`. |
+| Worker | Configuración | Raíz |
+|--------|---------------|------|
+| `taller-adrian` | `app/config/assets.wrangler.jsonc` | Recursos estáticos en `app/Views/`. |
+| `taller-adrian-api` | `app/wrangler.jsonc` (enlace simbólico relativo) → `config\wrangler.api.jsonc` | Paquete OpenNext en `app/.open-next/`. |
 
-## Checklist
+## Lista de verificación
 
-- [ ] The root `wrangler.jsonc` link target is relative (`config\wrangler.api.jsonc`), so the folder can be moved.
-- [ ] `app/config/assets.wrangler.jsonc` resolves `../Views` to the 56-file static worker in `app/Views/`, derived from the original frontend; 8 unreferenced assets removed, 4 buttons symmetrized, ids/labels/hooks unchanged; parity verified by tests and build.
-- [ ] No deploy was executed as part of this restructure.
-- [ ] `RATE_LIMIT_KV` is configured only in the API worker.
+- [ ] El destino del enlace `wrangler.jsonc` de la raíz es relativo (`config\wrangler.api.jsonc`), de modo que la carpeta puede moverse.
+- [ ] `app/config/assets.wrangler.jsonc` resuelve `../Views` al worker estático de 56 archivos en `app/Views/`, derivado del frontend original; 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación.
+- [ ] No se ejecutó ningún despliegue como parte de esta reestructuración.
+- [ ] `RATE_LIMIT_KV` está configurado solo en el worker de API.
 
-## Next step
+## Siguiente paso
 
-See `app/config/README.md` for why config files stay at the project root.
+Consulte `app/config/README.md` para conocer el motivo por el que los archivos de configuración permanecen en la raíz del proyecto.
