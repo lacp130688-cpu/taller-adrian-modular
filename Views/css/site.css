@@ -712,6 +712,27 @@
 }
 
 /* ==========================================================================
+   Pares de botones CTA (hero y contacto de index.html)
+   En móvil los dos botones se apilan y ocupan todo el ancho disponible, con
+   el mismo padding y sin el margen izquierdo que Bootstrap añade vía .ms-2.
+   Así "Conocé el taller"/"Crear cuenta" y "Reservar Cita"/"Crear cuenta"
+   miden exactamente igual. En escritorio se conserva el layout original.
+   ========================================================================== */
+@media (max-width: 767.98px) {
+    .cta-pair {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .cta-pair .btn {
+        width: 100%;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+/* ==========================================================================
    Shell del panel de administración
    Barra arriba y pegajosa: en el navegador queda fija al hacer scroll y en la
    PWA instalada hace de cabecera de la app. Barra azul con el logo, franja
