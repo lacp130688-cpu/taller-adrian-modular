@@ -1,0 +1,28 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "taller-adrian-api",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2025-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"workers_dev": true,
+	// Backing store for the in-worker rate limiter (middleware.ts +
+	// lib/rate-limit.ts). El namespace se creó con
+	// `npx wrangler kv namespace create RATE_LIMIT_KV`.
+	"kv_namespaces": [
+		{
+			"binding": "RATE_LIMIT_KV",
+			"id": "c7da92ece4554fd6b74a295c0ca10643"
+		}
+	],
+	// Public build/runtime vars (NEXT_PUBLIC_* are public by design).
+	// Secrets (SUPABASE_SERVICE_ROLE_KEY, ADMIN_BOOTSTRAP_TOKEN) are set
+	// via `wrangler secret put` and must never be added here.
+	"vars": {
+		"NEXT_PUBLIC_SUPABASE_URL": "https://mbcqqfcctvjadbgvnisv.supabase.co",
+		"NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1iY3FxZmNjdHZqYWRiZ3ZuaXN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk5NDAzMTUsImV4cCI6MjEwNTUxNjMxNX0.JDGsrSnY3ejDQX-EFwjZSbi-7wlHDbXacjhp5BFQUZs"
+	},
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	}
+}

@@ -1,0 +1,44 @@
+# Dependencies / build
+node_modules/
+.next/
+out/
+build/
+
+# Environment files — NEVER commit real secrets
+.env
+.env.*
+!.env.example
+
+# Logs y temporales
+*.log
+*.err
+*.pid
+npm-debug.log*
+.DS_Store
+
+# Wrangler local state
+.wrangler/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+# SDD local artifacts
+.atl/
+deploy/
+CarServ/
+.webpack/
+.cache/
+
+# Next.js / OpenNext (from the former backend project root)
+.pnp
+.pnp.js
+.yarn/install-state.gz
+/coverage
+*.pem
+yarn-debug.log*
+yarn-error.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+/.open-next/

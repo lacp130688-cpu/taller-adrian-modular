@@ -1,0 +1,135 @@
+{
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "tsBuildInfoFile": "./storage/cache/tsconfig.tsbuildinfo",
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ],
+      "@/app/api/*": [
+        "./src/app/api/*"
+      ],
+      "@/app/*": [
+        "./*"
+      ],
+      "@/Controllers/*": [
+        "./Controllers/*"
+      ],
+      "@/Models/*": [
+        "./Models/*"
+      ],
+      "@/types/*": [
+        "./Models/types/*"
+      ],
+      "@/types": [
+        "./Models/types"
+      ],
+      "@/Services/*": [
+        "./Services/*"
+      ],
+      "@/Core/*": [
+        "./Core/*"
+      ],
+      "@/Helpers/*": [
+        "./Helpers/*"
+      ],
+      "@/Middleware/*": [
+        "./Middleware/*"
+      ],
+      "@/Views/*": [
+        "./Views/*"
+      ],
+      "@/lib/services/*": [
+        "./Services/*"
+      ],
+      "@/lib/services": [
+        "./Services"
+      ],
+      "@/lib/repositories/*": [
+        "./Models/*"
+      ],
+      "@/lib/repositories": [
+        "./Models"
+      ],
+      "@/lib/auth/*": [
+        "./Core/auth/*"
+      ],
+      "@/lib/auth": [
+        "./Core/auth"
+      ],
+      "@/lib/config/*": [
+        "./Core/config/*"
+      ],
+      "@/lib/config": [
+        "./Core/config"
+      ],
+      "@/lib/errors/*": [
+        "./Core/errors/*"
+      ],
+      "@/lib/errors": [
+        "./Core/errors"
+      ],
+      "@/lib/supabase/*": [
+        "./Core/supabase/*"
+      ],
+      "@/lib/supabase": [
+        "./Core/supabase"
+      ],
+      "@/lib/utils/*": [
+        "./Helpers/utils/*"
+      ],
+      "@/lib/utils": [
+        "./Helpers/utils"
+      ],
+      "@/lib/validations/*": [
+        "./Helpers/validations/*"
+      ],
+      "@/lib/validations": [
+        "./Helpers/validations"
+      ],
+      "@/lib/pdf/*": [
+        "./Helpers/pdf/*"
+      ],
+      "@/lib/pdf": [
+        "./Helpers/pdf"
+      ],
+      "@/lib/rate-limit": [
+        "./Core/rate-limit"
+      ],
+      "@/lib/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    "storage/cache/.next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "database"
+  ]
+}

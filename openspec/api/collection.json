@@ -1,0 +1,1693 @@
+{
+  "info": {
+    "_postman_id": "8a0f5f66-7d14-46ec-8a69-eafeac4957f1",
+    "name": "Taller Adrian API",
+    "description": "API REST del Taller Mecánico Automotriz Adrián (Next.js 14 App Router + Supabase).\n\n1. Ajustá las variables `base_url` (por defecto http://localhost:3000), `admin_email`, `admin_password` y `bootstrap_token`.\n2. Ejecutá Auth > Iniciar sesión: el test script guarda el access_token en la variable de colección.\n3. La autenticación está definida a nivel de colección (bearer con {{access_token}}). Sólo Registrar cliente, Crear primer administrador, Iniciar sesión y Listar comentarios la desactivan (noauth), porque son los cuatro endpoints públicos sin token.\n4. Los test scripts de los POST guardan el id creado en id_cliente, id_vehiculo, id_cita, id_servicio, id_repuesto, id_consumo, id_bloqueo e id_comentario, así el resto de las peticiones se encadena solo.\n\nRoles: ADMIN (CRUD completo de clientes, vehículos, citas, servicios, repuestos e inventario) y CLIENTE (su propio perfil, sus vehículos, sus citas, su foto y su PDF, y publicar comentarios). Un endpoint ADMIN responde 403 si la sesión es CLIENTE; los endpoints de cliente responden 401 si la sesión es ADMIN.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000", "type": "string" },
+    { "key": "supabase_url", "value": "https://TU-PROYECTO.supabase.co", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "admin_email", "value": "admin@talleradrian.com", "type": "string" },
+    { "key": "admin_password", "value": "Taller2026", "type": "string" },
+    { "key": "bootstrap_token", "value": "", "type": "string" },
+    { "key": "fecha_cita", "value": "2026-10-15", "type": "string" },
+    { "key": "query_paginacion", "value": "limit=10&offset=0", "type": "string" },
+    { "key": "id_cliente", "value": "1", "type": "string" },
+    { "key": "id_vehiculo", "value": "1", "type": "string" },
+    { "key": "id_cita", "value": "1", "type": "string" },
+    { "key": "id_servicio", "value": "1", "type": "string" },
+    { "key": "id_repuesto", "value": "1", "type": "string" },
+    { "key": "id_consumo", "value": "1", "type": "string" },
+    { "key": "id_bloqueo", "value": "1", "type": "string" },
+    { "key": "id_comentario", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01 Auth",
+      "description": "Registro publico de clientes, creacion del primer administrador con token, inicio y cierre de sesion y consulta del usuario autenticado.",
+      "item": [
+        {
+          "name": "Registrar cliente",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Maria Gonzalez\",\n  \"telefono\": \"+54 11 5555-1234\",\n  \"email\": \"maria.gonzalez@example.com\",\n  \"password\": \"Cliente2026\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Alta publica de una cuenta CLIENTE (201). Ya NO crea administradores: desde que existe registro publico, un endpoint sin token que mintiera ADMIN seria un hueco de escalamiento de privilegios. Campos obligatorios: nombre (min. 2), telefono (min. 7, el taller necesita poder llamar al cliente), email valido y password (min. 6). El esquema es estricto (.strict()): role, auth_uid, id_cliente o email_confirm devuelven 400, porque el rol lo decide el servidor. Flujo: 1) crea el usuario en Supabase Auth con app_metadata.role=CLIENTE, 2) inserta la fila cliente con auth_uid=user.id, 3) si el paso 2 falla, elimina la cuenta recien creada (accion compensatoria) para no dejar huerfanos. Respuestas: 201 { email, id, id_cliente }, 409 \"El correo ya está registrado\", 400 password corta o body invalido. El primer ADMIN se crea con POST /api/auth/bootstrap-admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cliente registrado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_cliente', pm.response.json().data.id_cliente);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Crear primer administrador",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\",\n  \"nombre\": \"Adrian Lopez\",\n  \"telefono\": \"+54 11 5555-0000\",\n  \"token\": \"{{bootstrap_token}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/bootstrap-admin",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "bootstrap-admin"]
+            },
+            "description": "Crea el PRIMER administrador del despliegue. Usa el secreto compartido ADMIN_BOOTSTRAP_TOKEN (variable de entorno en .env), que viaja en el campo `token` del cuerpo; la variable de coleccion bootstrap_token es solo un atajo para probarlo. Orden de controles, a proposit: 1) si ADMIN_BOOTSTRAP_TOKEN no esta definida o esta vacia responde 503 \"no configurado\" (estado permanente deseado: el endpoint queda deshabilitado), 2) token incorrecto o ausente -> 403 \"Token de bootstrap inválido\" (se compara con SHA-256 + timingSafeEqual, nunca con un != que filtraria el secreto por timing), 3) schema estricto -> 400, 4) 201 { email, id, id_cliente, role: \"ADMIN\" }. El rol NUNCA se lee del body: esta fijado en el handler. Campos obligatorios: email, password (min. 6), nombre (min. 2), telefono (min. 7) y token. Operacion sugerida: crear el admin, borrar la variable de entorno y volver a levantar el servidor; mientras exista, cualquiera que conozca el token puede crear administradores. No requiere sesion previa (noauth)."
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesion",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Intercambia credenciales por una sesion. Devuelve data.session.access_token, que el test script guarda en la variable de coleccion access_token y que a partir de ese momento envia la cabecera Authorization: Bearer de toda la coleccion. Tambien devuelve data.user_role (leido de app_metadata y normalizado al conjunto cerrado, con fallback CLIENTE) para que la UI ramifique en el primer viaje sin una segunda llamada a /api/auth/me. \"Correo desconocido\" y \"contrasena incorrecta\" responden igual (401) para no convertir el endpoint en un oraculo de cuentas existentes. Para probar los endpoints de CLIENTE (Mi perfil, Mis vehiculos, Mis citas, Publicar comentario) usa el email/password de una cuenta cliente en lugar de las variables admin_*."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Sesion iniciada', () => pm.expect(body.success).to.eql(true));",
+                  "pm.collectionVariables.set('access_token', body.data.session.access_token);",
+                  "console.log('access_token guardado en la coleccion');"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Sesion iniciada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"user\": {\n      \"id\": \"3f7c1e0a-9d24-4b6e-8c11-7ad0f5e2b913\",\n      \"email\": \"admin@talleradrian.com\"\n    },\n    \"user_role\": \"ADMIN\",\n    \"session\": {\n      \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\",\n      \"refresh_token\": \"v1-refresh-token\",\n      \"token_type\": \"bearer\",\n      \"expires_at\": 1767225600,\n      \"expires_in\": 3600\n    }\n  },\n  \"message\": \"Sesion iniciada\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Revoca el token presentado desde el servidor; no es un cierre de sesion del lado del navegador. Un token ya revocado o expirado tambien responde 200 con { revocado: true }, porque el llamador ya quedo en el estado que pidio. Requiere Authorization: Bearer <token>: 401 si falta, es invalido o expiro."
+          },
+          "response": []
+        },
+        {
+          "name": "Usuario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Devuelve { userId, email, role } exactamente como lo resolvio la capa de autenticacion: role sale de app_metadata primero y de user_metadata como fallback, y nunca puede reportar un rol que los guards no respetarian. Un rol ausente o desconocido se resuelve como null. AMPLIADO: cuando el rol es CLIENTE y existe una fila cliente vinculada por auth_uid, agrega id_cliente, nombre y telefono; si no hay fila, responde solo la base (estar logueado y tener perfil son preguntas distintas). 401 sin token valido."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Mi perfil",
+      "description": "Perfil propio del cliente autenticado (rol CLIENTE). La fila cliente se deriva del JWT via cliente.auth_uid, nunca de un id en el path, asi que no hay id que adivinar ni que manipular.",
+      "item": [
+        {
+          "name": "Obtener mi perfil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/clientes/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes", "me"]
+            },
+            "description": "Devuelve la fila cliente del propio usuario. 401 \"Debe iniciar sesión como cliente\" si no hay token o si la sesion es ADMIN (un admin no es cliente y no debe actuar sobre una fila de cliente); 404 \"Perfil de cliente no encontrado\" si el rol es CLIENTE pero la cuenta no tiene fila vinculada (cuentas anteriores al registro publico), con un detalle que indica registrarse de nuevo. Nunca acepta un id: /api/clientes/{id} es de ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mi perfil",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"+54 11 5555-9999\",\n  \"direccion\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clientes/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes", "me"]
+            },
+            "description": "Actualizacion parcial del propio perfil con el esquema ClienteUpdateSchema estricto: solo admite nombre, telefono, email y direccion. id, auth_uid, created_at o cualquier clave desconocida devuelven 400, asi que un cliente jamas puede reapuntar auth_uid hacia la fila de otro. El email se revalida contra el resto de los clientes (409 si ya existe). 401 si no es CLIENTE, 404 si no hay fila propia. Devuelve la fila completa ya actualizada."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Mis vehiculos",
+      "description": "Flota propia del cliente autenticado (rol CLIENTE). El dueno se resuelve desde el JWT (cliente.auth_uid), asi que no hay id de cliente que enviar ni que manipular.",
+      "item": [
+        {
+          "name": "Listar mis vehiculos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/mis-vehiculos?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-vehiculos"],
+              "query": [
+                {
+                  "key": "{{query_paginacion}}",
+                  "value": "",
+                  "description": "Ventana de paginacion completa (limit, offset), igual que el resto de los listados."
+                }
+              ]
+            },
+            "description": "Pagina de los vehiculos DEL LLAMADOR, paginada con la misma meta que el resto de los listados. Requiere sesion CLIENTE con fila vinculada: 401 si no hay token, si el rol es ADMIN o si la cuenta no tiene perfil de cliente. A diferencia de GET /api/vehiculos (ADMIN, con ?id_cliente= como filtro libre), aqui el filtro de dueno lo pone el servidor y el llamador no puede apuntar a la flota de otro cliente."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar mi vehiculo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"AB123CD\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Corolla\",\n  \"anio\": 2019,\n  \"color\": \"Gris\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mis-vehiculos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-vehiculos"]
+            },
+            "description": "Alta de un vehiculo propio para poder agendarle una cita. Solo placa es obligatoria (1 a 20); marca (80), modelo (80), anio (1900-2100) y color (50) son opcionales. El id_cliente NO se manda: el servicio lo inyecta con el del JWT aunque venga en el cuerpo, asi que un valor enviado se pisa y nunca se confia. 409 si la placa ya esta registrada (tambien si le pertenece a otro cliente). 201 con la fila completa."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vehiculo propio creado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_vehiculo', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Obtener mi vehiculo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/mis-vehiculos/{{id_vehiculo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-vehiculos", "{{id_vehiculo}}"]
+            },
+            "description": "Devuelve un vehiculo propio. 404 \"Vehículo no encontrado\" cuando no existe Y cuando pertenece a otro cliente: un solo mensaje para los dos casos, a proposit, porque un 403 confirmaria la existencia del id y convertiria este endpoint en un scanner de la flota del taller (los ids son enteros densos). 400 si el segmento del path no es un entero positivo."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mi vehiculo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"color\": \"Negro\",\n  \"anio\": 2020\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mis-vehiculos/{{id_vehiculo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-vehiculos", "{{id_vehiculo}}"]
+            },
+            "description": "Actualizacion parcial restringida a placa, marca, modelo, anio y color. id_cliente se rechaza con 400 (el vehiculo no se puede regalar a otra cuenta, y un error explicito es mejor que descartarlo en silencio) y foto_url se rechaza con 400 por el esquema estricto: la foto siempre entra por POST /api/vehiculos/{id}/foto, que tiene su propia regla de acceso. Cambiar la placa revalida la unicidad (409). Mismo 404 unico que Obtener mi vehiculo si el vehiculo no es del llamador."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar mi vehiculo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/mis-vehiculos/{{id_vehiculo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-vehiculos", "{{id_vehiculo}}"]
+            },
+            "description": "Borrado duro de un vehiculo propio, 204 sin cuerpo. 404 si no existe o no es del llamador (mismo mensaje). 409 si aun tiene citas u ordenes de servicio asociadas: un vehiculo referenciado no se borra, y el detalle del error nombra el recurso y el id que bloquea."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Mis citas",
+      "description": "Agenda propia del cliente autenticado (rol CLIENTE). La pertenencia se resuelve por cita.id_vehiculo -> vehiculo.id_cliente desde el JWT, con las mismas reglas de franja que la agenda del taller.",
+      "item": [
+        {
+          "name": "Listar mis citas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/mis-citas?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-citas"],
+              "query": [
+                {
+                  "key": "{{query_paginacion}}",
+                  "value": "",
+                  "description": "Ventana de paginacion completa (limit, offset)."
+                }
+              ]
+            },
+            "description": "Pagina de las citas de los vehiculos DEL LLAMADOR. El servidor resuelve primero los ids de sus vehiculos y los pasa como filtro id_vehiculo IN (...) a la consulta, asi que el total de meta lo calcula la base de datos igual que en cualquier otro listado (no se pagina en memoria). 401 sin sesion CLIENTE con fila vinculada."
+          },
+          "response": []
+        },
+        {
+          "name": "Agendar mi cita",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_vehiculo\": \"{{id_vehiculo}}\",\n  \"fecha\": \"{{fecha_cita}}\",\n  \"hora\": \"09:00\",\n  \"duracion_minutos\": 60,\n  \"descripcion\": \"Cambio de aceite y filtro\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mis-citas",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-citas"]
+            },
+            "description": "Agenda una cita sobre uno de los vehiculos propios. Obligatorios: id_vehiculo (entero positivo), fecha (YYYY-MM-DD real, no solo un regex) y hora (HH:mm de 24 h). Opcionales: duracion_minutos (min. 60, max. 480; si falta usa 60, la franja del taller) y descripcion (max. 500). El id_vehiculo debe pertenecer al llamador: un vehiculo inexistente y un vehiculo de otro cliente responden el MISMO 404 \"Vehículo no encontrado\", para no delatar ids reales. Reglas de franja, iguales a las del admin: 409 HORARIO_OCUPADO si la franja [hora, hora+duracion) se solapa con otra cita activa, 409 HORARIO_BLOQUEADO si cae dentro de un horario bloqueado del mecanico. Consulta antes GET /api/citas/disponibilidad. 201 con la fila; el estado arranca en PROGRAMADA (estado es de ADMIN, aqui se ignora)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cita propia creada', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_cita', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Obtener mi cita",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/mis-citas/{{id_cita}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-citas", "{{id_cita}}"]
+            },
+            "description": "Devuelve una cita propia. Igual que Mis vehiculos: 404 \"Cita no encontrada\" cuando no existe Y cuando pertenece a otro cliente, un solo mensaje para los dos casos a proposito (un 403 confirmaria el id y permitiria mapear citas a cuentas). 400 si el id del path no es un entero positivo."
+          },
+          "response": []
+        },
+        {
+          "name": "Reprogramar mi cita",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{fecha_cita}}\",\n  \"hora\": \"10:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mis-citas/{{id_cita}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-citas", "{{id_cita}}"]
+            },
+            "description": "Actualizacion parcial restringida a fecha, hora, descripcion y duracion_minutos. estado (la maquina de estados del mecanico) e id_vehiculo (que moveria la cita a un vehiculo que el chequeo de dueno nunca vio) se rechazan con 400. Las reglas de franja se corren sobre los valores EFECTIVOS de la cita ya combinados, asi que un cliente no puede esquivar una doble reserva reprogramando por esta via. 404 si la cita no es del llamador; 409 HORARIO_OCUPADO / HORARIO_BLOQUEADO si el nuevo horario esta tomado o bloqueado."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar mi cita",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/mis-citas/{{id_cita}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mis-citas", "{{id_cita}}"]
+            },
+            "description": "Borrado duro de una cita propia, 204 sin cuerpo. 404 si no existe o no es del llamador (mismo mensaje). La cita puede tener una orden de servicio vinculada (servicio_mecanico.id_cita): la FK es ON DELETE SET NULL, asi que la orden y su consumo SOBREVIVEN sin la cita y no queda nada huerfano. La cancelacion semantica (estado CANCELADA) es del taller y vive en POST /api/citas/{id}/estado, que es solo ADMIN."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Clientes",
+      "description": "CRUD de clientes (solo ADMIN) mas el historial que incluye vehiculos, citas y servicios del cliente.",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/clientes?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes"],
+              "query": [
+                {
+                  "key": "{{query_paginacion}}",
+                  "value": "",
+                  "description": "Ventana de paginacion completa. Acepta limit (o pageSize) y offset (o page); limit se recorta a 100 y limit=0 desactiva la paginacion."
+                }
+              ]
+            },
+            "description": "Pagina de clientes ordenada por id ascendente. Responde data.data (filas) y data.meta con total, limit y offset ya recortados a los valores realmente aplicados. Paginacion por defecto limit=50; maximo absoluto 100."
+          },
+          "response": [
+            {
+              "name": "200 Pagina de clientes",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/clientes?limit=10&offset=0",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "clientes"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"nombre\": \"Maria Gonzalez\",\n        \"telefono\": \"+54 11 5555-1234\",\n        \"email\": \"maria.gonzalez@example.com\",\n        \"direccion\": \"Av. Corrientes 1234, CABA\",\n        \"created_at\": \"2026-01-15T14:20:11.000Z\"\n      }\n    ],\n    \"meta\": {\n      \"total\": 1,\n      \"limit\": 10,\n      \"offset\": 0\n    }\n  },\n  \"message\": \"Clientes obtenidos\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Obtener cliente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/clientes/{{id_cliente}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes", "{{id_cliente}}"]
+            },
+            "description": "Devuelve una fila de cliente. 404 si no existe; 400 si el segmento del path no es un entero positivo, por ejemplo /api/clientes/1abc, que no llega nunca a la base de datos."
+          },
+          "response": []
+        },
+        {
+          "name": "Historial del cliente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/clientes/{{id_cliente}}/historial",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes", "{{id_cliente}}", "historial"]
+            },
+            "description": "Una sola llamada devuelve { cliente, vehiculos, citas, servicios }: el cliente con sus vehiculos y las citas y ordenes de servicio de cada vehiculo. Es un endpoint aparte y no un flag en Obtener cliente porque su costo es distinto (varios joins) y quien solo necesita un telefono no deberia pagarlo."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Maria Gonzalez\",\n  \"telefono\": \"+54 11 5555-1234\",\n  \"email\": \"maria.gonzalez@example.com\",\n  \"direccion\": \"Av. Corrientes 1234, CABA\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clientes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes"]
+            },
+            "description": "Solo nombre es obligatorio (1 a 120 caracteres). telefono (max. 25), email (formato valido, max. 255) y direccion (max. 255) son opcionales y se pueden enviar como null para limpiarlos. El esquema es estricto: mandar id o created_at devuelve 400. 409 si el email ya esta registrado (comparacion sin distinguir mayusculas). Crea la fila cliente SIN cuenta de acceso: para darle login al cliente, que se registre por POST /api/auth/register (o vincular la fila existente via auth_uid)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cliente creado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_cliente', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"+54 11 5555-9999\",\n  \"direccion\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clientes/{{id_cliente}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes", "{{id_cliente}}"]
+            },
+            "description": "Actualizacion parcial: manda solo los campos que cambian. Es el mismo esquema de creacion pero parcial, asi que los defaults de creacion nunca se re-aplican y un update jamas pisa una columna con su default. Devuelve la fila completa ya actualizada."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/clientes/{{id_cliente}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clientes", "{{id_cliente}}"]
+            },
+            "description": "Borrado duro, responde 204 sin cuerpo. 404 si el cliente no existe; 409 si todavia tiene vehiculos asociados o alguna referencia viva, y el detalle del error nombra el recurso y el id. Ojo: como la cuenta de acceso se linkea por auth_uid, borrar la fila no borra la cuenta de Supabase Auth ni sus comentarios."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Vehiculos",
+      "description": "CRUD de vehiculos (solo ADMIN), listado por cliente, historial con citas, servicios y consumos, y subida/borrado de la foto en Supabase Storage.",
+      "item": [
+        {
+          "name": "Listar vehiculos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos"],
+              "query": [
+                { "key": "{{query_paginacion}}", "value": "", "description": "Ventana de paginacion completa (limit, offset)." }
+              ]
+            },
+            "description": "Pagina de todos los vehiculos del taller, paginada y ordenada por id. La respuesta viene envuelta en data.data mas data.meta."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar vehiculos por cliente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos?id_cliente={{id_cliente}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos"],
+              "query": [
+                {
+                  "key": "id_cliente",
+                  "value": "{{id_cliente}}",
+                  "description": "Filtro por cliente. Cuando esta presente la respuesta es un array plano, sin meta de paginacion."
+                }
+              ]
+            },
+            "description": "Con ?id_cliente= el endpoint cambia de modo y devuelve un ARRAY plano en data, sin meta: la flota de un cliente es un conjunto acotado (unos pocos vehiculos), asi que paginarlo solo obligaria al cliente a paginar. Un cliente inexistente es 404, no un array vacio, para que un id mal tipeado no pase por este cliente no tiene vehiculos."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener vehiculo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos/{{id_vehiculo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos", "{{id_vehiculo}}"]
+            },
+            "description": "Devuelve una fila de vehiculo, incluida su foto_url cuando tiene foto. 404 si no existe; 400 si el id del path no es un entero positivo."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear vehiculo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": \"{{id_cliente}}\",\n  \"placa\": \"AB123CD\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Corolla\",\n  \"anio\": 2019,\n  \"color\": \"Gris\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos"]
+            },
+            "description": "Obligatorios: id_cliente (entero positivo) y placa (1 a 20 caracteres). Opcionales: marca (80), modelo (80), anio (entero entre 1900 y 2100, tambien acepta el string \"2019\") y color (50). anio es nullable, y null o cadena vacia lo limpian. 409 si la placa ya esta registrada; 404 si el cliente no existe. No acepta foto_url: la foto se sube por POST /api/vehiculos/{id}/foto."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vehiculo creado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_vehiculo', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar vehiculo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"color\": \"Negro\",\n  \"anio\": 2020\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos/{{id_vehiculo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos", "{{id_vehiculo}}"]
+            },
+            "description": "Actualizacion parcial. id nunca es escribible y created_at se rechaza explicitamente. Cambiar la placa revalida la unicidad y devuelve 409 si la nueva placa ya existe."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar vehiculo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos/{{id_vehiculo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos", "{{id_vehiculo}}"]
+            },
+            "description": "Borrado duro, responde 204 sin cuerpo. 409 si el vehiculo todavia tiene citas o servicios asociados; el detalle del error los nombra."
+          },
+          "response": []
+        },
+        {
+          "name": "Historial del vehiculo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos/{{id_vehiculo}}/historial",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos", "{{id_vehiculo}}", "historial"]
+            },
+            "description": "Devuelve { vehiculo, citas, servicios, consumos }: el vehiculo, sus citas, sus ordenes de servicio y los materiales que consumieron esas ordenes. ADMIN unicamente, porque una cita describe que motivo al cliente y eso no se expone a una cuenta CLIENTE sobre el vehiculo de otro."
+          },
+          "response": []
+        },
+        {
+          "name": "Subir foto del vehiculo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": "",
+                  "description": "Archivo de imagen: JPG, PNG o WEBP, maximo 5 MB. Postman arma el multipart con su propio boundary, por eso no se declara Content-Type a mano."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos/{{id_vehiculo}}/foto",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos", "{{id_vehiculo}}", "foto"]
+            },
+            "description": "Sube la foto del vehiculo a Supabase Storage (bucket `vehiculos`) y guarda SOLO la URL publica en vehiculo.foto_url: el binario nunca se guarda en la base de datos. multipart/form-data con el campo obligatorio `foto` (type file). Validaciones: maximo 5 MB (400 si la excede) y content type image/jpeg, image/png o image/webp (400 \"Formato de imagen no válido\" para cualquier otro). Si ya habia foto, el archivo anterior se elimina primero (limpieza best-effort). Acceso: ADMIN, o CLIENTE dueno del vehiculo; otro cliente recibe 403 y un vehiculo inexistente 404. Responde 200 { foto_url } (no 204: hay cuerpo). Equivalente CLIENTE: no existe en /api/mis-vehiculos/[id]/foto, la ruta es la misma."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar foto del vehiculo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/vehiculos/{{id_vehiculo}}/foto",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehiculos", "{{id_vehiculo}}", "foto"]
+            },
+            "description": "Borra el archivo del bucket `vehiculos` (si la URL publica se puede parsear a un path) y limpia vehiculo.foto_url a null. Responde 200 { foto_url: null }, no 204, porque hay cuerpo. Mismas reglas de acceso que la subida: ADMIN o CLIENTE dueno del vehiculo (403 para otro cliente, 404 si el vehiculo no existe)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 Citas",
+      "description": "Agenda mecanica (ADMIN): listado paginado con filtro por estado, conteo, disponibilidad de franjas, CRUD, transicion de estado y PDF del comprobante.",
+      "item": [
+        {
+          "name": "Listar citas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/citas?{{query_paginacion}}&estado=PROGRAMADA",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas"],
+              "query": [
+                { "key": "{{query_paginacion}}", "value": "", "description": "Ventana de paginacion completa (limit, offset)." },
+                {
+                  "key": "estado",
+                  "value": "PROGRAMADA",
+                  "description": "Filtro opcional: PROGRAMADA, ATENDIDA o CANCELADA. Deshabilitalo para listar todas. Un valor fuera del conjunto cerrado devuelve 400 en vez de ignorarse en silencio."
+                }
+              ]
+            },
+            "description": "Pagina de citas ordenadas por fecha descendente. El filtro ?estado= es opcional: deshabilita esa fila para listar todas. Un estado desconocido es 400, nunca un filtro ignorado, porque responder con todas las citas cuando pidieron las programadas es un bug que sobrevive mucho tiempo en produccion. Solo ADMIN: la vista de cliente es GET /api/mis-citas."
+          },
+          "response": []
+        },
+        {
+          "name": "Conteo de citas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/citas/conteo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas", "conteo"],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "PROGRAMADA",
+                  "disabled": true,
+                  "description": "Opcional y deshabilitado por defecto. Sin el responde el total general; con el, el total de ese estado. Habilitalo para pedir el desglose."
+                }
+              ]
+            },
+            "description": "Devuelve { total } y, si mandaste ?estado=, tambien { estado }. Es un segmento estatico (/api/citas/conteo) y no un /api/citas/[id]: el App Router prioriza los segmentos estaticos sobre los dinamicos, asi que 'conteo' nunca se interpreta como un id."
+          },
+          "response": []
+        },
+        {
+          "name": "Disponibilidad de franjas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/citas/disponibilidad?fecha={{fecha_cita}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas", "disponibilidad"],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "{{fecha_cita}}",
+                  "description": "Obligatoria, formato YYYY-MM-DD y fecha real. Sin parametro 400 \"La fecha es obligatoria\"; una fecha inexistente en el calendario (2024-02-31) tambien 400."
+                }
+              ]
+            },
+            "description": "Franjas libres de un dia. Cualquier token valido sirve (ADMIN o CLIENTE), sin assertion de rol: la pantalla de reserva necesita la lista ANTES de que exista una cita. Devuelve { fecha, franjas: [ { hora, disponible, motivo? } ] } con una franja por hora desde HORA_APERTURA (09:00) hasta HORA_CIERRE (18:00) de a FRANJA_MINUTOS (60), o sea 9 franjas de 09:00 a 17:00 inclusive. motivo es \"reservada\" cuando la franja se solapa con otra cita activa y \"bloqueada\" cuando cae dentro de un horario bloqueado del mecanico; solo aparece cuando disponible=false. El segmento estatico /disponibilidad gana sobre el dinamico /[id] del App Router, asi que nunca llega a parseIdParam. 401 sin token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Disponibilidad del dia', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(body.data.franjas.length).to.be.greaterThan(0);",
+                  "  pm.expect(body.data.fecha).to.eql(pm.collectionVariables.get('fecha_cita'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Obtener cita",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/citas/{{id_cita}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas", "{{id_cita}}"]
+            },
+            "description": "Devuelve la fila de cita_mecanica con la misma forma que POST /api/citas. 404 si no existe."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear cita",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_vehiculo\": \"{{id_vehiculo}}\",\n  \"fecha\": \"{{fecha_cita}}\",\n  \"hora\": \"09:30\",\n  \"duracion_minutos\": 60,\n  \"descripcion\": \"Cambio de aceite y filtro\",\n  \"estado\": \"PROGRAMADA\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/citas",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas"]
+            },
+            "description": "Obligatorios: id_vehiculo (entero positivo), fecha (YYYY-MM-DD, se valida contra el calendario: 2024-02-31 es 400) y hora (HH:mm de 24 h). Opcionales: duracion_minutos (entero, min. 60 y max. 480; si falta usa 60), descripcion (max. 500) y estado (default PROGRAMADA). 404 si el vehiculo no existe. Aplica las reglas de franja: la cita ocupa [hora, hora+duracion) y se rechaza con 409 HORARIO_OCUPADO si se solapa con otra cita activa del dia o con 409 HORARIO_BLOQUEADO si cae en un horario cerrado del mecanico. La version del cliente, con las mismas reglas y el dueno resuelto desde el JWT, es POST /api/mis-citas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cita creada', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_cita', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar cita",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-03-14\",\n  \"hora\": \"10:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/citas/{{id_cita}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas", "{{id_cita}}"]
+            },
+            "description": "Actualizacion parcial. Este PATCH tambien acepta estado y lo valida contra el conjunto cerrado igual que el endpoint dedicado, asi que la maquina de estados no se puede saltear llamandolo en lugar de a POST /api/citas/[id]/estado. Las reglas de franja se re-evaluan sobre los valores efectivos, excluyendo la propia cita del conflicto, asi que reprogramar sobre su mismo horario no se auto-conflictua. Si el estado efectivo pasa a ATENDIDA, tambien se genera la orden de servicio (igual que en el endpoint dedicado, e idempotente). La franja ademas debe caer dentro del horario de atencion (09:00-18:00): fuera de la ventana devuelve 400 aunque no choque con nadie."
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar estado de cita",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ATENDIDA\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/citas/{{id_cita}}/estado",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas", "{{id_cita}}", "estado"]
+            },
+            "description": "Transicion de estado dedicada, con cuerpo minimo { estado }. Es una ruta propia y no un PATCH mas porque atender una cita y corregir su descripcion son intents distintos: asi un cliente, un log de auditoria o una futura regla de negocio pueden razonar sobre cambios de estado sin diffs de campos arbitrarios. Valores: PROGRAMADA, ATENDIDA, CANCELADA. Solo ADMIN: el cliente no marca atencion (el conteo de citas ATENDIDA es lo que habilita publicar comentarios). Pasar a ATENDIDA crea la orden de servicio de la cita (servicio_mecanico.id_cita) copiando vehiculo, descripcion y fecha, con mano_obra 0 y tiempo_trabajo 0 (el mecanico carga el tiempo real y el costo al cerrar la orden); es idempotente, asi que reatender una cita reactivada no duplica la orden."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cita",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/citas/{{id_cita}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas", "{{id_cita}}"]
+            },
+            "description": "Borrado duro, responde 204 sin cuerpo. La cita puede tener una orden de servicio vinculada (servicio_mecanico.id_cita): la FK es ON DELETE SET NULL, asi que la orden y su consumo SOBREVIVEN a la cita y no queda nada huerfano."
+          },
+          "response": []
+        },
+        {
+          "name": "PDF de la cita",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/pdf" }],
+            "url": {
+              "raw": "{{base_url}}/api/citas/{{id_cita}}/pdf",
+              "host": ["{{base_url}}"],
+              "path": ["api", "citas", "{{id_cita}}", "pdf"]
+            },
+            "description": "Comprobante de la cita en PDF: encabezado del taller, datos del propietario (cliente), el vehiculo, fecha y hora, y el pie \"Recibo interno sin validez fiscal\". Devuelve application/pdf como binario (stream), NO el envelope JSON { success, data }: es la unica respuesta del API que no usa el contrato de respuestas, y por eso lleva Content-Disposition: inline; filename=\"cita-{id}.pdf\" (el nombre del archivo de descarga es cita-<id>.pdf). Acceso: ADMIN o CLIENTE dueno del vehiculo de la cita (403 para otro cliente, 404 si la cita no existe). 401 sin token. Para guardarlo, Postman lo almacena en la pestana Body > Save to a file."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PDF de la cita', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 Horarios bloqueados",
+      "description": "Cierres de agenda del mecanico (solo ADMIN). Su efecto sobre la disponibilidad es publico para el cliente a traves de GET /api/citas/disponibilidad, que los muestra como franjas no disponibles.",
+      "item": [
+        {
+          "name": "Listar horarios bloqueados",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/horarios-bloqueados?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "horarios-bloqueados"],
+              "query": [
+                { "key": "{{query_paginacion}}", "value": "", "description": "Ventana de paginacion completa (limit, offset)." }
+              ]
+            },
+            "description": "Pagina de bloqueos ordenados por id, paginado como el resto. Solo ADMIN: los cierres son la agenda propia del mecanico y un cliente no debe leerlos ni abrirlos por esta via. 403 si la sesion es CLIENTE."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear horario bloqueado",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{fecha_cita}}\",\n  \"hora_inicio\": \"12:00\",\n  \"hora_fin\": \"13:00\",\n  \"motivo\": \"Almuerzo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/horarios-bloqueados",
+              "host": ["{{base_url}}"],
+              "path": ["api", "horarios-bloqueados"]
+            },
+            "description": "Cierra un rango de la agenda del taller para una fecha. Obligatorios: fecha (YYYY-MM-DD real), hora_inicio y hora_fin (HH:mm de 24 h). Opcional: motivo (max. 255, nullable). hora_fin > hora_inicio es regla de negocio y se valida en el servicio con 400 en espanol (un rango invertido o colapsado no se guarda), y la fecha debe ser actual o futura (400 \"La fecha del bloqueo debe ser actual o futura\" para un dia pasado). 409 si ya existe un bloqueo con la misma (fecha, hora_inicio): la restriccion UNIQUE de la base se traduce a 409, que es la respuesta correcta para un doble submit. Efecto sobre la agenda: el bloqueo impide reservas NUEVAS en ese rango y aparece en GET /api/citas/disponibilidad; no cancela ni modifica las citas ya creadas dentro del rango. Solo ADMIN."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Horario bloqueado creado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_bloqueo', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Obtener horario bloqueado",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/horarios-bloqueados/{{id_bloqueo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "horarios-bloqueados", "{{id_bloqueo}}"]
+            },
+            "description": "Devuelve un bloqueo por id. Solo ADMIN. 404 si no existe; 400 si el id del path no es un entero positivo."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar horario bloqueado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Mantenimiento de taller\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/horarios-bloqueados/{{id_bloqueo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "horarios-bloqueados", "{{id_bloqueo}}"]
+            },
+            "description": "Actualizacion parcial (todos los campos opcionales: un update puede cambiar solo el motivo). El servicio valida el rango COMBINADO (fila guardada + payload) antes de escribir, asi que mandar solo hora_inicio no puede invertir ni colapsar el rango contra lo ya almacenado. id y created_at se rechazan con 400. Solo ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar horario bloqueado",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/horarios-bloqueados/{{id_bloqueo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "horarios-bloqueados", "{{id_bloqueo}}"]
+            },
+            "description": "Borrado duro, 204 sin cuerpo. Al quitar el bloqueo, esas franjas vuelven a aparecer como disponibles en GET /api/citas/disponibilidad. Solo ADMIN; 404 si no existe."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 Comentarios",
+      "description": "Resenas publicas de los clientes: listado abierto (sin token), publicacion solo CLIENTE con al menos 2 citas ATENDIDA, y moderacion por borrado solo ADMIN.",
+      "item": [
+        {
+          "name": "Listar comentarios",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/comentarios?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comentarios"],
+              "query": [
+                { "key": "{{query_paginacion}}", "value": "", "description": "Ventana de paginacion completa (limit, offset). Mas recientes primero." }
+              ]
+            },
+            "description": "PUBLICO: no lee ningun token, porque la seccion de testimonios de la landing se muestra a visitantes no logueados (por eso esta peticion desactiva la auth de coleccion). Devuelve una pagina de { id, calificacion, comentario, nombre_cliente, created_at } y NUNCA id_cliente: la superficie publica no aprende que cuenta escribio que. 404 no aplica: es un listado paginado con meta como el resto."
+          },
+          "response": []
+        },
+        {
+          "name": "Publicar comentario",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"calificacion\": 5,\n  \"comentario\": \"Excelente trabajo, entregaron el auto a tiempo y en el precio pactado.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/comentarios",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comentarios"]
+            },
+            "description": "Publica una resena. Obligatorios: calificacion (entero 1 a 5, tambien CHECK en la base) y comentario (2 a 1000 caracteres). El esquema es estricto: id_cliente, id o created_at devuelven 400, porque el dueno SIEMPRE sale del JWT y jamas del cuerpo. Requiere sesion CLIENTE con fila vinculada (401 en caso contrario). Regla de negocio: el cliente debe tener al menos 2 citas en estado ATENDIDA; con menos, 403 FORBIDDEN \"No puedes comentar todavía\" con el detalle \"Para dejar un comentario necesitas al menos 2 citas atendidas en el taller\". 403 y no 400: el llamador esta autenticado, solo que no habilitado aun. 201 con la fila creada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Comentario publicado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_comentario', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Eliminar comentario",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/comentarios/{{id_comentario}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comentarios", "{{id_comentario}}"]
+            },
+            "description": "Moderacion: unico camino para quitar una resena inapropiada, y solo ADMIN (403 si la sesion es CLIENTE). 204 sin cuerpo, 404 si el comentario no existe. No existe GET /api/comentarios/{id} a proposit en el MVP: la superficie publica es la LISTA y un detalle individual solo serviria para sondear ids. Tampoco hay edicion ni borrado propio del cliente: la resena es inmutable."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 Servicios",
+      "description": "Ordenes de servicio mecanico: CRUD, desglose de costo y consumos de materiales (el registro mas critico del API).",
+      "item": [
+        {
+          "name": "Listar servicios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/servicios?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios"],
+              "query": [
+                { "key": "{{query_paginacion}}", "value": "", "description": "Ventana de paginacion completa (limit, offset)." }
+              ]
+            },
+            "description": "Pagina de ordenes de servicio ordenada por fecha descendente. ADMIN unicamente: la orden es el registro economico del taller y su desglose de costo se deriva de los consumos asociados."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener servicio",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/servicios/{{id_servicio}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios", "{{id_servicio}}"]
+            },
+            "description": "Devuelve la fila de servicio_mecanico con la misma forma que POST /api/servicios. Para la vista expandida (vehiculo + materiales) existen /consumos y /costo."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_vehiculo\": \"{{id_vehiculo}}\",\n  \"descripcion\": \"Cambio de aceite y filtro\",\n  \"mano_obra\": 35000,\n  \"tiempo_trabajo\": 1.5,\n  \"fecha\": \"2026-03-12\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/servicios",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios"]
+            },
+            "description": "Obligatorio: id_vehiculo (entero positivo). Opcionales: descripcion (max. 500), mano_obra (numero no negativo, default 0), tiempo_trabajo (numero no negativo con hasta 2 decimales, EN HORAS, default 0) y fecha (YYYY-MM-DD validada). 404 si el vehiculo no existe. id_cita NO se acepta en el cuerpo: es del sistema (lo asigna la orden generada al atender una cita) y el esquema es estricto, asi que enviarlo devuelve 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Servicio creado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_servicio', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar servicio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mano_obra\": 38000,\n  \"descripcion\": \"Cambio de aceite, filtro y revision general\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/servicios/{{id_servicio}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios", "{{id_servicio}}"]
+            },
+            "description": "Actualizacion parcial. mano_obra admite numero o texto numerico y no puede ser negativo. Cambiar la mano de obra cambia el total del servicio, pero nunca el total de materiales, que se calcula sobre precios congelados."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar servicio",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/servicios/{{id_servicio}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios", "{{id_servicio}}"]
+            },
+            "description": "Borrado duro, responde 204 sin cuerpo. 409 si la orden todavia tiene lineas de consumo: un servicio con materiales aplicados no se puede borrar."
+          },
+          "response": []
+        },
+        {
+          "name": "Costo del servicio",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/servicios/{{id_servicio}}/costo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios", "{{id_servicio}}", "costo"]
+            },
+            "description": "Desglose de costo calculado, no leido. total_materiales sale del precio_unitario CONGELADO de cada consumo, nunca del precio actual del catalogo, asi que cambiar un precio nunca reescribe un total historico. Es un GET y no un POST porque el desglose es idempotente y sin efectos secundarios, entonces el cliente lo puede cachear."
+          },
+          "response": [
+            {
+              "name": "200 Desglose de costo",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/servicios/42/costo",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "servicios", "42", "costo"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id_servicio\": 42,\n    \"mano_obra\": 35000,\n    \"total_materiales\": 18900,\n    \"precio_unitario_promedio\": 9450,\n    \"total_servicio\": 53900\n  },\n  \"message\": \"Costo del servicio obtenido\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Listar consumos del servicio",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/servicios/{{id_servicio}}/consumos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios", "{{id_servicio}}", "consumos"]
+            },
+            "description": "Devuelve un array plano de lineas de consumo, cada una con el nombre del repuesto desnormalizado (repuesto_nombre). 404 si el servicio no existe: una orden inexistente no tiene consumos, y devolver un array vacio esconderia un id mal tipeado."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar consumo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_repuesto\": \"{{id_repuesto}}\",\n  \"cantidad\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/servicios/{{id_servicio}}/consumos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "servicios", "{{id_servicio}}", "consumos"]
+            },
+            "description": "La escritura mas consecutiva del API. Orden de operaciones: 1) el servicio existe (404), 2) el repuesto existe (404), 3) cantidad > 0 y el precio de venta del repuesto es valido (400/409), 4) el stock disponible cubre la cantidad, si no 409, 5) se inserta el consumo con el precio_unitario CONGELADO (el cliente nunca puede mandar el precio), 6) se agrega el movimiento SALIDA de la misma cantidad al libro mayor. Si el paso 6 falla, el consumo recien insertado se revierte a mano. Limitacion conocida: no hay transaccion, asi que dos consumos simultaneos del mismo repuesto pueden pasar ambos el control de stock."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consumo registrado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_consumo', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Consumo registrado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/servicios/42/consumos",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "servicios", "42", "consumos"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 5,\n    \"id_servicio\": 42,\n    \"id_repuesto\": 7,\n    \"cantidad\": 2,\n    \"precio_unitario\": 9450,\n    \"created_at\": \"2026-03-12T15:05:22.000Z\"\n  },\n  \"message\": \"Consumo registrado\"\n}"
+            },
+            {
+              "name": "409 Stock insuficiente",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/servicios/42/consumos",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "servicios", "42", "consumos"]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"CONFLICT\",\n    \"message\": \"No hay stock suficiente del repuesto\",\n    \"details\": [\n      \"Stock disponible: 1.\",\n      \"Cantidad solicitada: 5.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 Consumos",
+      "description": "Edicion y borrado de lineas de consumo, direccionadas por su propio id y no anidadas bajo el servicio.",
+      "item": [
+        {
+          "name": "Actualizar consumo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cantidad\": 3\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/consumos/{{id_consumo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "consumos", "{{id_consumo}}"]
+            },
+            "description": "Ambos campos son opcionales. Si mandas id_repuesto distinto al actual, el servicio re-deriva el precio unitario del catalogo; si solo cambias cantidad, conserva el precio congelado, asi que editar cuanto se uso nunca reprecia la historia. NO ajusta el libro mayor de stock: cambiar la cantidad deja el movimiento con la cifra original. Si necesitas corregir el stock, borra la linea y registrala de nuevo, o posta una ENTRADA manual. No existe POST aqui: la creacion vive en /api/servicios/[id]/consumos, que es el unico lugar capaz de coordinar la linea con su movimiento."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar consumo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/consumos/{{id_consumo}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "consumos", "{{id_consumo}}"]
+            },
+            "description": "Responde 204 sin cuerpo. Limitacion documentada, no un descuido: el SALIDA del libro mayor NO se revierte, asi que el stock reportado despues sigue reflejando el consumo original. La alternativa (una ENTRADA compensatoria) dejaria un movimiento que ningun consumo justifica, que es la misma deriva que la regla de sincronia prohibe."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12 Repuestos",
+      "description": "Catalogo de repuestos e insumos (ADMIN unicamente: la lectura ya expone precios de compra y margen) y su libro de movimientos.",
+      "item": [
+        {
+          "name": "Listar repuestos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/repuestos?{{query_paginacion}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "repuestos"],
+              "query": [
+                { "key": "{{query_paginacion}}", "value": "", "description": "Ventana de paginacion completa (limit, offset)." }
+              ]
+            },
+            "description": "Pagina del catalogo de repuestos ordenada por id. Para el catalogo con stock derivado consulta GET /api/inventario, que ya incluye stock_actual y stock_bajo."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener repuesto",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/repuestos/{{id_repuesto}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "repuestos", "{{id_repuesto}}"]
+            },
+            "description": "Devuelve una fila de repuesto_insumo, sin stock derivado (esa dato vive en /api/inventario). 404 si no existe."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear repuesto",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Filtro de aceite\",\n  \"tipo\": \"FILTROS\",\n  \"marca\": \"Mann-Filter\",\n  \"unidad_medida\": \"UNIDAD\",\n  \"stock_minimo\": 5,\n  \"precio_compra\": 6200,\n  \"precio_venta\": 9450\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/repuestos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "repuestos"]
+            },
+            "description": "Obligatorios: nombre (1 a 120) y tipo (FRENOS, MOTOR, SUSPENSION_DIRECCION, TRANSMISION, ELECTRICO_ILUMINACION, FILTROS, ACEITES_LUBRICANTES, REFRIGERACION, CARROCERIA, INSUMOS u OTROS). Opcionales: marca (80), unidad_medida (30), stock_minimo (entero no negativo, default 0), precio_compra y precio_venta (no negativos, default 0). Crear el item NO crea stock: el stock se construye con entradas en el libro mayor. 409 si el nombre ya esta registrado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Repuesto creado', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('id_repuesto', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar repuesto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio_venta\": 9800,\n  \"stock_minimo\": 8\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/repuestos/{{id_repuesto}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "repuestos", "{{id_repuesto}}"]
+            },
+            "description": "Actualizacion parcial. Cambiar precio_venta NO toca los consumos historicos: cada linea de consumo lleva su propio precio_unitario congelado. Solo los consumos registrados a partir de ahora usan el precio nuevo."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar repuesto",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/repuestos/{{id_repuesto}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "repuestos", "{{id_repuesto}}"]
+            },
+            "description": "Borrado duro, responde 204 sin cuerpo. 409 si el repuesto tiene movimientos de inventario o consumos que lo referencian."
+          },
+          "response": []
+        },
+        {
+          "name": "Movimientos del repuesto",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/repuestos/{{id_repuesto}}/movimientos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "repuestos", "{{id_repuesto}}", "movimientos"]
+            },
+            "description": "Devuelve un array plano con TODOS los movimientos de ese repuesto, sin paginacion: se esta inspeccionando un solo item, y paginarlo esconderia entradas detras de un cursor que el llamador no tiene motivo de tener. Un repuesto inexistente es 404, no un array vacio. La vista paginada de todo el libro mayor es GET /api/inventario/movimientos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13 Inventario",
+      "description": "Stock derivado del libro mayor. Las lecturas aceptan ADMIN y CLIENTE; las entradas y salidas son solo ADMIN.",
+      "item": [
+        {
+          "name": "Catalogo con stock",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/inventario",
+              "host": ["{{base_url}}"],
+              "path": ["api", "inventario"]
+            },
+            "description": "Todo el catalogo con su stock derivado (stock_actual) y la bandera stock_bajo, que se enciende cuando stock_actual <= stock_minimo. ADMIN y CLIENTE: el spec concede consultar el stock a ambos y esta lectura no puede alterar el libro mayor. NO viene paginado a proposito: el snapshot se construye en una sola pasada (el libro mayor se lee una vez y se agrupa en memoria, no una consulta por repuesto), y un catalogo de taller son cientos de items, no millones."
+          },
+          "response": []
+        },
+        {
+          "name": "Movimientos de inventario",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/inventario/movimientos?{{query_paginacion}}&id_repuesto={{id_repuesto}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "inventario", "movimientos"],
+              "query": [
+                { "key": "{{query_paginacion}}", "value": "", "description": "Ventana de paginacion completa (limit, offset)." },
+                {
+                  "key": "id_repuesto",
+                  "value": "{{id_repuesto}}",
+                  "description": "Filtro opcional por repuesto. Deshabilitalo para ver el libro mayor completo."
+                }
+              ]
+            },
+            "description": "Pagina del libro mayor, ordenada por fecha descendente. ADMIN y CLIENTE: un libro de cantidades es append-only y no lleva datos de costo ni margen. Es la contraparte paginada de /api/repuestos/[id]/movimientos."
+          },
+          "response": []
+        },
+        {
+          "name": "Stock por repuesto",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/inventario/stock/{{id_repuesto}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "inventario", "stock", "{{id_repuesto}}"]
+            },
+            "description": "Version de un solo item de GET /api/inventario: un repuesto, su stock_actual y su bandera stock_bajo. Lee el saldo de ese repuesto directamente del libro mayor en vez de reconstruir todo el snapshot, asi que el costo es un repuesto y no el catalogo entero. 404 si el repuesto no existe. El id del path es el id del catalogo, y el cuerpo lo llama id_repuesto: el path sigue la convencion REST y el cuerpo la llave foranea del libro mayor."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar entrada",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_repuesto\": \"{{id_repuesto}}\",\n  \"cantidad\": 10\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/inventario/entradas",
+              "host": ["{{base_url}}"],
+              "path": ["api", "inventario", "entradas"]
+            },
+            "description": "Agrega un movimiento ENTRADA al libro mayor. El stock no es una columna: agregar stock significa agregar un registro, nunca actualizar una fila, asi que aqui no hay PATCH ni DELETE. id_repuesto y cantidad (entero > 0) son obligatorios; fecha opcional (ISO 8601, default now()). Si mandas tipo, tiene que coincidir con el endpoint: un SALIDA aqui devuelve 400 con el desajuste explicado. No hay techo de stock: una ENTRADA solo puede subirlo."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar salida",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_repuesto\": \"{{id_repuesto}}\",\n  \"cantidad\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/inventario/salidas",
+              "host": ["{{base_url}}"],
+              "path": ["api", "inventario", "salidas"]
+            },
+            "description": "Agrega un movimiento SALIDA al libro mayor. Orden de controles: 1) payload valido, cantidad > 0 (400 si no), 2) el repuesto existe (404), 3) tipo coherente con el endpoint si se mando (400), 4) cantidad <= stock actual, si no 409. Como el stock se deriva del libro mayor y nunca se almacena, stock nunca negativo se cumple por construccion: la unica forma de restar es agregar una SALIDA, y una SALIDA mayor que el saldo se rechaza."
+          },
+          "response": [
+            {
+              "name": "201 Salida registrada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/inventario/salidas",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "inventario", "salidas"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 118,\n    \"id_repuesto\": 7,\n    \"tipo\": \"SALIDA\",\n    \"cantidad\": 2,\n    \"fecha\": \"2026-03-12T15:06:03.000Z\",\n    \"created_at\": \"2026-03-12T15:06:03.000Z\"\n  },\n  \"message\": \"Salida de inventario registrada\"\n}"
+            },
+            {
+              "name": "409 Stock insuficiente",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/inventario/salidas",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "inventario", "salidas"]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"CONFLICT\",\n    \"message\": \"No hay stock suficiente del repuesto\",\n    \"details\": [\n      \"Stock disponible: 4.\",\n      \"Cantidad solicitada: 10.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

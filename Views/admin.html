@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Panel de administración — Taller Mecánico Adrián</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta content="admin, panel, citas, horarios bloqueados, inventario, repuestos, taller mecánico" name="keywords">
+    <meta content="Panel del mecánico: agenda de citas, bloqueo de horarios, clientes, vehículos, servicios, repuestos e inventario." name="description">
+
+    <!-- Favicon -->
+    <link href="img/favicon.svg" rel="icon" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/pwa/apple-touch-icon-180.png">
+    <link rel="manifest" href="manifest-admin.webmanifest">
+    <meta name="theme-color" content="#0B2154">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Ubuntu:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="lib/animate/animate.min.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="css/style.css" rel="stylesheet">
+
+    <!-- Site Stylesheet (estilos propios del taller) -->
+    <link href="css/site.css" rel="stylesheet">
+</head>
+
+<body class="admin-shell">
+    <!--
+      Página protegida (rol ADMIN): js/admin.js llama a guardPagina(['ADMIN'])
+      y verifica el rol contra GET /api/auth/me.
+      Frontend estático: servir por HTTP (npx serve . | python -m http.server 8080).
+    -->
+
+    <!-- Spinner Start -->
+    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+
+    <!--
+      Shell del panel: barra superior + navegación horizontal.
+      No es la cabecera pública del sitio a propósito: el administrador entra a
+      administrar, no a navegar la web. En PWA instalada esta barra hace de
+      cabecera de la app (por eso va sticky y respeta el safe-area de iOS).
+    -->
+    <div class="admin-shell-top">
+        <header class="admin-bar">
+            <div class="admin-bar-brand" title="Panel de administración">
+                <img src="img/logo.webp" alt="Taller Adrián" class="admin-bar-logo">
+                <span class="admin-bar-nombre">Taller Adrián</span>
+                <span class="admin-bar-badge">Panel</span>
+            </div>
+            <div id="sesion-navbar" class="admin-bar-sesion"></div>
+        </header>
+        <nav class="admin-nav" id="admin-tabs" role="tablist" aria-label="Secciones del panel">
+            <button class="nav-link active" id="pill-dashboard" data-tab="dashboard" type="button" role="tab" aria-selected="true">
+                <i class="fa fa-tachometer-alt"></i><span>Resumen</span>
+            </button>
+            <button class="nav-link" id="pill-citas" data-tab="citas" type="button" role="tab">
+                <i class="fa fa-calendar-check"></i><span>Citas</span>
+            </button>
+            <button class="nav-link" id="pill-horarios" data-tab="horarios" type="button" role="tab">
+                <i class="fa fa-ban"></i><span>Horarios</span>
+            </button>
+            <button class="nav-link" id="pill-clientes" data-tab="clientes" type="button" role="tab">
+                <i class="fa fa-users"></i><span>Clientes</span>
+            </button>
+            <button class="nav-link" id="pill-vehiculos" data-tab="vehiculos" type="button" role="tab">
+                <i class="fa fa-car"></i><span>Vehículos</span>
+            </button>
+            <button class="nav-link" id="pill-servicios" data-tab="servicios" type="button" role="tab">
+                <i class="fa fa-tools"></i><span>Servicios</span>
+            </button>
+            <button class="nav-link" id="pill-repuestos" data-tab="repuestos" type="button" role="tab">
+                <i class="fa fa-cogs"></i><span>Repuestos</span>
+            </button>
+            <button class="nav-link" id="pill-inventario" data-tab="inventario" type="button" role="tab">
+                <i class="fa fa-boxes"></i><span>Inventario</span>
+            </button>
+            <button class="nav-link" id="pill-comentarios" data-tab="comentarios" type="button" role="tab">
+                <i class="fa fa-comments"></i><span>Comentarios</span>
+            </button>
+        </nav>
+    </div>
+    <!-- Shell End -->
+
+
+    <!-- Sin cabecera pública ni breadcrumb: el panel no navega el sitio. -->
+
+
+    <!-- Panel Start -->
+    <main class="admin-main">
+        <!-- Mensajes globales del panel -->
+        <div id="admin-alertas" hidden></div>
+
+        <!-- Recordatorio global de abastecimiento: fuera del tab-content
+             para que se vea desde cualquier sección. -->
+        <div id="abastecimiento-alerta" hidden></div>
+
+        <div class="tab-content" id="admin-tab-content">
+
+            <!-- ============ RESUMEN ============ -->
+            <div class="tab-pane fade show active" id="tab-dashboard" role="tabpanel">
+                <h4 class="mb-3">Resumen del taller</h4>
+                <div id="dashboard-alertas" hidden></div>
+                <div class="row g-4" id="dashboard-cards">
+                    <div class="col-12 text-center text-muted py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-3 mb-0">Cargando resumen...</p>
+                    </div>
+                </div>
+                <!-- Tablero visual: se arma con las mismas citas que ya trae el
+                     resumen, así que no agrega pedidos al servidor. -->
+                <div class="row g-4 mt-4" id="dashboard-visual"></div>
+                <h5 class="mt-5 mb-3">Comentarios recientes</h5>
+                <div id="dashboard-comentarios">
+                    <p class="text-muted">Cargando comentarios...</p>
+                </div>
+            </div>
+
+            <!-- ============ CITAS ============ -->
+            <div class="tab-pane fade" id="tab-citas" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">Citas</h4>
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="mb-0 small text-muted" for="filtro-citas-estado">Estado</label>
+                        <select id="filtro-citas-estado" class="form-select form-select-sm w-auto">
+                            <option value="">Todas</option>
+                            <option value="PROGRAMADA">Programada</option>
+                            <option value="ATENDIDA">Atendida</option>
+                            <option value="CANCELADA">Cancelada</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" id="btn-nueva-cita" type="button">
+                            <i class="fa fa-plus me-1"></i>Nueva cita
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <div class="input-group input-group-sm" style="max-width: 280px;">
+                        <span class="input-group-text"><i class="fa fa-search"></i></span>
+                        <input type="search" class="form-control" id="citas-buscar" placeholder="Buscar por placa" aria-label="Buscar citas por placa">
+                    </div>
+                    <div class="input-group input-group-sm w-auto">
+                        <span class="input-group-text"><i class="fa fa-calendar-day"></i></span>
+                        <input type="date" class="form-control" id="citas-fecha" aria-label="Filtrar citas por fecha">
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm" id="btn-limpiar-filtros-citas" type="button">
+                        <i class="fa fa-times me-1"></i>Limpiar
+                    </button>
+                </div>
+                <div id="citas-vencidas-alertas" hidden></div>
+                <div id="citas-alertas" hidden></div>
+                <div class="table-responsive" id="tabla-citas">
+                    <p class="text-muted">Cargando citas...</p>
+                </div>
+                <div id="paginacion-citas" class="mt-3"></div>
+            </div>
+
+            <!-- ============ HORARIOS BLOQUEADOS ============ -->
+            <div class="tab-pane fade" id="tab-horarios" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">Horarios bloqueados</h4>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-bloqueo" type="button">
+                        <i class="fa fa-ban me-1"></i>Bloquear horario
+                    </button>
+                </div>
+                <p class="text-muted small">Un bloqueo impide reservar franjas nuevas en ese rango. <strong>No cancela</strong> las citas ya creadas. Un bloqueo de <strong>abastecimiento</strong> además te recuerda registrar los repuestos e insumos que compraste.</p>
+                <div id="horarios-alertas" hidden></div>
+                <div class="table-responsive" id="tabla-horarios">
+                    <p class="text-muted">Cargando horarios bloqueados...</p>
+                </div>
+                <div id="paginacion-horarios" class="mt-3"></div>
+            </div>
+
+            <!-- ============ CLIENTES ============ -->
+            <div class="tab-pane fade" id="tab-clientes" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">Clientes</h4>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-cliente" type="button">
+                        <i class="fa fa-plus me-1"></i>Nuevo cliente
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <div class="input-group input-group-sm" style="max-width: 280px;">
+                        <span class="input-group-text"><i class="fa fa-search"></i></span>
+                        <input type="search" class="form-control" id="clientes-buscar" placeholder="Buscar por nombre o teléfono" aria-label="Buscar clientes por nombre o teléfono">
+                    </div>
+                </div>
+                <div id="clientes-alertas" hidden></div>
+                <div class="table-responsive" id="tabla-clientes">
+                    <p class="text-muted">Cargando clientes...</p>
+                </div>
+                <div id="paginacion-clientes" class="mt-3"></div>
+            </div>
+
+            <!-- ============ VEHÍCULOS ============ -->
+            <div class="tab-pane fade" id="tab-vehiculos" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">Vehículos</h4>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-vehiculo" type="button">
+                        <i class="fa fa-plus me-1"></i>Nuevo vehículo
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <div class="input-group input-group-sm" style="max-width: 280px;">
+                        <span class="input-group-text"><i class="fa fa-search"></i></span>
+                        <input type="search" class="form-control" id="vehiculos-buscar" placeholder="Buscar por placa o nombre del cliente" aria-label="Buscar por placa o nombre del cliente">
+                    </div>
+                </div>
+                <div id="vehiculos-alertas" hidden></div>
+                <div class="table-responsive" id="tabla-vehiculos">
+                    <p class="text-muted">Cargando vehículos...</p>
+                </div>
+                <div id="paginacion-vehiculos" class="mt-3"></div>
+            </div>
+
+            <!-- ============ SERVICIOS ============ -->
+            <div class="tab-pane fade" id="tab-servicios" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">Órdenes de servicio</h4>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-servicio" type="button">
+                        <i class="fa fa-plus me-1"></i>Nueva orden
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <div class="input-group input-group-sm" style="max-width: 280px;">
+                        <span class="input-group-text"><i class="fa fa-search"></i></span>
+                        <input type="search" class="form-control" id="servicios-buscar" placeholder="Buscar por placa, dueño o descripción" aria-label="Buscar órdenes de servicio por placa, dueño o descripción">
+                    </div>
+                    <select id="filtro-servicio-estado" class="form-select form-select-sm w-auto" aria-label="Filtrar órdenes por estado">
+                        <option value="">Todas</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="atendida">Atendidas</option>
+                        <option value="concluida">Concluidas</option>
+                    </select>
+                </div>
+                <div id="servicios-alertas" hidden></div>
+                <div id="tabla-servicios">
+                    <p class="text-muted">Cargando servicios...</p>
+                </div>
+                <div id="paginacion-servicios" class="mt-3"></div>
+            </div>
+
+            <!-- ============ REPUESTOS ============ -->
+            <div class="tab-pane fade" id="tab-repuestos" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">Catálogo de repuestos</h4>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-repuesto" type="button">
+                        <i class="fa fa-plus me-1"></i>Nuevo repuesto
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <div class="input-group input-group-sm" style="max-width: 280px;">
+                        <span class="input-group-text"><i class="fa fa-search"></i></span>
+                        <input type="search" class="form-control" id="repuestos-buscar" placeholder="Buscar por nombre o marca" aria-label="Buscar repuestos por nombre o marca">
+                    </div>
+                    <select id="filtro-repuesto-tipo" class="form-select form-select-sm w-auto" aria-label="Filtrar por categoría">
+                        <option value="">Todas</option>
+                        <option value="FRENOS">Frenos</option>
+                        <option value="MOTOR">Motor</option>
+                        <option value="SUSPENSION_DIRECCION">Suspensión y Dirección</option>
+                        <option value="TRANSMISION">Transmisión</option>
+                        <option value="ELECTRICO_ILUMINACION">Eléctrico e Iluminación</option>
+                        <option value="FILTROS">Filtros</option>
+                        <option value="ACEITES_LUBRICANTES">Aceites y Lubricantes</option>
+                        <option value="REFRIGERACION">Refrigeración</option>
+                        <option value="CARROCERIA">Carrocería</option>
+                        <option value="INSUMOS">Insumos y Consumibles</option>
+                        <option value="OTROS">Otros</option>
+                    </select>
+                    <small class="text-muted">Semáforo de stock:
+                        <span class="badge bg-success">OK</span>
+                        <span class="badge bg-warning text-dark">Bajo (2 a 5)</span>
+                        <span class="badge bg-danger">Crítico (1 o menos)</span>
+                    </small>
+                </div>
+                <div id="repuestos-alertas" hidden></div>
+                <div class="table-responsive" id="tabla-repuestos">
+                    <p class="text-muted">Cargando repuestos...</p>
+                </div>
+                <div id="paginacion-repuestos" class="mt-3"></div>
+            </div>
+
+            <!-- ============ INVENTARIO ============ -->
+            <div class="tab-pane fade" id="tab-inventario" role="tabpanel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">Inventario y stock</h4>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-movimiento" type="button">
+                        <i class="fa fa-exchange-alt me-1"></i>Registrar entrada / salida
+                    </button>
+                </div>
+                <p class="text-muted small">El stock se deriva del libro mayor (entradas − salidas). Un error se corrige con un movimiento compensatorio, nunca editando historia.</p>
+                <p class="text-muted small">Colores del stock: <span class="badge bg-success">OK</span> más de 5 unidades · <span class="badge bg-warning text-dark">Bajo</span> de 2 a 5 · <span class="badge bg-danger">Crítico</span> 1 o menos.</p>
+                <div id="inventario-alertas" hidden></div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <div class="input-group input-group-sm" style="max-width: 280px;">
+                        <span class="input-group-text"><i class="fa fa-search"></i></span>
+                        <input type="search" class="form-control" id="inventario-buscar" placeholder="Buscar por nombre o marca" aria-label="Buscar en el inventario por nombre o marca">
+                    </div>
+                    <select id="filtro-inventario-tipo" class="form-select form-select-sm w-auto" aria-label="Filtrar por categoría">
+                        <option value="">Todas</option>
+                        <option value="FRENOS">Frenos</option>
+                        <option value="MOTOR">Motor</option>
+                        <option value="SUSPENSION_DIRECCION">Suspensión y Dirección</option>
+                        <option value="TRANSMISION">Transmisión</option>
+                        <option value="ELECTRICO_ILUMINACION">Eléctrico e Iluminación</option>
+                        <option value="FILTROS">Filtros</option>
+                        <option value="ACEITES_LUBRICANTES">Aceites y Lubricantes</option>
+                        <option value="REFRIGERACION">Refrigeración</option>
+                        <option value="CARROCERIA">Carrocería</option>
+                        <option value="INSUMOS">Insumos y Consumibles</option>
+                        <option value="OTROS">Otros</option>
+                    </select>
+                    <select id="filtro-inventario-stock" class="form-select form-select-sm w-auto" aria-label="Filtrar por estado de stock">
+                        <option value="">Todos</option>
+                        <option value="OK" class="text-success fw-semibold">Ok</option>
+                        <option value="BAJO" class="text-warning fw-semibold">Bajo</option>
+                        <option value="CRITICO" class="text-danger fw-semibold">Crítico</option>
+                    </select>
+                </div>
+                <h5 class="mt-2 mb-3">Stock actual</h5>
+                <div class="table-responsive" id="tabla-inventario">
+                    <p class="text-muted">Cargando stock...</p>
+                </div>
+                <h5 class="mt-5 mb-3">Libro mayor de movimientos</h5>
+                <div class="table-responsive" id="tabla-movimientos">
+                    <p class="text-muted">Cargando movimientos...</p>
+                </div>
+                <div id="paginacion-movimientos" class="mt-3"></div>
+            </div>
+
+            <!-- ============ COMENTARIOS ============ -->
+            <div class="tab-pane fade" id="tab-comentarios" role="tabpanel">
+                <h4 class="mb-3">Comentarios de clientes</h4>
+                <p class="text-muted small">Los clientes solo pueden comentar tras 2 citas atendidas. Moderá los testimonios públicos desde acá.</p>
+                <div id="comentarios-alertas" hidden></div>
+                <div id="lista-comentarios">
+                    <p class="text-muted">Cargando comentarios...</p>
+                </div>
+                <div id="paginacion-comentarios" class="mt-3"></div>
+            </div>
+
+        </div>
+    </main>
+    <!-- Panel End -->
+
+
+    <!-- Sin footer público: el panel no es una página del sitio. -->
+
+
+    <!-- ============ MODALES ============ -->
+
+    <!-- Modal: nueva / editar cita -->
+    <div class="modal fade" id="modal-cita" tabindex="-1" aria-labelledby="modal-cita-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-cita" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-cita-titulo"><i class="fa fa-calendar-alt me-2"></i>Cita</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <input type="hidden" id="cita-id">
+                    <div class="mb-3">
+                        <label for="cita-vehiculo" class="form-label">Vehículo</label>
+                        <select class="form-select" id="cita-vehiculo" required></select>
+                        <div class="invalid-feedback">Elija un vehículo.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cita-fecha" class="form-label">Fecha</label>
+                        <input type="date" class="form-control" id="cita-fecha" required>
+                        <div class="invalid-feedback">Elija una fecha válida.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cita-hora" class="form-label">Hora de inicio</label>
+                        <input type="time" class="form-control" id="cita-hora" step="3600" min="09:00" max="17:00" required>
+                        <div class="invalid-feedback">Elija una hora válida.</div>
+                        <small class="text-muted">Horario de atención: 09:00 a 18:00. La última franja empieza a las 17:00. El taller valida el horario y la disponibilidad al guardar.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cita-duracion" class="form-label">Duración</label>
+                        <select class="form-select" id="cita-duracion">
+                            <option value="60">1 hora</option>
+                            <option value="120">2 horas</option>
+                            <option value="180">3 horas</option>
+                            <option value="240">4 horas</option>
+                            <option value="300">5 horas</option>
+                            <option value="360">6 horas</option>
+                            <option value="480">8 horas</option>
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label for="cita-descripcion" class="form-label">Descripción <span class="text-muted">(opcional)</span></label>
+                        <textarea class="form-control" id="cita-descripcion" rows="3" maxlength="500" placeholder="Ej.: cambio de pastillas de freno"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: nuevo / editar horario bloqueado -->
+    <div class="modal fade" id="modal-bloqueo" tabindex="-1" aria-labelledby="modal-bloqueo-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-bloqueo" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-bloqueo-titulo"><i class="fa fa-ban me-2"></i>Bloquear horario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <div id="bloqueo-conflictos" hidden></div>
+                    <input type="hidden" id="bloqueo-id">
+                    <div class="mb-3">
+                        <label for="bloqueo-fecha" class="form-label">Fecha</label>
+                        <input type="date" class="form-control" id="bloqueo-fecha" required>
+                        <div class="invalid-feedback">Elija una fecha actual o futura.</div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="bloqueo-inicio" class="form-label">Hora de inicio</label>
+                            <input type="time" class="form-control" id="bloqueo-inicio" step="3600" required>
+                            <div class="invalid-feedback">Hora de inicio requerida.</div>
+                        </div>
+                        <div class="col-6">
+                            <label for="bloqueo-fin" class="form-label">Hora de fin</label>
+                            <input type="time" class="form-control" id="bloqueo-fin" step="3600" required>
+                            <div class="invalid-feedback">Debe ser posterior al inicio.</div>
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <label for="bloqueo-motivo" class="form-label">Motivo <span class="text-muted">(opcional)</span></label>
+                        <input type="text" class="form-control" id="bloqueo-motivo" maxlength="255" placeholder="Ej.: mantenimiento de elevador">
+                    </div>
+                    <div class="mb-3">
+                        <label for="bloqueo-tipo" class="form-label">Tipo de bloqueo</label>
+                        <select class="form-select" id="bloqueo-tipo">
+                            <option value="GENERAL">General (no atiendo citas)</option>
+                            <option value="ABASTECIMIENTO">Abastecimiento (comprar repuestos e insumos)</option>
+                        </select>
+                    </div>
+                    <div class="mb-0" id="bloqueo-recordatorio-wrap" hidden>
+                        <label for="bloqueo-recordatorio" class="form-label">Avisar antes de terminar</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="bloqueo-recordatorio" min="5" max="120" step="5" value="15" aria-describedby="bloqueo-recordatorio-ayuda">
+                            <span class="input-group-text">minutos antes</span>
+                        </div>
+                        <div class="form-text" id="bloqueo-recordatorio-ayuda">El panel te va a recordar registrar lo que compraste, y el aviso sigue apareciendo hasta que lo registres o lo des por atendido.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: nuevo / editar cliente -->
+    <div class="modal fade" id="modal-cliente" tabindex="-1" aria-labelledby="modal-cliente-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-cliente" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-cliente-titulo"><i class="fa fa-user me-2"></i>Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <input type="hidden" id="cliente-id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="cliente-nombres" class="form-label">Nombres <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="cliente-nombres" maxlength="38" required minlength="3"
+                                   pattern="(?:(?:[Dd][Ee][Ll]|[Dd][Ee]|[Ll][Aa][Ss]|[Ll][Oo][Ss]|[Ee][Ll]|[Aa][Ll]|[Ll][Aa]|[Ll][Oo]|[Yy]|[Ee]|[Oo]|[Uu]|[Aa]) +)*[A-Za-z\u00c0-\u00ff\u00d1\u00f1]{3,12}(?: +(?:(?:[Dd][Ee][Ll]|[Dd][Ee]|[Ll][Aa][Ss]|[Ll][Oo][Ss]|[Ee][Ll]|[Aa][Ll]|[Ll][Aa]|[Ll][Oo]|[Yy]|[Ee]|[Oo]|[Uu]|[Aa]) +)*[A-Za-z\u00c0-\u00ff\u00d1\u00f1]{3,12}){0,2}"
+                                   title="Ingrese de 1 a 3 nombres: solo letras, de 3 a 12 letras por palabra">
+                            <div class="invalid-feedback">Ingrese de 1 a 3 nombres: solo letras, de 3 a 12 letras por palabra.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="cliente-apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="cliente-apellidos" maxlength="25" required minlength="3"
+                                   pattern="(?:(?:[Dd][Ee][Ll]|[Dd][Ee]|[Ll][Aa][Ss]|[Ll][Oo][Ss]|[Ee][Ll]|[Aa][Ll]|[Ll][Aa]|[Ll][Oo]|[Yy]|[Ee]|[Oo]|[Uu]|[Aa]) +)*[A-Za-z\u00c0-\u00ff\u00d1\u00f1]{3,12}(?: +(?:(?:[Dd][Ee][Ll]|[Dd][Ee]|[Ll][Aa][Ss]|[Ll][Oo][Ss]|[Ee][Ll]|[Aa][Ll]|[Ll][Aa]|[Ll][Oo]|[Yy]|[Ee]|[Oo]|[Uu]|[Aa]) +)*[A-Za-z\u00c0-\u00ff\u00d1\u00f1]{3,12}){0,1}"
+                                   title="Ingrese 1 o 2 apellidos: solo letras, de 3 a 12 letras por palabra">
+                            <div class="invalid-feedback">Ingrese 1 o 2 apellidos: solo letras, de 3 a 12 letras por palabra.</div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                                <label for="cliente-telefono" class="form-label">Teléfono <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="cliente-telefono" inputmode="numeric" pattern="[567][0-9]{7}" maxlength="8" placeholder="Ej.: 71234567" title="Debe tener 8 dígitos y empezar con 5, 6 o 7" required>
+                                <div class="invalid-feedback">El teléfono debe tener 8 dígitos y empezar con 5, 6 o 7.</div>
+                    </div>
+                    <div class="mb-3">
+                                <label for="cliente-email" class="form-label">Correo electrónico</label>
+                                <input type="email" class="form-control" id="cliente-email" maxlength="255" placeholder="correo@ejemplo.com">
+                        <div class="invalid-feedback">Formato de correo inválido.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cliente-direccion" class="form-label">Dirección <span class="text-muted">(opcional)</span></label>
+                        <input type="text" class="form-control" id="cliente-direccion" maxlength="255">
+                    </div>
+                    <div class="mb-0">
+                        <label for="cliente-rango" class="form-label">Rango</label>
+                        <select class="form-select" id="cliente-rango">
+                            <option value="">Sin clasificar</option>
+                            <option value="RECURRENTE">Recurrente</option>
+                            <option value="RECOMENDADO">Recomendado</option>
+                            <option value="CONOCIO">Conocido</option>
+                        </select>
+                        <div class="form-text">
+                            Recurrente: cliente habitual del taller. Recomendado: llegó por recomendación de un recurrente.
+                            Conocido: familiar o amistad del mecánico.
+                        </div>
+                    </div>
+                    <!-- Aviso de posibles duplicados: lo dibuja js/admin.js cuando
+                         el backend responde 409 con la lista de candidatos. Es un
+                         AVISO, no un error: el administrador decide si crea el
+                         cliente igual ("Crear igual"). -->
+                    <div id="cliente-duplicados" class="mt-3" hidden></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: historial del cliente (solo lectura) -->
+    <div class="modal fade" id="modal-historial" tabindex="-1" aria-labelledby="modal-historial-titulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-historial-titulo"><i class="fa fa-history me-2"></i>Historial del cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="historial-contenido">
+                    <p class="text-muted">Cargando historial...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: nuevo / editar vehículo -->
+    <div class="modal fade" id="modal-vehiculo" tabindex="-1" aria-labelledby="modal-vehiculo-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-vehiculo" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-vehiculo-titulo"><i class="fa fa-car me-2"></i>Vehículo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <input type="hidden" id="vehiculo-id">
+                    <div class="mb-3">
+                        <label for="vehiculo-cliente" class="form-label">Cliente <span class="text-danger">*</span></label>
+                        <select class="form-select" id="vehiculo-cliente" required></select>
+                        <div class="invalid-feedback">Elija el dueño del vehículo.</div>
+                    </div>
+                    <div class="mb-3">
+                                <label for="vehiculo-placa" class="form-label">Placa <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="vehiculo-placa" maxlength="7" required pattern="\d{1,4}[A-Za-z]{3}" placeholder="Ej.: 1234ABC" title="Formato: hasta 4 números y 3 letras">
+                                <div class="invalid-feedback">La placa debe tener hasta 4 números y 3 letras.</div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="vehiculo-marca" class="form-label">Marca <span class="text-danger">*</span></label>
+                            <select class="form-select" id="vehiculo-marca" required>
+                                <option value="" selected disabled>Elija una marca</option>
+                                <option value="Toyota">Toyota</option>
+                                <option value="Nissan">Nissan</option>
+                                <option value="Suzuki">Suzuki</option>
+                                <option value="Chevrolet">Chevrolet</option>
+                                <option value="Ford">Ford</option>
+                                <option value="Volkswagen">Volkswagen</option>
+                                <option value="Kia">Kia</option>
+                                <option value="Hyundai">Hyundai</option>
+                                <option value="Mitsubishi">Mitsubishi</option>
+                                <option value="Honda">Honda</option>
+                                <option value="Mazda">Mazda</option>
+                                <option value="Renault">Renault</option>
+                                <option value="Peugeot">Peugeot</option>
+                                <option value="Citroën">Citroën</option>
+                                <option value="Fiat">Fiat</option>
+                                <option value="Jeep">Jeep</option>
+                                <option value="Dodge">Dodge</option>
+                                <option value="Chrysler">Chrysler</option>
+                                <option value="Chery">Chery</option>
+                                <option value="JAC">JAC</option>
+                                <option value="Changan">Changan</option>
+                                <option value="BMW">BMW</option>
+                                <option value="Mercedes-Benz">Mercedes-Benz</option>
+                                <option value="Audi">Audi</option>
+                                <option value="Volvo">Volvo</option>
+                                <option value="Subaru">Subaru</option>
+                                <option value="Isuzu">Isuzu</option>
+                                <option value="Great Wall">Great Wall</option>
+                                <option value="BYD">BYD</option>
+                                <option value="Land Rover">Land Rover</option>
+                                <option value="Otra marca">Otra marca…</option>
+                            </select>
+                            <div class="invalid-feedback">Elija una marca de la lista o "Otra marca".</div>
+                            <input type="text" class="form-control mt-2" id="vehiculo-marca-otra"
+                                maxlength="80" autocomplete="off" placeholder="Escriba la marca"
+                                hidden>
+                            <div class="invalid-feedback">Escriba la marca de tu vehículo.</div>
+                        </div>
+                        <div class="col-6">
+                            <label for="vehiculo-modelo" class="form-label">Modelo <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="vehiculo-modelo" maxlength="80" minlength="2"
+                                pattern="[A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*(?: [A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*)?"
+                                title="El modelo debe tener 1 o 2 palabras (máximo 2) y puede incluir letras, números o guion (ej.: Montero, Rav-4)">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-6">
+                            <label for="vehiculo-anio" class="form-label">Año</label>
+                            <input type="number" class="form-control" id="vehiculo-anio" min="1900" max="2100">
+                        </div>
+                        <div class="col-6">
+                            <label for="vehiculo-color" class="form-label">Color <span class="text-danger">*</span></label>
+                            <select class="form-select" id="vehiculo-color" required>
+                                <option value="" selected disabled>Elija un color</option>
+                                <option value="Blanco">Blanco</option>
+                                <option value="Blanco perlado">Blanco perlado</option>
+                                <option value="Negro">Negro</option>
+                                <option value="Gris">Gris</option>
+                                <option value="Gris oscuro">Gris oscuro</option>
+                                <option value="Gris claro">Gris claro</option>
+                                <option value="Plata">Plata</option>
+                                <option value="Rojo">Rojo</option>
+                                <option value="Rojo oscuro">Rojo oscuro</option>
+                                <option value="Azul">Azul</option>
+                                <option value="Azul oscuro">Azul oscuro</option>
+                                <option value="Azul claro">Azul claro</option>
+                                <option value="Verde">Verde</option>
+                                <option value="Verde oscuro">Verde oscuro</option>
+                                <option value="Amarillo">Amarillo</option>
+                                <option value="Naranja">Naranja</option>
+                                <option value="Beige">Beige</option>
+                                <option value="Marrón">Marrón</option>
+                                <option value="Dorado">Dorado</option>
+                                <option value="Champagne">Champagne</option>
+                                <option value="Vinotinto">Vinotinto</option>
+                                <option value="Morado">Morado</option>
+                                <option value="Rosa">Rosa</option>
+                                <option value="Bronce">Bronce</option>
+                                <option value="Turquesa">Turquesa</option>
+                            </select>
+                            <div class="invalid-feedback">Elija un color de la lista.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: nueva / editar orden de servicio -->
+    <div class="modal fade" id="modal-servicio" tabindex="-1" aria-labelledby="modal-servicio-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-servicio" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-servicio-titulo"><i class="fa fa-tools me-2"></i>Orden de servicio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <input type="hidden" id="servicio-id">
+                    <div class="mb-3">
+                        <label for="servicio-vehiculo" class="form-label">Vehículo</label>
+                        <select class="form-select" id="servicio-vehiculo" required></select>
+                        <div class="invalid-feedback">Elija un vehículo.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="servicio-cita" class="form-label">Visita <span class="text-muted">(opcional)</span></label>
+                        <select class="form-select" id="servicio-cita"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="servicio-descripcion" class="form-label">Descripción <span class="text-muted">(opcional)</span></label>
+                        <textarea class="form-control" id="servicio-descripcion" rows="3" maxlength="500"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="servicio-mano-obra" class="form-label">Mano de obra ($)</label>
+                            <input type="number" class="form-control" id="servicio-mano-obra" min="0" step="0.01">
+                        </div>
+                        <div class="col-6">
+                            <label for="servicio-tiempo" class="form-label">Tiempo de trabajo (horas)</label>
+                            <input type="number" class="form-control" id="servicio-tiempo" min="0" step="0.5">
+                        </div>
+                    </div>
+                    <div class="mb-0 mt-3">
+                        <label for="servicio-fecha" class="form-label">Fecha</label>
+                        <input type="date" class="form-control" id="servicio-fecha">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: costo de una orden de servicio (solo lectura) -->
+    <div class="modal fade" id="modal-costo" tabindex="-1" aria-labelledby="modal-costo-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-costo-titulo"><i class="fa fa-calculator me-2"></i>Costo de la orden</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="costo-contenido">
+                    <p class="text-muted">Cargando costo...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: registrar consumo de repuesto en una orden -->
+    <div class="modal fade" id="modal-consumo" tabindex="-1" aria-labelledby="modal-consumo-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-consumo" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-consumo-titulo"><i class="fa fa-cogs me-2"></i>Registrar consumo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <input type="hidden" id="consumo-servicio-id">
+                    <div class="mb-3">
+                        <label for="consumo-buscar" class="form-label">Buscar repuesto / insumo</label>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text"><i class="fa fa-search"></i></span>
+                            <input type="search" class="form-control" id="consumo-buscar" autocomplete="off" placeholder="Escriba un nombre, ej. pastillas">
+                        </div>
+                        <select class="form-select" id="consumo-repuesto" required aria-label="Repuesto o insumo"></select>
+                        <div class="invalid-feedback">Elija un repuesto.</div>
+                        <p class="form-text" id="consumo-stock-info"></p>
+                    </div>
+                    <div class="mb-0">
+                        <label for="consumo-cantidad" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control" id="consumo-cantidad" min="1" step="1" value="1" required>
+                        <div class="invalid-feedback">Cantidad entera positiva.</div>
+                        <small class="text-muted">Al registrar el consumo se descuenta el stock automáticamente. El precio se congela del catálogo.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Registrar consumo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: consumos (materiales) de una orden -->
+    <div class="modal fade" id="modal-consumos-servicio" tabindex="-1" aria-labelledby="modal-consumos-servicio-titulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-consumos-servicio-titulo"><i class="fa fa-list me-2"></i>Consumos de la orden</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <input type="hidden" id="consumos-servicio-id">
+                    <input type="hidden" id="consumos-servicio-mano-obra" value="">
+                    <p class="text-muted small">Al quitar o corregir la cantidad, el stock se devuelve o se ajusta automáticamente.</p>
+                    <div class="table-responsive" id="consumos-servicio-contenido">
+                        <p class="text-muted">Cargando consumos...</p>
+                    </div>
+                    <div id="consumos-servicio-resumen"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: nuevo / editar repuesto -->
+    <div class="modal fade" id="modal-repuesto" tabindex="-1" aria-labelledby="modal-repuesto-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-repuesto" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-repuesto-titulo"><i class="fa fa-cog me-2"></i>Repuesto / insumo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <input type="hidden" id="repuesto-id">
+                    <div class="mb-3">
+                        <label for="repuesto-nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+                        <!-- Misma regla que el servidor (lib/validations/reglas.ts):
+                             empieza con letra, 3+ caracteres, palabras de 3 a 20
+                             letras y sin solo numeros o simbolos.
+                             `reglas-consistencia.test.ts` compara las dos. -->
+                        <input type="text" class="form-control" id="repuesto-nombre" maxlength="120" minlength="3" pattern="(?!(.)\1{2,})(?!(..)\2{2,})(?!.*([A-Za-z\u00c0-\u00ff])\3\3)(?!.*(?:asd|sdf|dfg|fgh|ghj|hjk|jkl|qwe|wer|ert|rty|tyu|yui|uio|iop|zxc|xcv|cvb|vbn|bnm|asdf|hjkl|qwert|werty|asdfg|zxcv|qwerty|lkjh|poiuy|mnbvc))(?!.*[A-Za-z\u00c0-\u00ff]{21,})(?!.*(?:^| )(?!(?:[Dd][Ee][Ll]|[Dd][Ee]|[Ll][Aa][Ss]|[Ll][Oo][Ss]|[Cc][Oo][Nn]|[Ss][Ii][Nn]|[Pp][Aa][Rr][Aa]|[Pp][Oo][Rr]|[Ee][Ll]|[Aa][Ll]|[Ll][Aa]|[Ll][Oo]|[Yy]|[Ee]|[Oo]|[Uu]|[Aa]|[Xx])(?: |$))[A-Za-z\u00c0-\u00ff]{1,2}(?: |$))(?!.*[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]{4,}(?![aeiouAEIOU\u00e0\u00e1\u00e8\u00e9\u00ec\u00ed\u00f2\u00f3\u00f9\u00fa]))(?!^[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]{4,})(?!.*[aeiouAEIOU\u00e0\u00e1\u00e8\u00e9\u00ec\u00ed\u00f2\u00f3\u00f9\u00fa]{4,})[A-Za-z\u00c0-\u00ff][A-Za-z\u00c0-\u00ff0-9 .,#'\x22°\(\)&+\/\-]{2,}" required>
+                        <div class="invalid-feedback">El nombre debe empezar con una letra: mínimo 3 caracteres y palabras de 3 a 20 letras.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="repuesto-tipo" class="form-label">Tipo <span class="text-danger">*</span></label>
+                        <!-- Sin `selected` en ningun tipo real: el panel no debe
+                             elegir "Frenos" por vos. El marcador vacio obliga a
+                             una eleccion consciente. -->
+                        <select class="form-select" id="repuesto-tipo" required>
+                            <option value="" disabled selected>Elija un tipo...</option>
+                            <option value="FRENOS">Frenos</option>
+                            <option value="MOTOR">Motor</option>
+                            <option value="SUSPENSION_DIRECCION">Suspensión y Dirección</option>
+                            <option value="TRANSMISION">Transmisión</option>
+                            <option value="ELECTRICO_ILUMINACION">Eléctrico e Iluminación</option>
+                            <option value="FILTROS">Filtros</option>
+                            <option value="ACEITES_LUBRICANTES">Aceites y Lubricantes</option>
+                            <option value="REFRIGERACION">Refrigeración</option>
+                            <option value="CARROCERIA">Carrocería</option>
+                            <option value="INSUMOS">Insumos y Consumibles</option>
+                            <option value="OTROS">Otros</option>
+                        </select>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="repuesto-marca" class="form-label">Marca <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="repuesto-marca" maxlength="80" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="repuesto-nro-parte" class="form-label">N.° de parte (código) <span class="text-muted">(opcional)</span></label>
+                            <input type="text" class="form-control" id="repuesto-nro-parte" maxlength="80" placeholder="Ej.: KF-1048">
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <label for="repuesto-modelo-aplica" class="form-label">Características generales del producto <span class="text-muted">(opcional)</span></label>
+                        <textarea class="form-control" id="repuesto-modelo-aplica" rows="2" maxlength="200" placeholder="Ej.: Corolla 2014-19, delantero, 280 mm ventilado, cerámico, OEM 04465-12610"></textarea>
+                        <div class="form-text">Incluya compatibilidad, medidas/tipo, material, posición y OEM/equivalente.</div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-12 col-sm-4">
+                            <label for="repuesto-stock-minimo" class="form-label">Stock mínimo <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="repuesto-stock-minimo" min="1" max="15" step="1" required>
+                            <div class="invalid-feedback">El stock mínimo debe ser entre 1 y 15.</div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <label for="repuesto-precio-compra" class="form-label">Precio compra ($) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="repuesto-precio-compra" min="1" max="100000" step="0.01" required>
+                            <div class="invalid-feedback">El precio de compra debe ser mayor o igual a 1 y menor que el precio de venta.</div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <label for="repuesto-precio-venta" class="form-label">Precio venta ($) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="repuesto-precio-venta" min="1" max="100000" step="0.01" required>
+                            <div class="invalid-feedback">El precio de venta siempre debe ser mayor que el precio de compra.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: registrar entrada / salida de stock -->
+    <div class="modal fade" id="modal-movimiento" tabindex="-1" aria-labelledby="modal-movimiento-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-movimiento" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-movimiento-titulo"><i class="fa fa-exchange-alt me-2"></i>Movimiento de stock</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <div class="mb-3">
+                        <label for="movimiento-repuesto" class="form-label">Repuesto / insumo</label>
+                        <select class="form-select" id="movimiento-repuesto" required></select>
+                        <div class="invalid-feedback">Elija un repuesto.</div>
+                    </div>
+                    <fieldset class="mb-3">
+                        <legend class="form-label d-block">Tipo de movimiento</legend>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="movimiento-tipo" id="movimiento-entrada" value="ENTRADA" checked>
+                            <label class="form-check-label" for="movimiento-entrada"><i class="fa fa-arrow-down me-1"></i>Entrada (reposición)</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="movimiento-tipo" id="movimiento-salida" value="SALIDA">
+                            <label class="form-check-label" for="movimiento-salida"><i class="fa fa-arrow-up me-1"></i>Salida (ajuste manual)</label>
+                        </div>
+                    </fieldset>
+                    <div class="mb-0">
+                        <label for="movimiento-cantidad" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control" id="movimiento-cantidad" min="1" step="1" value="1" required>
+                        <div class="invalid-feedback">Cantidad entera positiva.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Registrar movimiento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/wow/wow.min.js"></script>
+    <script src="lib/easing/easing.min.js"></script>
+    <script src="lib/waypoints/waypoints.min.js"></script>
+
+    <!-- API base URL: se define en js/config.js (script externo: la CSP prohíbe inline) -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/core/format.js"></script>
+    <script src="js/core/duplicados.js"></script>
+    <script src="js/citas-utils.js"></script>
+    <script src="js/marca-vehiculo.js"></script>
+    <script src="js/reglas.js?v=20251108"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main-site.js"></script>
+
+    <!-- Panel de administración (guardPagina ADMIN) -->
+    <script src="js/admin.js?v=20261115b"></script>
+</body>
+
+</html>
+
+

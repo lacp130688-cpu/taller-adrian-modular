@@ -1,0 +1,96 @@
+-- 0016_cliente_nombre_formato.sql
+-- =============================================================================
+-- El nombre de un cliente son al menos DOS PALABRAS: nombre y apellido.
+--
+-- POR QUE EXISTE
+-- La regla de "al menos dos palabras" se valido SOLO en la capa de aplicacion:
+-- `lib/validations/reglas.ts` expone `NOMBRE_PERSONA_REGEX`, y el frontend la
+-- replica en el `pattern` del input y en su guarda de JS. El problema es el
+-- MISMO que resolvio 0015 para el telefono: la base era la UNICA capa sin la
+-- regla.
+--
+-- La tabla `cliente` es TEXT libre, asi que un INSERT directo (el SQL Editor,
+-- un script, un `pg_dump` restaurado, una migracion futura) puede dejar un
+-- nombre de una sola palabra (`Juan`) o un ruido de teclado (`jhkhpojojoj`), y
+-- el sistema lo acepta sin decir nada. Despues ese cliente no se puede
+-- buscar en el mostrador, que es justo para lo que sirve un nombre.
+--
+-- Este CHECK convierte la regla en una GARANTIA de la base, que es el unico
+-- lugar del que nadie puede escapar.
+--
+-- NOTA: la API sigue siendo la PUERTA ESTRICTA. Esta restriccion NO reemplaza
+-- a `NOMBRE_PERSONA_REGEX`: el backend valida primero y devuelve el mensaje
+-- en espanol que el usuario entiende; la base solo evita que un dato invalido
+-- quede guardado. La base es la RED, no la puerta.
+--
+-- NOTA: `cliente` guarda TANTO los clientes COMO al administrador del taller
+-- (el bootstrap inserta en la misma tabla), asi que este CHECK cubre a los dos
+-- sin una restriccion duplicada.
+--
+-- POR QUE UN `CHECK` Y NO UN `UNIQUE` NI UN REGISTRO DE TIPOS
+--   - Es una RESTRICCION de dominio, no una clave: el nombre NO identifica a
+--     nadie de forma unica (dos personas pueden llamarse igual).
+--   - No se puede poner un tipo dominio en Postgres, y un `CHECK` es la forma
+--     estandar de expresar "este texto tiene esta forma".
+--   - `NOT NULL` NO se agrega: `cliente.nombre` ya es `NOT NULL` desde 0001.
+--     La regla es sobre la FORMA, no sobre la obligatoriedad.
+--
+-- POR QUE `regexp_split_to_array` Y NO `[[:alpha:]]`
+--   - `[[:alpha:]]` depende de la LOCALE de la base: con una locale que no
+--     cubre el rango latino acentuado, rechaza `Jose Maria` o `Nunez`.
+--   - `regexp_split_to_array(btrim(nombre), '\s+')` divide el texto en
+--     palabras sin depender de la locale, y `cardinality(...) >= 2` exige al
+--     menos dos. El `btrim` saca los espacios de los extremos, que en el
+--     backend ya se van con el `.trim()` de zod antes de aplicar el regex.
+--
+-- ERROR ESPERADO: si alguien inserta un nombre de una sola palabra, Postgres
+-- devuelve `23514` (violacion de check). No hay mensaje en espanol para eso:
+-- es la red de seguridad, y la aplicacion ya rechaza el dato antes de llegar
+-- aqui con un mensaje que el usuario entiende.
+--
+-- COMO SE APLICA: a mano en el SQL Editor de Supabase. CORRE LOS PASOS POR
+-- SEPARADO: todo lo pegado se ejecuta en UNA transaccion y un fallo al final
+-- revierte todo lo anterior.
+-- =============================================================================
+
+-- ---------------------------------------------------------------------------
+-- PASO 1 - DIAGNOSTICO (correr ANTES de aplicar el CHECK)
+-- ---------------------------------------------------------------------------
+-- La regla nueva es MAS fuerte que la que habia: clientes que hoy tienen un
+-- nombre de una sola palabra van a hacer FALLAR el CHECK. Esta consulta
+-- devuelve esas filas. Hay que decidir que hacer con cada una: lo correcto es
+-- CORREGIRLA (el nombre lo lee el cliente en el mostrador), no inventar un
+-- apellido.
+--
+-- Descomenta y corre esta consulta ANTES del bloque de abajo:
+--
+-- SELECT id, nombre
+-- FROM cliente
+-- WHERE cardinality(regexp_split_to_array(btrim(nombre), '\s+')) < 2
+-- ORDER BY id;
+
+-- ---------------------------------------------------------------------------
+-- PASO 2 - RESTRICCION DE FORMATO
+-- ---------------------------------------------------------------------------
+-- El `DROP ... IF EXISTS` hace que el bloque se pueda volver a correr sin
+-- que Postgres se queje de que la restriccion ya existe.
+ALTER TABLE cliente DROP CONSTRAINT IF EXISTS cliente_nombre_formato_chk;
+
+ALTER TABLE cliente ADD CONSTRAINT cliente_nombre_formato_chk
+  CHECK (cardinality(regexp_split_to_array(btrim(nombre), '\s+')) >= 2);
+
+-- ---------------------------------------------------------------------------
+-- PASO 3 - VERIFICACION (la consulta del PASO 1 tiene que dar 0 filas)
+-- ---------------------------------------------------------------------------
+-- SELECT conname, pg_get_constraintdef(oid) AS definicion
+-- FROM pg_constraint
+-- WHERE conrelid = 'cliente'::regclass
+--   AND conname = 'cliente_nombre_formato_chk';
+
+-- ---------------------------------------------------------------------------
+-- PASO 4 - PRUEBA DE FUEGO (opcional; debe FALLAR con 23514)
+-- ---------------------------------------------------------------------------
+-- Corre esto solo si queres comprobar que la restriccion quedo activa. El
+-- INSERT debe terminar en error de check. Despues NO commitees nada.
+-- INSERT INTO cliente (nombre)
+-- VALUES ('Nombre Sin Apellido');

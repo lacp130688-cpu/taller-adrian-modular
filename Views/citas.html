@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Reservar cita — Taller Mecánico Adrián</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta content="taller mecánico, cita online, turnos, La Paz" name="keywords">
+    <meta content="Reserve su cita en el Taller Mecánico Adrián: elija su vehículo, el día y la franja horaria disponible." name="description">
+
+    <!-- Favicon -->
+    <link href="img/favicon.svg" rel="icon" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/pwa/apple-touch-icon-180.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0B2154">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Ubuntu:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="lib/animate/animate.min.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="css/style.css" rel="stylesheet">
+
+    <!-- Site Stylesheet (estilos propios del taller) -->
+    <link href="css/site.css" rel="stylesheet">
+</head>
+
+<body>
+    <!--
+      Página protegida (rol CLIENTE): js/citas.js llama a guardPagina(['CLIENTE']).
+      Frontend estático: servir por HTTP (npx serve . | python -m http.server 8080).
+    -->
+
+    <!-- Spinner Start -->
+    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+
+    <!-- Topbar Start -->
+    <div class="container-fluid bg-light p-0">
+        <div class="row gx-0 d-none d-lg-flex">
+            <div class="col-lg-7 px-5 text-start">
+                <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+                    <small class="fa fa-map-marker-alt text-primary me-2"></small>
+                    <small>Calle Nicolás Ortiz N.º 512, Zona San Antonio, La Paz, Bolivia</small>
+                </div>
+            </div>
+            <div class="col-lg-5 px-5 text-end">
+                <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+                    <small class="fa fa-phone-alt text-primary me-2"></small>
+                    <small>+591 76268556</small>
+                </div>
+                <div class="h-100 d-inline-flex align-items-center">
+                    <a class="btn btn-sm-square bg-white text-primary me-1" href="https://www.facebook.com/" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
+                    <a class="btn btn-sm-square bg-white text-primary me-1" href="https://twitter.com/" target="_blank" rel="noopener"><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-sm-square bg-white text-primary me-1" href="https://wa.me/59176268556" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+                    <a class="btn btn-sm-square bg-white text-primary me-0" href="https://www.instagram.com/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+
+    <!-- Navbar Start -->
+    <nav class="navbar navbar-expand-lg bg-white navbar-light shadow sticky-top p-0">
+        <a href="index.html" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
+            <h2 class="m-0 text-primary"><img src="img/logo.webp" alt="Logo Taller Adrián" class="me-3" style="height:42px;width:auto;">Taller Adrián</h2>
+        </a>
+        <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav ms-auto p-4 p-lg-0">
+                <a href="index.html" class="nav-item nav-link">Inicio</a>
+                <a href="index.html#servicios" class="nav-item nav-link">Servicios</a>
+                <a href="index.html#comentarios" class="nav-item nav-link">Comentarios</a>
+                <a href="index.html#contacto" class="nav-item nav-link">Contacto</a>
+                <div id="sesion-navbar" class="d-flex flex-column flex-lg-row"></div>
+            </div>
+            <a href="citas.html" data-reserva class="btn btn-primary py-4 px-lg-5 d-none d-lg-block">Reservar Cita<i class="fa fa-arrow-right ms-3"></i></a>
+        </div>
+    </nav>
+    <!-- Navbar End -->
+
+
+    <!-- Page Header Start -->
+    <div class="container-fluid page-header mb-5 p-0" style="background-image: url(img/carousel-bg-1-v3.jpg);">
+        <div class="container-fluid page-header-inner py-5">
+            <div class="container text-center">
+                <h1 class="display-3 text-white mb-3 animated slideInDown">Reservar cita</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center text-uppercase">
+                        <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+                        <li class="breadcrumb-item text-white active" aria-current="page">Reservar cita</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <!-- Page Header End -->
+
+
+    <!-- Reserva Start -->
+    <div class="container-xxl py-5">
+        <div class="container">
+
+            <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+                <h6 class="text-primary text-uppercase">// Turnos online //</h6>
+                <h1 class="mb-2">Elija día y horario</h1>
+                <p class="mb-4">Tres pasos y listo: tu vehículo, la franja disponible y los detalles del trabajo.</p>
+            </div>
+
+            <!-- Errores/éxitos de la reserva (alert de Bootstrap) -->
+            <div id="citas-alertas" hidden></div>
+
+            <div class="row g-4">
+
+                <!-- Paso 1: vehículo -->
+                <div class="col-lg-5">
+                    <div class="paso-card h-100 wow fadeInUp" data-wow-delay="0.1s">
+                        <div class="paso-titulo">
+                            <span class="paso-numero">1</span>
+                            <h4 class="mb-0">Tu vehículo</h4>
+                            <button type="button" id="btn-agregar-vehiculo" class="btn btn-sm btn-outline-primary ms-auto" hidden>
+                                <i class="fa fa-plus me-1"></i>Agregar otro
+                            </button>
+                        </div>
+
+                        <div id="vehiculo-alertas" hidden></div>
+
+                        <!-- Grilla de vehículos: la llena js/mis-vehiculos.js -->
+                        <div id="vehiculos-lista" class="row g-3">
+                            <div class="col-12 text-center py-4">
+                                <div class="spinner-border text-primary" role="status"></div>
+                                <p class="mt-3 mb-0 text-muted">Cargando tus vehículos...</p>
+                            </div>
+                        </div>
+
+                        <!-- Alta de vehículo: se muestra si no hay ninguno cargado -->
+                        <div id="panel-registro-vehiculo" class="panel-registro" hidden>
+                            <h5 class="mb-3"><i class="fa fa-car-side me-2 text-primary"></i>Registrá tu vehículo</h5>
+                            <form id="form-vehiculo" novalidate>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="veh-placa" class="form-label">Placa <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="veh-placa" name="placa" maxlength="7" pattern="\d{1,4}[A-Za-z]{3}" placeholder="1234ABC" title="Formato: hasta 4 números y 3 letras" autocomplete="off" required>
+                                        <div class="invalid-feedback">Ponga la placa con el formato 1234ABC (hasta 4 números y 3 letras).</div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="veh-marca" class="form-label">Marca <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="veh-marca" name="marca" required>
+                                        <option value="" selected disabled>Elija una marca</option>
+                                        <option value="Toyota">Toyota</option>
+                                        <option value="Nissan">Nissan</option>
+                                        <option value="Suzuki">Suzuki</option>
+                                        <option value="Chevrolet">Chevrolet</option>
+                                        <option value="Ford">Ford</option>
+                                        <option value="Volkswagen">Volkswagen</option>
+                                        <option value="Kia">Kia</option>
+                                        <option value="Hyundai">Hyundai</option>
+                                        <option value="Mitsubishi">Mitsubishi</option>
+                                        <option value="Honda">Honda</option>
+                                        <option value="Mazda">Mazda</option>
+                                        <option value="Renault">Renault</option>
+                                        <option value="Peugeot">Peugeot</option>
+                                        <option value="Citroën">Citroën</option>
+                                        <option value="Fiat">Fiat</option>
+                                        <option value="Jeep">Jeep</option>
+                                        <option value="Dodge">Dodge</option>
+                                        <option value="Chrysler">Chrysler</option>
+                                        <option value="Chery">Chery</option>
+                                        <option value="JAC">JAC</option>
+                                        <option value="Changan">Changan</option>
+                                        <option value="BMW">BMW</option>
+                                        <option value="Mercedes-Benz">Mercedes-Benz</option>
+                                        <option value="Audi">Audi</option>
+                                        <option value="Volvo">Volvo</option>
+                                        <option value="Subaru">Subaru</option>
+                                        <option value="Isuzu">Isuzu</option>
+                                        <option value="Great Wall">Great Wall</option>
+                                        <option value="BYD">BYD</option>
+                                        <option value="Land Rover">Land Rover</option>
+                                        <option value="Otra marca">Otra marca…</option>
+                                        </select>
+                                        <div class="invalid-feedback">Elija una marca de la lista o "Otra marca".</div>
+                                        <input type="text" class="form-control mt-2" id="veh-marca-otra" name="marca-otra"
+                                            maxlength="80" autocomplete="off" placeholder="Escriba la marca" hidden>
+                                        <div class="invalid-feedback">Escriba la marca de tu vehículo.</div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="veh-modelo" class="form-label">Modelo <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="veh-modelo" name="modelo"
+                                            placeholder="Montero" autocomplete="off" maxlength="80" minlength="2" required
+                                            pattern="[A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*(?: [A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*)?"
+                                            title="El modelo debe tener 1 o 2 palabras (máximo 2) y puede incluir letras, números o guion (ej.: Montero, Rav-4)">
+                                        <div class="invalid-feedback">El modelo debe tener 1 o 2 palabras (máximo 2) y puede incluir letras, números o guion (ej.: Montero, Rav-4).</div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="veh-anio" class="form-label">Año <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" id="veh-anio" name="anio"
+                                            placeholder="2021" min="1950" max="2030" required>
+                                        <div class="invalid-feedback">Ponga un año válido (1950 en adelante).</div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="veh-color" class="form-label">Color <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="veh-color" name="color" required>
+                                            <option value="" selected disabled>Elija un color</option>
+                                            <option value="Blanco">Blanco</option>
+                                            <option value="Blanco perlado">Blanco perlado</option>
+                                            <option value="Negro">Negro</option>
+                                            <option value="Gris">Gris</option>
+                                            <option value="Gris oscuro">Gris oscuro</option>
+                                            <option value="Gris claro">Gris claro</option>
+                                            <option value="Plata">Plata</option>
+                                            <option value="Rojo">Rojo</option>
+                                            <option value="Rojo oscuro">Rojo oscuro</option>
+                                            <option value="Azul">Azul</option>
+                                            <option value="Azul oscuro">Azul oscuro</option>
+                                            <option value="Azul claro">Azul claro</option>
+                                            <option value="Verde">Verde</option>
+                                            <option value="Verde oscuro">Verde oscuro</option>
+                                            <option value="Amarillo">Amarillo</option>
+                                            <option value="Naranja">Naranja</option>
+                                            <option value="Beige">Beige</option>
+                                            <option value="Marrón">Marrón</option>
+                                            <option value="Dorado">Dorado</option>
+                                            <option value="Champagne">Champagne</option>
+                                            <option value="Vinotinto">Vinotinto</option>
+                                            <option value="Morado">Morado</option>
+                                            <option value="Rosa">Rosa</option>
+                                            <option value="Bronce">Bronce</option>
+                                            <option value="Turquesa">Turquesa</option>
+                                        </select>
+                                        <div class="invalid-feedback">Elija un color de la lista.</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="input-foto-nuevo" class="form-label">Foto del vehículo <span class="text-danger">*</span></label>
+                                        <div class="input-group mb-2">
+                                            <input type="file" class="form-control d-none" id="input-foto-nuevo" name="foto_nueva" required
+                                                accept="image/jpeg,image/png,image/webp" onchange="actualizarNombreArchivo(this)">
+                                            <label for="input-foto-nuevo" class="btn btn-primary input-group-text">
+                                                <i class="fa fa-upload me-2"></i>Elija archivo
+                                            </label>
+                                            <button type="button" class="btn btn-outline-primary input-group-text" id="btn-camara-nuevo">
+                                                <i class="fa fa-camera me-2"></i>Capturar foto
+                                            </button>
+                                            <span id="nombre-archivo-foto" class="form-control text-truncate" placeholder="Ningún archivo seleccionado" readonly></span>
+                                        </div>
+                                        <div id="camara-nuevo-panel" class="border rounded p-2 mb-2" style="display:none;">
+                                            <div class="row g-2 align-items-start">
+                                                <div class="col-md-7">
+                                                    <video id="camara-nuevo-video" class="w-100 rounded" autoplay playsinline muted style="max-height:220px; background:#111;"></video>
+                                                    <canvas id="camara-nuevo-canvas" style="display:none;"></canvas>
+                                                </div>
+                                                <div class="col-md-5">
+                                                    <div class="d-flex flex-wrap gap-2">
+                                                        <button type="button" class="btn btn-success btn-sm" id="btn-capturar-nuevo">
+                                                            <i class="fa fa-camera me-1"></i>Tomar foto
+                                                        </button>
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-cerrar-camara-nuevo">Cancelar</button>
+                                                    </div>
+                                                    <div id="camara-nuevo-captura" style="display:none;" class="mt-2">
+                                                        <img id="camara-nuevo-foto" class="img-fluid rounded mb-2" alt="Foto capturada" style="max-height:140px;">
+                                                        <div class="d-flex flex-wrap gap-2">
+                                                            <button type="button" class="btn btn-primary btn-sm" id="btn-confirmar-foto-nuevo">
+                                                                <i class="fa fa-check me-1"></i>Confirmar foto
+                                                            </button>
+                                                            <button type="button" class="btn btn-outline-danger btn-sm" id="btn-eliminar-foto-nuevo">
+                                                                <i class="fa fa-trash me-1"></i>Eliminar
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-text mt-1">Usá la cámara de tu PC, tablet o smartphone para capturar la foto.</div>
+                                        </div>
+                                        <div class="form-text">JPG, PNG o WEBP · máximo 5 MB. Si no la cargás ahora, podés agregarla después con el botón de cámara de tu vehículo.</div>
+                                        <div id="preview-foto-nuevo" hidden></div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary py-3 px-5 mt-3">
+                                    <i class="fa fa-check me-2"></i>Guardar vehículo
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pasos 2 y 3 -->
+                <div class="col-lg-7">
+
+                    <!-- Paso 2: fecha y franja -->
+                    <div class="paso-card wow fadeInUp" data-wow-delay="0.2s">
+                        <div class="paso-titulo">
+                            <span class="paso-numero">2</span>
+                            <h4 class="mb-0">Día y franja horaria</h4>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="input-fecha" class="form-label">Fecha de la cita</label>
+                            <input type="date" class="form-control form-control-lg" id="input-fecha" name="fecha" required>
+                        </div>
+
+                        <p class="franja-leyenda mb-2">Lunes a viernes 09:00–18:00 (última franja 17:00) · sábados 09:00–14:00 (última 13:00) · domingos cerrado. Puede reservar hasta 1 mes; si ese período se llena, se habilita el siguiente.</p>
+                        <div id="contenedor-franjas" class="franja-grid">
+                            <p class="franja-vacia mb-0">Elija una fecha para ver las franjas disponibles.</p>
+                        </div>
+                    </div>
+
+                    <!-- Paso 3: detalles y confirmación -->
+                    <div class="paso-card wow fadeInUp" data-wow-delay="0.3s">
+                        <div class="paso-titulo">
+                            <span class="paso-numero">3</span>
+                            <h4 class="mb-0">Detalles del trabajo</h4>
+                        </div>
+
+                        <form id="form-cita" novalidate>
+                            <div class="mb-3">
+                                <label for="cita-descripcion" class="form-label">¿Qué necesita tu auto? <span class="text-muted">(opcional)</span></label>
+                                <textarea class="form-control" id="cita-descripcion" name="descripcion" rows="3"
+                                    placeholder="Ej.: ruido al frenar y service de los 60.000 km"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="cita-duracion" class="form-label">Tipo de trabajo</label>
+                                <select class="form-select" id="cita-duracion" name="duracion" required>
+                                    <option value="60" data-trabajo="Diagnóstico computarizado" selected>Diagnóstico computarizado</option>
+                                    <option value="60" data-trabajo="Cambio de aceite y filtro">Cambio de aceite y filtro</option>
+                                    <option value="60" data-trabajo="Revisión general y presupuesto">Revisión general y presupuesto</option>
+                                    <option value="60" data-trabajo="Alineación y balanceo">Alineación y balanceo</option>
+                                    <option value="120" data-trabajo="Mantenimiento preventivo (service)">Mantenimiento preventivo (service)</option>
+                                    <option value="120" data-trabajo="Frenos (pastillas, discos y líquido)">Frenos (pastillas, discos y líquido)</option>
+                                    <option value="120" data-trabajo="Suspensión y amortiguadores">Suspensión y amortiguadores</option>
+                                    <option value="120" data-trabajo="Aire acondicionado y climatización">Aire acondicionado y climatización</option>
+                                    <option value="180" data-trabajo="Distribución y correas">Distribución y correas</option>
+                                    <option value="240" data-trabajo="Reparación de motor">Reparación de motor</option>
+                                </select>
+                                <div class="form-text">Elija el trabajo y el turno se reserva con la duración que corresponde.</div>
+                            </div>
+
+                            <!-- Solo informativo: el backend valida la superposición -->
+                            <div id="aviso-franjas" class="aviso-franjas" hidden></div>
+
+                            <div id="resumen-cita" class="resumen-cita" hidden></div>
+
+                            <button type="submit" class="btn btn-primary py-3 px-5 w-100" id="btn-crear-cita">
+                                Confirmar cita<i class="fa fa-arrow-right ms-3"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Reserva End -->
+
+
+    <!-- Footer Start -->
+    <div class="container-fluid bg-dark text-light footer pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+        <div class="container py-5">
+            <div class="row g-5">
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="text-light mb-4">Dirección</h4>
+                    <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Calle Nicolás Ortiz N.º 512, Zona San Antonio, La Paz, Bolivia</p>
+                    <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+591 76268556</p>
+                    <p class="mb-2"><i class="fa fa-envelope me-3"></i>adrian505.ctc@gmail.com</p>
+                    <div class="d-flex pt-2">
+                        <a class="btn btn-outline-light btn-social" href="https://twitter.com/" target="_blank" rel="noopener"><i class="fab fa-twitter"></i></a>
+                        <a class="btn btn-outline-light btn-social" href="https://www.facebook.com/" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
+                        <a class="btn btn-outline-light btn-social" href="https://www.youtube.com/" target="_blank" rel="noopener"><i class="fab fa-youtube"></i></a>
+                        <a class="btn btn-outline-light btn-social" href="https://wa.me/59176268556" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="text-light mb-4">Servicios</h4>
+                    <a class="btn btn-link" href="index.html#servicios">Mantenimiento</a>
+                    <a class="btn btn-link" href="index.html#servicios">Reparación de motores</a>
+                    <a class="btn btn-link" href="index.html#servicios">Frenos</a>
+                    <a class="btn btn-link" href="index.html#servicios">Diagnóstico</a>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="text-light mb-4">¿Ya cargaste tu auto?</h4>
+                    <p>Consultá tus turnos, bajá el comprobante en PDF o modificá una cita.</p>
+                    <div class="position-relative mx-auto" style="max-width: 400px;">
+                        <a href="mis-citas.html" class="btn btn-primary py-3 px-4">Mis citas<i class="fa fa-arrow-right ms-3"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="copyright">
+                <div class="row">
+                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                        &copy; <a class="border-bottom" href="index.html">Taller Mecánico Adrián</a>, All Right Reserved.
+
+                        Designed By Luis Antonio Cocaure Pinto.
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <div class="footer-menu">
+                            <a href="index.html">Inicio</a>
+                            <a href="index.html#servicios">Servicios</a>
+                            <a href="index.html#comentarios">Comentarios</a>
+                            <a href="index.html#contacto">Contacto</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer End -->
+
+
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+
+    <!-- Input de foto de vehículo (compartido por todas las cards) -->
+    <input type="file" id="input-foto-vehiculo" accept="image/jpeg,image/png,image/webp" hidden>
+
+    <!-- Modal: editar vehículo -->
+    <div class="modal fade" id="modal-vehiculo" tabindex="-1" aria-labelledby="modal-vehiculo-titulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="form-vehiculo-editar" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-vehiculo-titulo"><i class="fa fa-pen me-2"></i>Editar vehículo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alertas" hidden></div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="edit-placa" class="form-label">Placa</label>
+                            <input type="text" class="form-control" id="edit-placa" name="placa" maxlength="7" pattern="\d{1,4}[A-Za-z]{3}" placeholder="Ej.: 1234ABC" title="Formato: hasta 4 números y 3 letras" required>
+                            <div class="invalid-feedback">Ponga la placa con el formato 1234ABC (hasta 4 números y 3 letras).</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="edit-marca" class="form-label">Marca</label>
+                            <select class="form-select" id="edit-marca" name="marca" required>
+                            <option value="" selected disabled>Elija una marca</option>
+                            <option value="Toyota">Toyota</option>
+                            <option value="Nissan">Nissan</option>
+                            <option value="Suzuki">Suzuki</option>
+                            <option value="Chevrolet">Chevrolet</option>
+                            <option value="Ford">Ford</option>
+                            <option value="Volkswagen">Volkswagen</option>
+                            <option value="Kia">Kia</option>
+                            <option value="Hyundai">Hyundai</option>
+                            <option value="Mitsubishi">Mitsubishi</option>
+                            <option value="Honda">Honda</option>
+                            <option value="Mazda">Mazda</option>
+                            <option value="Renault">Renault</option>
+                            <option value="Peugeot">Peugeot</option>
+                            <option value="Citroën">Citroën</option>
+                            <option value="Fiat">Fiat</option>
+                            <option value="Jeep">Jeep</option>
+                            <option value="Dodge">Dodge</option>
+                            <option value="Chrysler">Chrysler</option>
+                            <option value="Chery">Chery</option>
+                            <option value="JAC">JAC</option>
+                            <option value="Changan">Changan</option>
+                            <option value="BMW">BMW</option>
+                            <option value="Mercedes-Benz">Mercedes-Benz</option>
+                            <option value="Audi">Audi</option>
+                            <option value="Volvo">Volvo</option>
+                            <option value="Subaru">Subaru</option>
+                            <option value="Isuzu">Isuzu</option>
+                            <option value="Great Wall">Great Wall</option>
+                            <option value="BYD">BYD</option>
+                            <option value="Land Rover">Land Rover</option>
+                            <option value="Otra marca">Otra marca…</option>
+                            </select>
+                            <div class="invalid-feedback">Elija una marca de la lista o "Otra marca".</div>
+                            <input type="text" class="form-control mt-2" id="edit-marca-otra" name="marca-otra"
+                                maxlength="80" autocomplete="off" placeholder="Escriba la marca" hidden>
+                            <div class="invalid-feedback">Escriba la marca de tu vehículo.</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="edit-modelo" class="form-label">Modelo</label>
+                                <input type="text" class="form-control" id="edit-modelo" name="modelo" maxlength="80" minlength="2" required
+                                    pattern="[A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*(?: [A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*)?"
+                                    title="El modelo debe tener 1 o 2 palabras (máximo 2) y puede incluir letras, números o guion (ej.: Montero, Rav-4)">
+                                <div class="invalid-feedback">El modelo debe tener 1 o 2 palabras (máximo 2) y puede incluir letras, números o guion (ej.: Montero, Rav-4).</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="edit-anio" class="form-label">Año</label>
+                            <input type="number" class="form-control" id="edit-anio" name="anio" min="1950" max="2030" required>
+                            <div class="invalid-feedback">Ponga un año válido (1950 en adelante).</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="edit-color" class="form-label">Color</label>
+                            <select class="form-select" id="edit-color" name="color" required>
+                                <option value="" selected disabled>Elija un color</option>
+                                <option value="Blanco">Blanco</option>
+                                <option value="Blanco perlado">Blanco perlado</option>
+                                <option value="Negro">Negro</option>
+                                <option value="Gris">Gris</option>
+                                <option value="Gris oscuro">Gris oscuro</option>
+                                <option value="Gris claro">Gris claro</option>
+                                <option value="Plata">Plata</option>
+                                <option value="Rojo">Rojo</option>
+                                <option value="Rojo oscuro">Rojo oscuro</option>
+                                <option value="Azul">Azul</option>
+                                <option value="Azul oscuro">Azul oscuro</option>
+                                <option value="Azul claro">Azul claro</option>
+                                <option value="Verde">Verde</option>
+                                <option value="Verde oscuro">Verde oscuro</option>
+                                <option value="Amarillo">Amarillo</option>
+                                <option value="Naranja">Naranja</option>
+                                <option value="Beige">Beige</option>
+                                <option value="Marrón">Marrón</option>
+                                <option value="Dorado">Dorado</option>
+                                <option value="Champagne">Champagne</option>
+                                <option value="Vinotinto">Vinotinto</option>
+                                <option value="Morado">Morado</option>
+                                <option value="Rosa">Rosa</option>
+                                <option value="Bronce">Bronce</option>
+                                <option value="Turquesa">Turquesa</option>
+                            </select>
+                            <div class="invalid-feedback">Elija un color de la lista.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/wow/wow.min.js"></script>
+    <script src="lib/easing/easing.min.js"></script>
+    <script src="lib/waypoints/waypoints.min.js"></script>
+
+    <!-- API base URL: se define en js/config.js (script externo: la CSP prohíbe inline) -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/core/format.js"></script>
+    <script src="js/citas-utils.js"></script>
+    <script src="js/marca-vehiculo.js"></script>
+    <script src="js/reglas.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main-site.js"></script>
+
+    <!-- Reserva de cita (guardPagina CLIENTE + pasos 1-2-3) -->
+<script src="js/mis-vehiculos.js"></script>
+    <script src="js/citas.js"></script>
+    <script>
+        function actualizarNombreArchivo(input) {
+            const nombreSpan = document.getElementById('nombre-archivo-foto');
+            if (input.files.length > 0) {
+                nombreSpan.value = input.files[0].name;
+            } else {
+                nombreSpan.value = '';
+            }
+        }
+    </script>
+</body>
+</html>

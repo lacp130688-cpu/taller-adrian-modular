@@ -1,0 +1,109 @@
+/**
+ * `POST /api/auth/login` - exchanges credentials for a session.
+ *
+ * WHY THE ANON CLIENT
+ * Password verification goes through `getSupabaseAnon()`, never through the
+ * admin client. The service role key bypasses Row Level Security and grants
+ * `authenticate()`, so using it here would accept any password and make the
+ * endpoint an authentication bypass. Only the anon key is subject to the
+ * project's grants, which is exactly what a credential check needs.
+ *
+ * WHY `user_role` IS HERE NOW
+ * The original design deliberately omitted the role, sending clients to
+ * `GET /api/auth/me` for it. The redesigned flow needs the role at login time
+ * so the UI can branch immediately (client profile vs. workshop dashboard)
+ * without a second round-trip. It is read from `app_metadata` - the same blob
+ * `resolveRole` reads in `lib/auth/get-user.ts` - and normalised through the
+ * same `USER_ROLES` list, so this endpoint cannot report a role the guards
+ * would not honour. Unknown/absent roles fall back to "CLIENTE", which is the
+ * only role this endpoint is ever used for anyway.
+ */
+import { NextRequest } from "next/server";
+import { z } from "zod";
+
+import { ApiError } from "@/lib/errors/api-error";
+import { handleApiError } from "@/lib/errors/error-handler";
+import { getSupabaseAnon } from "@/lib/supabase/server";
+import { ok } from "@/lib/utils/response";
+import { USER_ROLES, type UserRole } from "@/types/api";
+
+import { parseBody } from "@/app/api/_lib/route-helpers";
+
+/** Body of the login request. */
+const LoginSchema = z
+  .object({
+    email: z
+      .string({ required_error: "El correo electrónico es obligatorio" })
+      .trim()
+      .min(1, "El correo electrónico es obligatorio")
+      .email("El correo electrónico no tiene un formato válido"),
+    password: z
+      .string({ required_error: "La contraseña es obligatoria" })
+      .min(1, "La contraseña es obligatoria"),
+  })
+  .strict();
+
+/**
+ * Reads the role reported by `app_metadata`, falling back to CLIENTE.
+ *
+ * Same normalisation as `resolveRole` (uppercase, closed set) but with a
+ * default instead of `null`: the login contract promises a `user_role`, and a
+ * client that receives `null` would have no branch to take. An account whose
+ * metadata carries no recognised role can only be a client one - ADMIN is
+ * always written by the server at creation time.
+ */
+function resolverRolLogin(appMetadata: Record<string, unknown> | undefined): UserRole {
+  const crudo = appMetadata?.["role"];
+
+  if (typeof crudo === "string") {
+    const normalizado = crudo.trim().toUpperCase();
+
+    if ((USER_ROLES as readonly string[]).includes(normalizado)) {
+      return normalizado as UserRole;
+    }
+  }
+
+  return "CLIENTE";
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = parseBody(LoginSchema, await request.json(), "Credenciales inválidas");
+
+    const { data, error } = await getSupabaseAnon().auth.signInWithPassword({
+      email: body.email,
+      password: body.password,
+    });
+
+    // "Unknown e-mail" and "wrong password" are reported identically on
+    // purpose: a distinguishable answer turns this endpoint into an oracle for
+    // enumerating the workshop's customer accounts.
+    if (error !== null || data.session === null) {
+      throw ApiError.unauthorized("Credenciales inválidas", [
+        "Verifique el correo electrónico y la contraseña.",
+      ]);
+    }
+
+    const { session } = data;
+
+    return ok(
+      {
+        user: {
+          id: session.user.id,
+          email: session.user.email,
+        },
+        user_role: resolverRolLogin(session.user.app_metadata),
+        session: {
+          access_token: session.access_token,
+          refresh_token: session.refresh_token,
+          token_type: session.token_type,
+          expires_at: session.expires_at,
+          expires_in: session.expires_in,
+        },
+      },
+      "Sesión iniciada"
+    );
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
