@@ -2,21 +2,34 @@
 
 ```mermaid
 flowchart LR
-  cliente(["Cliente"])
-  administrador(["Administrador"])
+  cliente["«actor»<br/>Cliente"]
+  administrador["«actor»<br/>Administrador"]
 
-  cliente --> c1["Iniciar sesión"]
-  cliente --> c2["Reservar una cita"]
-  cliente --> c3["Ver mis citas"]
-  cliente --> c4["Subir foto de mi vehículo"]
-  cliente --> c5["Publicar un comentario"]
+  subgraph Sistema["Límite del sistema · Taller Mecánico Adrián"]
+    uc1(["Iniciar sesión"])
+    uc2(["Reservar una cita"])
+    uc3(["Ver mis citas"])
+    uc4(["Subir foto de mi vehículo"])
+    uc5(["Publicar un comentario"])
+    uc6(["Atender y confirmar citas"])
+    uc7(["Generar orden y recibo PDF"])
+    uc8(["Gestionar clientes y vehículos"])
+    uc9(["Gestionar servicios y repuestos"])
+    uc10(["Moderar comentarios"])
+  end
 
-  administrador --> a1["Iniciar sesión"]
-  administrador --> a2["Atender y confirmar citas"]
-  administrador --> a3["Generar orden y recibo PDF"]
-  administrador --> a4["Gestionar clientes y vehículos"]
-  administrador --> a5["Gestionar servicios y repuestos"]
-  administrador --> a6["Moderar comentarios"]
+  cliente --- uc1
+  cliente --- uc2
+  cliente --- uc3
+  cliente --- uc4
+  cliente --- uc5
+
+  administrador --- uc1
+  administrador --- uc6
+  administrador --- uc7
+  administrador --- uc8
+  administrador --- uc9
+  administrador --- uc10
 ```
 
 ## Clases
