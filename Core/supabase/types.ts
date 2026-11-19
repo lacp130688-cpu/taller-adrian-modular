@@ -37,10 +37,12 @@ type TableDefinition<TRow, TInsert, TUpdate> = {
 // cliente
 // ---------------------------------------------------------------------------
 
+// The legacy `nombre` column is NOT part of these types: `nombres` + `apellidos`
+// are the only source of truth. Response DTOs that still expose a `nombre`
+// string compute it at the boundary with `nombreCompletoPersona`.
+
 export type ClienteRow = {
   id: number;
-  /** Full display name (compatibility; synced from nombres/apellidos by DB trigger/service). */
-  nombre: string;
   /** Given names (1-3 tokens), normalized. Nullable during migration/backfill. */
   nombres: string | null;
   /** Surnames (1-2 tokens), normalized. Nullable during migration/backfill. */
@@ -66,8 +68,6 @@ export type ClienteRow = {
 /** `id` and `created_at` rely on identity / default now(). */
 export type ClienteInsert = {
   id?: number;
-  /** Full display name (compat). Prefer nombres/apellidos. */
-  nombre?: string;
   nombres?: string | null;
   apellidos?: string | null;
   telefono?: string | null;
@@ -82,7 +82,6 @@ export type ClienteInsert = {
 
 /** `id` is never writable through an update. */
 export type ClienteUpdate = {
-  nombre?: string;
   nombres?: string | null;
   apellidos?: string | null;
   telefono?: string | null;

@@ -167,7 +167,15 @@ describe("POST /api/clientes", () => {
     const [datos] = clienteMock.crear.mock.calls[0];
 
     expect(datos).not.toHaveProperty("forzar");
-    expect(Object.keys(datos).sort()).toEqual(["email", "nombre", "telefono"]);
+    expect(Object.keys(datos).sort()).toEqual([
+      "apellidos",
+      "direccion",
+      "email",
+      "nombre",
+      "nombres",
+      "rango",
+      "telefono",
+    ]);
   });
 
   it("still rejects an unknown key: the schema stays strict", async () => {

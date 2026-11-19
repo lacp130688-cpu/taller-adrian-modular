@@ -3,12 +3,16 @@
  *
  * Mirrors the assumed database shape. The authoritative Row/Insert/Update
  * types used by repositories live in `lib/supabase/types.ts`.
+ *
+ * The display name is derived from `nombres` + `apellidos`; the legacy
+ * `cliente.nombre` column is not part of the persisted shape.
  */
 
 /** Full row as returned by the database. */
 export interface Cliente {
   id: number;
-  nombre: string;
+  nombres: string | null;
+  apellidos: string | null;
   telefono: string | null;
   email: string | null;
   direccion: string | null;
@@ -25,7 +29,8 @@ export interface Cliente {
 
 /** Payload accepted when creating a customer. */
 export interface ClienteCreate {
-  nombre: string;
+  nombres: string;
+  apellidos: string;
   telefono?: string | null;
   email?: string | null;
   direccion?: string | null;

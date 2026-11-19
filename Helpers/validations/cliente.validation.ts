@@ -2,8 +2,9 @@
  * Zod schemas for the `cliente` resource.
  *
  * Normalized name model: `nombres` (1-3 tokens) + `apellidos` (1-2 tokens).
- * `nombre` (full display name) is accepted for compatibility and derived when
- * normalized fields are present. DB trigger also syncs `nombre`.
+ * `nombre` (full display name) is accepted as a legacy INPUT and split into the
+ * atomic parts. It is never written to the database: display names are computed
+ * at the response boundary with `nombreCompletoPersona`.
  */
 import { z } from "zod";
 import { CLIENTE_RANGOS } from "@/types/api";
@@ -86,6 +87,7 @@ export const ClienteCreateSchema = z
     return {
       nombres: nombres!,
       apellidos: apellidos!,
+      // Computed display string for callers that only need a name; not a column.
       nombre: nombreCompletoPersona(nombres!, apellidos!),
       telefono: data.telefono,
       email: data.email ?? null,
@@ -121,8 +123,8 @@ export const ClienteUpdateSchema = z
     const out: Record<string, unknown> = {};
     if (nombres !== undefined) out.nombres = nombres;
     if (apellidos !== undefined) out.apellidos = apellidos;
-    if (nombres && apellidos) out.nombre = nombreCompletoPersona(nombres, apellidos);
-    else if (data.nombre !== undefined) out.nombre = data.nombre.trim().replace(/\s+/g, " ");
+    // `nombre` is a legacy input only: it was split above and must never reach
+    // the database as a column.
     if (data.telefono !== undefined) out.telefono = data.telefono;
     if ("email" in data) out.email = data.email ?? null;
     if ("direccion" in data) out.direccion = data.direccion ?? null;

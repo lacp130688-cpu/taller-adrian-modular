@@ -75,7 +75,6 @@ function vehiculoRow(over: Partial<VehiculoRow> = {}): VehiculoRow {
 function clienteRow(over: Partial<ClienteRow> = {}): ClienteRow {
   return {
     id: 7,
-    nombre: "Ana Perez",
     nombres: "Ana",
     apellidos: "Perez",
     telefono: null,

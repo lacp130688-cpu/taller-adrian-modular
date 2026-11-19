@@ -22,13 +22,14 @@
  * lives in `ComentarioService`.
  *
  * NOTE on relations: composed reads use two explicit queries and stitch the
- * result in TypeScript. PostgREST embeds (`select("*, cliente:cliente(nombre)")`)
+ * result in TypeScript. PostgREST embeds (`select("*, cliente:cliente(nombres, apellidos)")`)
  * do not type-check against the hand-written `Relationships` in
  * `lib/supabase/types.ts`, for the reason documented at the top of
  * `cliente.repository.ts`.
  */
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ComentarioInsert, ComentarioRow } from "@/lib/supabase/types";
+import { nombreCompletoPersona } from "@/lib/validations/reglas";
 
 import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "./shared";
 
@@ -93,13 +94,13 @@ export class ComentarioRepository {
 
     const { data: clientesData, error: clientesError } = await supabase
       .from("cliente")
-      .select("id, nombre")
+      .select("id, nombres, apellidos")
       .in("id", ids);
 
     const nombres = new Map(
       assertRows({ data: clientesData, error: clientesError }).map((cliente) => [
         cliente.id,
-        cliente.nombre,
+        nombreCompletoPersona(cliente.nombres ?? "", cliente.apellidos ?? ""),
       ])
     );
 

@@ -22,6 +22,7 @@ import {
   type HorarioBloqueadoCreateInput,
   type HorarioBloqueadoUpdateInput,
 } from "@/lib/validations";
+import { nombreCompletoPersona } from "@/lib/validations/reglas";
 
 /**
  * Today as `YYYY-MM-DD`, in the SERVER's local timezone.
@@ -311,7 +312,13 @@ export class HorarioBloqueadoService {
                   marca: vehiculo.marca,
                   modelo: vehiculo.modelo,
                 },
-          cliente: cliente === null ? null : { id: cliente.id, nombre: cliente.nombre },
+          cliente:
+            cliente === null
+              ? null
+              : {
+                  id: cliente.id,
+                  nombre: nombreCompletoPersona(cliente.nombres ?? "", cliente.apellidos ?? ""),
+                },
         },
       ];
     });

@@ -65,12 +65,14 @@ beforeEach(() => {
 });
 
 describe("ClienteRepository.listar (busqueda)", () => {
-  it("builds a case-insensitive OR over nombre and telefono", async () => {
+  it("builds a case-insensitive OR over nombres, apellidos and telefono", async () => {
     const repo = new ClienteRepository();
 
     await repo.listar(undefined, "juan");
 
-    expect(driver.llamadas).toContain("or(nombre.ilike.%juan%,telefono.ilike.%juan%)");
+    expect(driver.llamadas).toContain(
+      "or(nombres.ilike.%juan%,apellidos.ilike.%juan%,telefono.ilike.%juan%)"
+    );
   });
 
   it("escapes LIKE wildcards before they reach PostgREST", async () => {
@@ -78,7 +80,9 @@ describe("ClienteRepository.listar (busqueda)", () => {
 
     await repo.listar(undefined, "50%");
 
-    expect(driver.llamadas).toContain("or(nombre.ilike.%50\\%%,telefono.ilike.%50\\%%)");
+    expect(driver.llamadas).toContain(
+      "or(nombres.ilike.%50\\%%,apellidos.ilike.%50\\%%,telefono.ilike.%50\\%%)"
+    );
   });
 
   it("escapes a comma, which would otherwise split the OR into extra conditions", async () => {
@@ -87,7 +91,7 @@ describe("ClienteRepository.listar (busqueda)", () => {
     await repo.listar(undefined, "Perez, Juan");
 
     expect(driver.llamadas).toContain(
-      "or(nombre.ilike.%Perez\\, Juan%,telefono.ilike.%Perez\\, Juan%)"
+      "or(nombres.ilike.%Perez\\, Juan%,apellidos.ilike.%Perez\\, Juan%,telefono.ilike.%Perez\\, Juan%)"
     );
   });
 
@@ -114,7 +118,9 @@ describe("ClienteRepository.listar (busqueda)", () => {
     await repo.listar({ from: 0, to: 49 }, "juan");
 
     expect(driver.llamadas).toContain("range(0,49)");
-    expect(driver.llamadas).toContain("or(nombre.ilike.%juan%,telefono.ilike.%juan%)");
+    expect(driver.llamadas).toContain(
+      "or(nombres.ilike.%juan%,apellidos.ilike.%juan%,telefono.ilike.%juan%)"
+    );
   });
 });
 

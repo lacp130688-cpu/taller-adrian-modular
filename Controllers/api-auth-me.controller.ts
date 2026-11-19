@@ -38,6 +38,7 @@ import { getClienteAutenticado } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ClienteRepository } from "@/lib/repositories";
 import { ok } from "@/lib/utils/response";
+import { nombreCompletoPersona } from "@/lib/validations/reglas";
 
 export const dynamic = "force-dynamic";
 
@@ -61,15 +62,14 @@ export async function GET(request: NextRequest) {
       return ok(base, "Usuario autenticado");
     }
 
-    const perfil = fila as typeof fila & { nombres?: string | null; apellidos?: string | null };
     return ok(
       {
         ...base,
-        id_cliente: perfil.id,
-        nombre: perfil.nombre,
-        nombres: perfil.nombres ?? null,
-        apellidos: perfil.apellidos ?? null,
-        telefono: perfil.telefono,
+        id_cliente: fila.id,
+        nombre: nombreCompletoPersona(fila.nombres ?? "", fila.apellidos ?? ""),
+        nombres: fila.nombres ?? null,
+        apellidos: fila.apellidos ?? null,
+        telefono: fila.telefono,
       },
       "Usuario autenticado"
     );

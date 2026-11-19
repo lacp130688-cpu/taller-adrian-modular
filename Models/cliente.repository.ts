@@ -77,7 +77,7 @@ export class ClienteRepository {
 
     if (termino !== null) {
       const patron = escapeLike(termino).replace(/,/g, "\\,");
-      query = query.or(`nombre.ilike.%${patron}%,nombres.ilike.%${patron}%,apellidos.ilike.%${patron}%,telefono.ilike.%${patron}%`);
+      query = query.or(`nombres.ilike.%${patron}%,apellidos.ilike.%${patron}%,telefono.ilike.%${patron}%`);
     }
 
     if (rango !== undefined && rango.from !== null && rango.to !== null) {
@@ -204,7 +204,6 @@ export class ClienteRepository {
       variantes.forEach((variante) => {
         const patron = escapeLike(variante).replace(/,/g, "\\,");
 
-        condiciones.push(`nombre.ilike.%${patron}%`);
         condiciones.push(`nombres.ilike.%${patron}%`);
         condiciones.push(`apellidos.ilike.%${patron}%`);
       });

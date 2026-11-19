@@ -33,7 +33,7 @@ import type { UserRole } from "@/types/api";
 export interface DatosCuenta {
   email: string;
   password: string;
-  /** Full display name (compat). */
+  /** Full display name (legacy input, split by the caller; never persisted). */
   nombre?: string;
   nombres?: string;
   apellidos?: string;
@@ -127,11 +127,9 @@ export async function crearCuentaConCliente(datos: DatosCuenta): Promise<CuentaC
 
   const nombres = (datos.nombres ?? "").trim() || null;
   const apellidos = (datos.apellidos ?? "").trim() || null;
-  const nombre = (datos.nombre ?? (nombres && apellidos ? `${nombres} ${apellidos}` : "")).trim();
   const { data: fila, error: insertError } = await admin
     .from("cliente")
     .insert({
-      nombre,
       nombres,
       apellidos,
       telefono: datos.telefono,

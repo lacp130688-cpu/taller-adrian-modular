@@ -73,7 +73,7 @@ function citaDetalle(over: Record<string, unknown> = {}): CitaConVehiculo {
   return {
     cita: { id: 7, fecha: "2026-05-01", hora: "10:30:00", estado: "PROGRAMADA", descripcion: "Cambio de aceite" },
     vehiculo: { placa: "ABC123", marca: "Toyota", modelo: "Corolla", anio: 2015, color: "Rojo", foto_url: null, id_cliente: 1 },
-    cliente: { nombre: "Ana Pérez", telefono: "77777777", email: "ana@example.com" },
+    cliente: { nombres: "Ana", apellidos: "Pérez", telefono: "77777777", email: "ana@example.com" },
     ...over,
   } as unknown as CitaConVehiculo;
 }
@@ -86,7 +86,7 @@ function makeCitas(over: Record<string, unknown> = {}) {
   };
 }
 function makeClientes(over: Record<string, unknown> = {}) {
-  return { obtenerPorId: vi.fn().mockResolvedValue({ nombre: "Ana", telefono: "7", email: "a@x.com" }), ...over };
+  return { obtenerPorId: vi.fn().mockResolvedValue({ nombres: "Ana", apellidos: "Pérez", telefono: "7", email: "a@x.com" }), ...over };
 }
 function makeStorage(over: Record<string, unknown> = {}) {
   return { obtenerFotoPublica: vi.fn().mockResolvedValue(Buffer.from(PNG_1X1)), ...over };

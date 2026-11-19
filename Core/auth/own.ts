@@ -24,6 +24,7 @@
 import { getUser } from "@/lib/auth/get-user";
 import { ApiError } from "@/lib/errors/api-error";
 import { ClienteRepository } from "@/lib/repositories";
+import { nombreCompletoPersona } from "@/lib/validations/reglas";
 import type { UserRole } from "@/types/api";
 
 /** The authenticated caller plus, when applicable, its linked customer row. */
@@ -34,7 +35,7 @@ export type ClienteAutenticado = {
   role: UserRole | null;
   /** `cliente.id` linked through `auth_uid`; `null` when there is no row. */
   idCliente: number | null;
-  /** `cliente.nombre` of the linked row; `null` when there is no row. */
+  /** Display name computed from the linked row's atomic fields; `null` with no row. */
   nombreCliente: string | null;
 };
 
@@ -62,11 +63,12 @@ export async function getClienteAutenticado(request: Request): Promise<ClienteAu
   }
 
   const fila = await clientes.obtenerPorAuthUid(user.userId);
+  const nombreCliente = fila === null ? null : nombreCompletoPersona(fila.nombres ?? "", fila.apellidos ?? "");
 
   return {
     ...base,
     idCliente: fila?.id ?? null,
-    nombreCliente: fila?.nombre ?? null,
+    nombreCliente,
   };
 }
 

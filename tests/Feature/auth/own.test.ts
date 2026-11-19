@@ -62,12 +62,12 @@ describe("getClienteAutenticado", () => {
 
   it("links a CLIENTE to its row through auth_uid", async () => {
     authedAs("CLIENTE");
-    obtenerPorAuthUidMock.mockResolvedValue({ id: 5, nombre: "Ana" });
+    obtenerPorAuthUidMock.mockResolvedValue({ id: 5, nombres: "Ana", apellidos: "Perez" });
 
     const result = await getClienteAutenticado(request);
 
     expect(obtenerPorAuthUidMock).toHaveBeenCalledWith("uuid");
-    expect(result).toMatchObject({ idCliente: 5, nombreCliente: "Ana" });
+    expect(result).toMatchObject({ idCliente: 5, nombreCliente: "Ana Perez" });
   });
 
   it("reports idCliente null (not an error) when a CLIENTE has no linked row", async () => {
@@ -100,11 +100,11 @@ describe("requireClienteActual", () => {
 
   it("returns the enriched principal for a CLIENTE with a row", async () => {
     authedAs("CLIENTE");
-    obtenerPorAuthUidMock.mockResolvedValue({ id: 7, nombre: "Beto" });
+    obtenerPorAuthUidMock.mockResolvedValue({ id: 7, nombres: "Beto", apellidos: "Lopez" });
 
     const result = await requireClienteActual(request);
 
-    expect(result).toMatchObject({ idCliente: 7, nombreCliente: "Beto" });
+    expect(result).toMatchObject({ idCliente: 7, nombreCliente: "Beto Lopez" });
   });
 });
 

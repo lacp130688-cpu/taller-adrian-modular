@@ -21,6 +21,7 @@ import { PDFDocument, StandardFonts, rgb, type Color, type PDFFont, type PDFPage
 
 import { ApiError } from "@/lib/errors/api-error";
 import { CitaRepository, ClienteRepository, ServicioRepository, StorageRepository, pathFromPublicUrl } from "@/lib/repositories";
+import { nombreCompletoPersona } from "@/lib/validations/reglas";
 
 export class ReciboPdfService {
   private static readonly MARGEN = 50;
@@ -134,7 +135,7 @@ export class ReciboPdfService {
 
     // --- Datos del propietario -----------------------------------------------------
     y = this.dibujarSeccion(page, helveticaBold, "Datos del Propietario", y);
-    y = this.fila(page, helvetica, helveticaBold, "Nombre", cliente.nombre, y);
+    y = this.fila(page, helvetica, helveticaBold, "Nombre", nombreCompletoPersona(cliente.nombres ?? "", cliente.apellidos ?? ""), y);
     y = this.fila(page, helvetica, helveticaBold, "Teléfono", cliente.telefono, y);
     y = this.fila(page, helvetica, helveticaBold, "Email", cliente.email, y);
     y -= 10;
@@ -268,7 +269,7 @@ export class ReciboPdfService {
 
     // --- Cliente -----------------------------------------------------------------
     y = this.dibujarSeccion(page, helveticaBold, "Cliente", y);
-    y = this.fila(page, helvetica, helveticaBold, "Nombre", cliente?.nombre, y);
+    y = this.fila(page, helvetica, helveticaBold, "Nombre", cliente === null ? null : nombreCompletoPersona(cliente.nombres ?? "", cliente.apellidos ?? ""), y);
     y = this.fila(page, helvetica, helveticaBold, "Teléfono", cliente?.telefono, y);
     y = this.fila(page, helvetica, helveticaBold, "Email", cliente?.email, y);
     y -= 10;

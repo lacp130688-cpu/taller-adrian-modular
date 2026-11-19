@@ -22,6 +22,7 @@ import { ClienteRepository, ComentarioRepository, type ComentarioFila } from "@/
 import type { Paginado } from "@/lib/repositories";
 import type { PaginationParams } from "@/lib/utils/pagination";
 import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/lib/validations";
+import { nombreCompletoPersona } from "@/lib/validations/reglas";
 
 /**
  * Minimum attended appointments a customer needs before they may review the
@@ -41,7 +42,7 @@ export interface ComentarioPublico {
   id: number;
   calificacion: number;
   comentario: string;
-  /** Author's `cliente.nombre`; `null` when the customer row is gone. */
+  /** Author's display name computed from atomic fields; `null` with no row. */
   nombre_cliente: string | null;
   created_at: string;
 }
@@ -117,7 +118,10 @@ export class ComentarioService {
     // projection in one round trip instead of forcing a follow-up GET.
     const cliente = await this.clientes.obtenerPorId(idCliente);
 
-    return aPublico({ ...fila, nombre_cliente: cliente?.nombre ?? null });
+    return aPublico({
+      ...fila,
+      nombre_cliente: cliente === null ? null : nombreCompletoPersona(cliente.nombres ?? "", cliente.apellidos ?? ""),
+    });
   }
 
   /**
@@ -136,7 +140,10 @@ export class ComentarioService {
 
     const cliente = await this.clientes.obtenerPorId(fila.id_cliente);
 
-    return { ...fila, nombre_cliente: cliente?.nombre ?? null };
+    return {
+      ...fila,
+      nombre_cliente: cliente === null ? null : nombreCompletoPersona(cliente.nombres ?? "", cliente.apellidos ?? ""),
+    };
   }
 
   /**

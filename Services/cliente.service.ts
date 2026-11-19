@@ -20,7 +20,28 @@ import {
   tokensNombre,
   type CandidatoDuplicado,
 } from "@/lib/validations/duplicados";
+import { nombreCompletoPersona } from "@/lib/validations/reglas";
 import type { PaginationParams } from "@/lib/utils/pagination";
+
+/**
+ * Wire shape for a customer. `nombre` is a DISPLAY string computed here from the
+ * atomic fields so existing clients keep their contract without ever reading the
+ * legacy `cliente.nombre` column.
+ */
+export type ClienteDTO = ClienteRow & { nombre: string };
+
+/** Computes the display name at the response boundary. */
+export function aClienteDTO(fila: ClienteRow): ClienteDTO {
+  return {
+    ...fila,
+    nombre: nombreCompletoPersona(fila.nombres ?? "", fila.apellidos ?? ""),
+  };
+}
+
+/** Full history whose customer entry also carries the computed display name. */
+export type ClienteConHistorialDTO = Omit<ClienteConHistorial, "cliente"> & {
+  cliente: ClienteDTO;
+};
 
 export class ClienteService {
   private readonly clientes: ClienteRepository;
@@ -40,8 +61,9 @@ export class ClienteService {
    * a business rule: the inferred business rule is just "the admin can search
    * by the two fields they know", and the columns are named in the repository.
    */
-  async listar(paginacion: PaginationParams, buscar?: string): Promise<Paginado<ClienteRow>> {
-    return this.clientes.listar({ from: paginacion.from, to: paginacion.to }, buscar);
+  async listar(paginacion: PaginationParams, buscar?: string): Promise<Paginado<ClienteDTO>> {
+    const pagina = await this.clientes.listar({ from: paginacion.from, to: paginacion.to }, buscar);
+    return { ...pagina, data: pagina.data.map(aClienteDTO) };
   }
 
   /**
@@ -49,7 +71,7 @@ export class ClienteService {
    *
    * @throws {ApiError} 404 when the customer does not exist.
    */
-  async obtener(id: number): Promise<ClienteRow> {
+  async obtener(id: number): Promise<ClienteDTO> {
     const cliente = await this.clientes.obtenerPorId(id);
 
     if (cliente === null) {
@@ -58,7 +80,7 @@ export class ClienteService {
       ]);
     }
 
-    return cliente;
+    return aClienteDTO(cliente);
   }
 
   /**
@@ -107,8 +129,9 @@ export class ClienteService {
     const candidatos: CandidatoDuplicado[] = [];
 
     porId.forEach((fila) => {
+      const nombreFila = nombreCompletoPersona(fila.nombres ?? "", fila.apellidos ?? "");
       const senales = senalesDuplicado(
-        { nombre: fila.nombre, email: fila.email, telefono: fila.telefono },
+        { nombre: nombreFila, email: fila.email, telefono: fila.telefono },
         { nombre, email: entrada.email, telefono: entrada.telefono }
       );
 
@@ -118,7 +141,7 @@ export class ClienteService {
 
       candidatos.push({
         id: fila.id,
-        nombre: fila.nombre,
+        nombre: nombreFila,
         email: fila.email,
         telefono: fila.telefono,
         senales,
@@ -152,7 +175,7 @@ export class ClienteService {
    * @throws {ApiError} 400 on schema violation, 409 on duplicate email, 409
    *   with the candidate list on a possible duplicate.
    */
-  async crear(input: unknown, opciones?: { forzar?: boolean }): Promise<ClienteRow> {
+  async crear(input: unknown, opciones?: { forzar?: boolean }): Promise<ClienteDTO> {
     const data = ClienteCreateSchema.parse(input) as ClienteCreateInput & {
       nombres?: string | null;
       apellidos?: string | null;
@@ -180,8 +203,7 @@ export class ClienteService {
       }
     }
 
-    return this.clientes.crear({
-      nombre: data.nombre,
+    const creado = await this.clientes.crear({
       nombres: data.nombres ?? null,
       apellidos: data.apellidos ?? null,
       telefono: data.telefono ?? null,
@@ -189,6 +211,8 @@ export class ClienteService {
       direccion: data.direccion ?? null,
       rango: data.rango ?? null,
     } as Parameters<ClienteRepository["crear"]>[0]);
+
+    return aClienteDTO(creado);
   }
 
   /**
@@ -197,7 +221,7 @@ export class ClienteService {
    * @throws {ApiError} 400 on schema violation, 404 when missing, 409 when the
    *   email would collide with another customer.
    */
-  async actualizar(id: number, input: unknown): Promise<ClienteRow> {
+  async actualizar(id: number, input: unknown): Promise<ClienteDTO> {
     const data = ClienteUpdateSchema.parse(input) as ClienteUpdateInput & {
       nombres?: string | null;
       apellidos?: string | null;
@@ -214,7 +238,6 @@ export class ClienteService {
     const patch: Record<string, unknown> = {};
     if (data.nombres !== undefined) patch.nombres = data.nombres;
     if (data.apellidos !== undefined) patch.apellidos = data.apellidos;
-    if (data.nombre !== undefined) patch.nombre = data.nombre;
     if (data.telefono !== undefined) patch.telefono = data.telefono;
     if (data.email !== undefined) patch.email = data.email;
     if (data.direccion !== undefined) patch.direccion = data.direccion;
@@ -232,7 +255,7 @@ export class ClienteService {
       ]);
     }
 
-    return actualizado;
+    return aClienteDTO(actualizado);
   }
 
   /**
@@ -277,7 +300,7 @@ export class ClienteService {
    *
    * @throws {ApiError} 404 when the customer does not exist.
    */
-  async historial(id: number): Promise<ClienteConHistorial> {
+  async historial(id: number): Promise<ClienteConHistorialDTO> {
     const historial = await this.clientes.obtenerConHistorial(id);
 
     if (historial === null) {
@@ -286,7 +309,7 @@ export class ClienteService {
       ]);
     }
 
-    return historial;
+    return { ...historial, cliente: aClienteDTO(historial.cliente) };
   }
 
   /**
