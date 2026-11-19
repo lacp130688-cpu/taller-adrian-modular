@@ -40,6 +40,17 @@
         d.appendChild(document.createTextNode(texto == null ? '' : String(texto)));
         return d.innerHTML;
     }
+
+    // Customer display name is always derived from the atomic fields; the
+    // legacy `nombre` column is never read from API rows.
+    function nombreCliente(c) {
+        if (!c) return '';
+        if (Reglas && typeof Reglas.nombreCompleto === 'function') {
+            return Reglas.nombreCompleto(c.nombres || '', c.apellidos || '');
+        }
+        return [c.nombres, c.apellidos].filter(Boolean).join(' ').trim();
+    }
+
 function tieneVocal(nombre) {
   const vocales = /[aeiouAEIOUáéíóúÁÉÍÓÚ]/;
   return vocales.test(nombre);
@@ -288,7 +299,7 @@ function tieneVocal(nombre) {
     function popularVehiculos(select, seleccionado) {
         popularSelect(select, MAPA.vehiculos, seleccionado, function (v) {
             var dueno = clientePorId(v.id_cliente);
-            return etiquetaVehiculo(v) + (dueno ? ' — ' + dueno.nombre : '');
+            return etiquetaVehiculo(v) + (dueno ? ' — ' + nombreCliente(dueno) : '');
         }, 'Elegir vehículo...');
     }
 
@@ -307,7 +318,7 @@ function tieneVocal(nombre) {
 
     function popularClientes(select, seleccionado) {
         popularSelect(select, MAPA.clientes, seleccionado, function (c) {
-            return c.nombre + (c.telefono ? ' — ' + c.telefono : '');
+            return nombreCliente(c) + (c.telefono ? ' — ' + c.telefono : '');
         }, 'Elegir cliente...');
     }
 
@@ -738,7 +749,7 @@ function tieneVocal(nombre) {
                 '<td>' + esc(fechaCorta(c.fecha)) + '</td>' +
                 '<td>' + esc(U.aHoraLegible(c.hora)) + (vencida ? '<br><span class="badge bg-warning text-dark">Hora pasando</span>' : '') + '</td>' +
                 '<td>' + esc(etiquetaVehiculo(v)) +
-                    (dueno ? '<br><small class="text-muted">' + esc(dueno.nombre) + '</small>' : '') +
+                    (dueno ? '<br><small class="text-muted">' + esc(nombreCliente(dueno)) + '</small>' : '') +
                 '</td>' +
                 '<td>' + U.badgeEstado(c.estado) +
                     (U && typeof U.badgeConfirmacion === 'function' ? U.badgeConfirmacion(c) : '') + '</td>' +
@@ -1201,7 +1212,7 @@ function tieneVocal(nombre) {
             '</tr></thead><tbody>';
         lista.forEach(function (c) {
             html += '<tr>' +
-                '<td>' + esc(c.nombre) + '</td>' +
+                '<td>' + esc(nombreCliente(c)) + '</td>' +
                 '<td>' + rangoClienteBadge(c.rango) + '</td>' +
                 '<td>' + esc(c.telefono || '—') + '</td>' +
                 '<td>' + esc(c.email || '—') + '</td>' +
@@ -1228,10 +1239,9 @@ function tieneVocal(nombre) {
         el('modal-cliente-titulo').textContent = cliente ? 'Editar cliente' : 'Nuevo cliente';
         if (cliente) {
             var n = cliente.nombres || ''; var a = cliente.apellidos || '';
-            if ((!n || !a) && cliente.nombre) { var p = String(cliente.nombre).trim().split(/\s+/); if (p.length>=2){ if(!n) n=p.length===2?p[0]:(p.length===3?p[0]:p.slice(0,2).join(' ')); if(!a) a=p.length===2?p[1]:p.slice(n.split(/\s+/).length).join(' ');} }
             if (el('cliente-nombres')) el('cliente-nombres').value = n;
             if (el('cliente-apellidos')) el('cliente-apellidos').value = a;
-            if (el('cliente-nombre')) el('cliente-nombre').value = cliente.nombre || (n && a ? n+' '+a : '');
+            if (el('cliente-nombre')) el('cliente-nombre').value = nombreCliente(cliente);
             el('cliente-telefono').value = cliente.telefono || '';
             el('cliente-email').value = cliente.email || '';
             el('cliente-direccion').value = cliente.direccion || '';
@@ -1323,7 +1333,7 @@ function tieneVocal(nombre) {
         });
 
         var html = '<div class="border rounded p-3 mb-3 bg-light">' +
-            '<h6 class="mb-1"><i class="fa fa-user me-2"></i>' + esc(hvTexto(cliente.nombre, 'Cliente')) + '</h6>' +
+            '<h6 class="mb-1"><i class="fa fa-user me-2"></i>' + esc(hvTexto(nombreCliente(cliente), 'Cliente')) + '</h6>' +
             '<div class="small text-muted">ID: ' + esc(cliente.id != null ? '#' + cliente.id : '—') +
             ' · Teléfono: ' + esc(hvTexto(cliente.telefono)) + ' · Email: ' + esc(hvTexto(cliente.email)) +
             ' · Dirección: ' + esc(hvTexto(cliente.direccion)) + '</div>' +
@@ -1627,7 +1637,7 @@ function tieneVocal(nombre) {
             '<div><h6 class="mb-1">' + esc(titulo) + '</h6><div class="small text-muted">' +
             'ID: ' + esc(v.id != null ? '#' + v.id : '—') + ' · Placa: ' + esc(hvTexto(v.placa)) + ' · Marca/Modelo: ' + esc(hvTexto([v.marca, v.modelo].filter(Boolean).join(' '))) +
             ' · Año: ' + esc(v.anio != null ? String(v.anio) : '—') + ' · Color: ' + esc(hvTexto(v.color)) +
-            ' · Dueño: ' + esc(dueno ? dueno.nombre : (v.id_cliente != null ? ('Cliente #' + v.id_cliente) : '—')) +
+            ' · Dueño: ' + esc(dueno ? nombreCliente(dueno) : (v.id_cliente != null ? ('Cliente #' + v.id_cliente) : '—')) +
             '</div><div class="small text-muted">Historial detallado, normalizado y separado por citas y servicios.</div></div></div></div>';
 
         html += '<div class="row g-2 small mb-3">' +
@@ -1669,7 +1679,7 @@ function tieneVocal(nombre) {
             datos = datos.filter(function (v) {
                 var placa = (v.placa || '').toLowerCase();
                 var dueno = clientePorId(v.id_cliente);
-                var nombreDueno = (dueno && dueno.nombre) ? dueno.nombre.toLowerCase() : '';
+                var nombreDueno = dueno ? nombreCliente(dueno).toLowerCase() : '';
                 return placa.indexOf(filtro) !== -1 || nombreDueno.indexOf(filtro) !== -1;
             });
         }
@@ -1691,7 +1701,7 @@ function tieneVocal(nombre) {
                 '<td>' + esc([v.marca, v.modelo].filter(Boolean).join(' ') || '—') + '</td>' +
                 '<td>' + esc(v.anio != null ? String(v.anio) : '—') + '</td>' +
                 '<td>' + esc(v.color || '—') + '</td>' +
-                '<td>' + esc(dueno ? dueno.nombre : '—') + '</td>' +
+                '<td>' + esc(dueno ? nombreCliente(dueno) : '—') + '</td>' +
                 '<td>' + (v.foto_url ? '<img src="' + esc(v.foto_url) + '" alt="Foto" style="max-height:48px;border-radius:4px;">' : '<span class="text-muted">—</span>') + '</td>' +
                 '<td class="text-end text-nowrap">' +
                     '<button type="button" class="btn btn-sm btn-outline-info me-1" data-vaccion="historial" data-id="' + v.id + '" title="Historial del vehículo"><i class="fa fa-history"></i></button>' +
@@ -1778,7 +1788,7 @@ function tieneVocal(nombre) {
             datos = datos.filter(function (s) {
                 var v = vehiculoPorId(s.id_vehiculo);
                 var dueno = v ? clientePorId(v.id_cliente) : null;
-                var texto = [s.id, v && v.placa, dueno && dueno.nombre, s.descripcion].filter(Boolean).join(' ').toLowerCase();
+                var texto = [s.id, v && v.placa, dueno && nombreCliente(dueno), s.descripcion].filter(Boolean).join(' ').toLowerCase();
                 return texto.indexOf(filtro) !== -1;
             });
         }
