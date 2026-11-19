@@ -47,6 +47,7 @@ classDiagram
     +string auth_uid
     +string rango
   }
+  note for Cliente "id es la llave primaria. nombre es el nombre completo derivado; los campos atomicos son nombres (1-3 palabras) y apellidos (1-2 palabras)."
 
   class Vehiculo {
     +number id
@@ -240,10 +241,10 @@ erDiagram
   }
 
   cliente {
-    int id PK
-    string nombre
-    string nombres
-    string apellidos
+    int id PK "llave primaria"
+    string nombre "nombre completo derivado de nombres y apellidos, por compatibilidad"
+    string nombres "nombres de pila, 1 a 3 palabras"
+    string apellidos "apellidos, 1 a 2 palabras"
     string telefono
     string email
     string direccion
