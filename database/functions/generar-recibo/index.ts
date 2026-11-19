@@ -287,7 +287,7 @@ function renderizarRecibo(input: ReciboInput): string {
     fila("Fecha:", formatearFechaHora(emitidoEn)),
     "",
     seccion("DATOS DEL CLIENTE"),
-    fila("Cliente:", cliente.nombre),
+    fila("Cliente:", nombreCompleto(cliente)),
     fila("Telefono:", cliente.telefono ?? "-"),
     fila("Email:", cliente.email ?? "-"),
     "",
@@ -357,6 +357,11 @@ function seccion(titulo: string): string {
 /** `Label:   value`, with the value left aligned on a fixed column. */
 function fila(etiqueta: string, valor: string): string {
   return `${`${etiqueta}`.padEnd(LABEL_WIDTH)}${valor}`;
+}
+
+/** Full display name composed from the atomic first/last name fields. */
+function nombreCompleto(cliente: ClienteRow): string {
+  return [cliente.nombres, cliente.apellidos].filter(Boolean).join(" ").trim();
 }
 
 /** Column titles of the consumption table. */

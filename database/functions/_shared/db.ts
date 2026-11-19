@@ -43,7 +43,9 @@ export type TipoRepuesto =
 
 export type ClienteRow = {
   id: number;
-  nombre: string;
+  // `nombre` was a derived legacy column; the atomic fields are the source of truth.
+  nombres: string | null;
+  apellidos: string | null;
   telefono: string | null;
   email: string | null;
   direccion: string | null;

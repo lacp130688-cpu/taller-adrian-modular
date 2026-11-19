@@ -9,8 +9,8 @@ FROM vehiculo
 WHERE id = 2 OR upper(replace(coalesce(placa,''), ' ', '')) = upper(replace('5318ERI',' ',''))
 ORDER BY id;
 
--- 2) Cliente dueño
-SELECT id, nombre, nombres, apellidos, telefono, email, auth_uid
+-- 2) Cliente dueño (nombre compuesto desde nombres + apellidos)
+SELECT id, btrim(coalesce(nombres,'') || ' ' || coalesce(apellidos,'')) AS nombre, nombres, apellidos, telefono, email, auth_uid
 FROM cliente
 WHERE id IN (SELECT id_cliente FROM vehiculo WHERE id = 2 OR upper(replace(coalesce(placa,''),' ','') ) = '5318ERI');
 
