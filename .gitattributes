@@ -1,0 +1,3 @@
+# Vendored third-party assets are byte-locked: their SHA-384 SRI hashes are
+# embedded in the HTML, so any CRLF conversion would break integrity checks.
+Views/vendor/** -text
