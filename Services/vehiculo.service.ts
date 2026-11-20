@@ -31,9 +31,15 @@ export class VehiculoService {
     this.storage = storage;
   }
 
-  /** Page of vehicles. */
-  async listar(paginacion: PaginationParams): Promise<Paginado<VehiculoRow>> {
-    return this.vehiculos.listar({ from: paginacion.from, to: paginacion.to });
+  /**
+   * Page of vehicles, optionally searched by plate or owner name.
+   *
+   * The term is forwarded untouched: how to match it is data access, not a
+   * business rule. The repository trims, caps and escapes it before it reaches
+   * PostgREST.
+   */
+  async listar(paginacion: PaginationParams, buscar?: string): Promise<Paginado<VehiculoRow>> {
+    return this.vehiculos.listar({ from: paginacion.from, to: paginacion.to }, buscar);
   }
 
   /**

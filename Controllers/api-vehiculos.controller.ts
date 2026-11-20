@@ -12,6 +12,10 @@
  * A missing customer is a 404 raised by the service, not an empty array: a typo
  * in the filter must not be indistinguishable from "this customer has no
  * vehicles".
+ *
+ * In paged mode, `?buscar=` filters by plate or owner name on the server, so the
+ * page window and its exact count describe the filtered set rather than the
+ * page the browser happened to load.
  */
 import { NextRequest } from "next/server";
 
@@ -23,7 +27,7 @@ import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { VehiculoCreateSchema } from "@/lib/validations";
 
-import { parseBody, parseOptionalIdQuery, toPaginatedData } from "@/app/api/_lib/route-helpers";
+import { parseBody, parseBusquedaQuery, parseOptionalIdQuery, toPaginatedData } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +47,8 @@ export async function GET(request: NextRequest) {
     }
 
     const paginacion = parsePagination(searchParams);
-    const pagina = await vehiculos.listar(paginacion);
+    const buscar = parseBusquedaQuery(searchParams);
+    const pagina = await vehiculos.listar(paginacion, buscar);
 
     return ok(toPaginatedData(pagina, paginacion), "Vehículos obtenidos");
   } catch (error) {

@@ -1657,7 +1657,9 @@ function tieneVocal(nombre) {
     var vehiculosFiltro = "";
 
     function cargarVehiculos() {
-        API.get('/api/vehiculos?limit=' + vehiculosLimite + '&offset=' + vehiculosOffset, { token: true })
+        var path = '/api/vehiculos?limit=' + vehiculosLimite + '&offset=' + vehiculosOffset +
+            (vehiculosFiltro ? '&buscar=' + encodeURIComponent(vehiculosFiltro) : '');
+        API.get(path, { token: true })
             .then(function (payload) {
                 var n = U.normalizarLista(payload);
                 renderTablaVehiculos(n.lista);
@@ -1674,15 +1676,6 @@ function tieneVocal(nombre) {
 
     function renderTablaVehiculos(lista) {
         var datos = lista || [];
-        var filtro = (vehiculosFiltro || '').toLowerCase().trim();
-        if (filtro) {
-            datos = datos.filter(function (v) {
-                var placa = (v.placa || '').toLowerCase();
-                var dueno = clientePorId(v.id_cliente);
-                var nombreDueno = dueno ? nombreCliente(dueno).toLowerCase() : '';
-                return placa.indexOf(filtro) !== -1 || nombreDueno.indexOf(filtro) !== -1;
-            });
-        }
         if (!datos || datos.length === 0) {
             el('tabla-vehiculos').innerHTML = '<p class="text-muted">No hay vehículos.</p>';
             return;
@@ -1746,6 +1739,7 @@ function tieneVocal(nombre) {
     if (inputVehBuscar) {
         inputVehBuscar.addEventListener('input', function () {
             vehiculosFiltro = this.value || '';
+            vehiculosOffset = 0;
             cargarVehiculos();
         });
     }

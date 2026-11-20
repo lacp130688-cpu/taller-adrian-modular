@@ -17,7 +17,15 @@ import type {
   VehiculoUpdate,
 } from "@/lib/supabase/types";
 
-import { assertNoError, assertRows, assertSingle, escapeLike, type Paginado, type RangoPaginado } from "./shared";
+import {
+  assertNoError,
+  assertRows,
+  assertSingle,
+  escapeLike,
+  normalizarTerminoBusqueda,
+  type Paginado,
+  type RangoPaginado,
+} from "./shared";
 import type { ConsumoConRepuesto } from "./servicio.repository";
 
 /** Vehicle with its full workshop history. */
@@ -30,13 +38,49 @@ export interface VehiculoConHistorial {
 }
 
 export class VehiculoRepository {
-  /** Page of vehicles, ordered by id. */
-  async listar(rango?: RangoPaginado): Promise<Paginado<VehiculoRow>> {
+  /**
+   * Page of vehicles, ordered by id and optionally searched by plate or owner.
+   *
+   * `buscar` is a SERVER-SIDE filter: the admin table is paginated, so filtering
+   * the rows already in the browser would only ever find vehicles on the current
+   * page. Both the page window and the exact `count` are computed after the
+   * filter, so `total` describes the whole filtered set.
+   *
+   * An owner is resolved in a separate `cliente` query (nombres/apellidos), and
+   * its ids are folded into the same PostgREST `or(...)` as the plate predicate.
+   * When no owner matches, the `id_cliente.in.(...)` branch is omitted entirely
+   * instead of emitting an empty `in()`; when there is no term, no filter is
+   * added at all. Both patterns are escaped, so `%`, `_`, `\` and the comma that
+   * separates `or(...)` conditions are matched literally.
+   */
+  async listar(rango?: RangoPaginado, buscar?: string): Promise<Paginado<VehiculoRow>> {
     const supabase = getSupabaseAdmin();
 
     let query = supabase.from("vehiculo").select("*", { count: "exact" }).order("id", {
       ascending: true,
     });
+
+    const termino = normalizarTerminoBusqueda(buscar);
+
+    if (termino !== null) {
+      const patron = escapeLike(termino);
+      const patronO = patron.replace(/,/g, "\\,");
+
+      const { data: clientes, error: errorClientes } = await supabase
+        .from("cliente")
+        .select("id")
+        .or(`nombres.ilike.%${patronO}%,apellidos.ilike.%${patronO}%`);
+
+      const idsClientes = assertRows({ data: clientes, error: errorClientes }).map(
+        (cliente) => cliente.id
+      );
+
+      const porPlaca = `placa.ilike.%${patronO}%`;
+      const porDueno =
+        idsClientes.length > 0 ? `,id_cliente.in.(${idsClientes.join(",")})` : "";
+
+      query = query.or(`${porPlaca}${porDueno}`);
+    }
 
     if (rango !== undefined && rango.from !== null && rango.to !== null) {
       query = query.range(rango.from, rango.to);
