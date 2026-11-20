@@ -1655,20 +1655,28 @@ function tieneVocal(nombre) {
     var vehiculosOffset = 0;
     var vehiculosLimite = 10;
     var vehiculosFiltro = "";
+    var vehiculosRequestSeq = 0;
+    var vehiculosDebounce = null;
 
     function cargarVehiculos() {
+        var seq = ++vehiculosRequestSeq;
         var path = '/api/vehiculos?limit=' + vehiculosLimite + '&offset=' + vehiculosOffset +
             (vehiculosFiltro ? '&buscar=' + encodeURIComponent(vehiculosFiltro) : '');
         API.get(path, { token: true })
             .then(function (payload) {
+                // Typing fires one request per keystroke. Responses can arrive out
+                // of order, so only the newest request is allowed to touch the DOM.
+                if (seq !== vehiculosRequestSeq) return;
                 var n = U.normalizarLista(payload);
                 renderTablaVehiculos(n.lista);
                 paginador(el('paginacion-vehiculos'), n.meta, function (off) {
+                    clearTimeout(vehiculosDebounce);
                     vehiculosOffset = off;
                     cargarVehiculos();
                 });
             })
             .catch(function (err) {
+                if (seq !== vehiculosRequestSeq) return;
                 el('tabla-vehiculos').innerHTML = '<p class="text-muted">No se pudieron cargar los vehículos.</p>';
                 mostrarError(el('vehiculos-alertas'), err.message || 'Error al cargar vehículos.');
             });
@@ -1740,7 +1748,8 @@ function tieneVocal(nombre) {
         inputVehBuscar.addEventListener('input', function () {
             vehiculosFiltro = this.value || '';
             vehiculosOffset = 0;
-            cargarVehiculos();
+            clearTimeout(vehiculosDebounce);
+            vehiculosDebounce = setTimeout(cargarVehiculos, 180);
         });
     }
 
