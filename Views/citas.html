@@ -249,17 +249,21 @@
                                     </div>
                                     <div class="col-12">
                                         <label for="input-foto-nuevo" class="form-label">Foto del vehículo <span class="text-danger">*</span></label>
-                                        <div class="input-group mb-2">
-                                            <input type="file" class="form-control d-none" id="input-foto-nuevo" name="foto_nueva" required
-                                                accept="image/jpeg,image/png,image/webp" onchange="actualizarNombreArchivo(this)">
-                                            <label for="input-foto-nuevo" class="btn btn-primary input-group-text">
-                                                <i class="fa fa-upload me-2"></i>Elija archivo
-                                            </label>
-                                            <button type="button" class="btn btn-outline-primary input-group-text" id="btn-camara-nuevo">
-                                                <i class="fa fa-camera me-2"></i>Capturar foto
-                                            </button>
-                                            <span id="nombre-archivo-foto" class="form-control text-truncate" placeholder="Ningún archivo seleccionado" readonly></span>
+                                        <input type="file" class="form-control d-none" id="input-foto-nuevo" name="foto_nueva" required
+                                            accept="image/jpeg,image/png,image/webp" onchange="actualizarNombreArchivo(this)">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-12 col-sm-6">
+                                                <label for="input-foto-nuevo" class="btn btn-primary w-100">
+                                                    <i class="fa fa-upload me-2"></i>Elija archivo
+                                                </label>
+                                            </div>
+                                            <div class="col-12 col-sm-6">
+                                                <button type="button" class="btn btn-primary w-100" id="btn-camara-nuevo">
+                                                    <i class="fa fa-camera me-2"></i>Capturar foto
+                                                </button>
+                                            </div>
                                         </div>
+                                        <span id="nombre-archivo-foto" class="form-control text-truncate" placeholder="Ningún archivo seleccionado" readonly></span>
                                         <div id="camara-nuevo-panel" class="border rounded p-2 mb-2" style="display:none;">
                                             <div class="row g-2 align-items-start">
                                                 <div class="col-md-7">
