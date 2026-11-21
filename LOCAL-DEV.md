@@ -1,79 +1,63 @@
-# Running locally in Visual Studio Code
+# Ejecución local en Visual Studio Code
 
-## Staging deployment (live)
+## Despliegue de staging (en vivo)
 
-This copy is deployed separately from the original system. Production was
-NOT touched.
+Esta copia se despliega por separado del sistema original. No se tocó producción.
 
 - Frontend: https://taller-adrian-mvc.lacp130688.workers.dev
 - API: https://taller-adrian-api-mvc.lacp130688.workers.dev
 - Source: https://github.com/lacp130688-cpu/taller-adrian-mvc (private)
 
-The staging Workers are deployed with `config/staging.api.wrangler.jsonc`
-and `config/staging.view.wrangler.jsonc`. Because `--config` points inside
-`config/`, Wrangler resolves `main`, `assets.directory` and `$schema`
-relative to that folder, hence the `../` prefixes.
+Los Workers de staging se despliegan con `config/staging.api.wrangler.jsonc` y `config/staging.view.wrangler.jsonc`. Como `--config` apunta dentro de `config/`, Wrangler resuelve `main`, `assets.directory` y `$schema` relativos a esa carpeta; de ahí los prefijos `../`.
 
-## 1. Open the right folder
+## 1. Abra la carpeta correcta
 
-Open **`D:\Edit\taller-adrian-mvc\app`** in VS Code — NOT the parent
-`taller-adrian-mvc` (that folder contains only `app/`).
+Abra **`D:\Edit\taller-adrian-mvc\app`** en VS Code, no la carpeta superior `taller-adrian-mvc` (esa carpeta solo contiene `app/`).
 
-> Visual Studio Code is the right editor here. The full Visual Studio IDE is
-> for .NET/C++ and does not run Next.js natively.
+> Visual Studio Code es el editor adecuado aquí. El IDE completo de Visual Studio está pensado para .NET/C++ y no ejecuta Next.js de forma nativa.
 
-## 2. Prerequisites
+## 2. Requisitos previos
 
-- Node.js 18.17+ (current machine: v24.19.0 — OK) and npm.
-- Dependencies are already installed: `app/node_modules` is a real directory.
-  Run `npm install` only if you delete it.
-- `.env` already contains the real Supabase keys. Do not commit or share it.
+- Node.js 18.17+ (en esta máquina: v24.19.0, correcto) y npm.
+- Las dependencias ya están instaladas: `app/node_modules` es un directorio real. Ejecute `npm install` solo si lo elimina.
+- `.env` ya contiene las claves reales de Supabase. No lo incluya en commits ni lo comparta.
 
-## 3. Point the frontend at the LOCAL API (one file)
+## 3. Apunte el frontend a la API LOCAL (un archivo)
 
-`Views/js/config.js:14` currently targets the deployed Cloudflare API.
-Change that ONE line to:
+Actualmente, `Views/js/config.js:14` apunta a la API desplegada en Cloudflare. Cambie esa única línea por:
 
 ```js
 window.API_BASE_URL = 'http://localhost:3000';
 ```
 
-Leave `SUPABASE_URL` and any VAPID values as they are. To go back to
-production later, restore the original `workers.dev` URL in this file.
+Deje `SUPABASE_URL` y cualquier valor VAPID como están. Para volver a producción más adelante, restaure en este archivo la URL original de `workers.dev`.
 
-## 4. Start the two servers (two terminals)
+## 4. Inicie los dos servidores (dos terminales)
 
-Terminal 1 — API (Next.js, port 3000). From `app/`:
+Terminal 1: API (Next.js, puerto 3000). Desde `app/`:
 
 ```bash
 npm run dev
 ```
 
-Terminal 2 — static View Worker (port 8080). From `app/`:
+Terminal 2: View Worker estático (puerto 8080). Desde `app/`:
 
 ```bash
 cd Views
 npx serve .
 ```
 
-Open **http://localhost:8080** in the browser. Registration, login,
-appointments, inventory and the admin panel come from the static site;
-all `/api/*` calls go to the local API on port 3000.
+Abra **http://localhost:8080** en el navegador. El registro, el inicio de sesión, las citas, el inventario y el panel de administración provienen del sitio estático; todas las llamadas a `/api/*` van a la API local en el puerto 3000.
 
-Alternative for terminal 2: install the VS Code extension "Live Server",
-right-click `Views/index.html` → "Open with Live Server".
+Alternativa para la terminal 2: instale la extensión de VS Code "Live Server", haga clic derecho en `Views/index.html` → "Open with Live Server".
 
-## 5. First administrator
+## 5. Primer administrador
 
-Public registration only creates `CLIENTE` users. The first admin is created
-by `POST /api/auth/bootstrap-admin`, which requires `ADMIN_BOOTSTRAP_TOKEN`
-in `.env`. That variable is **not** set in the current `.env`, so the endpoint
-answers 503 — this is the intended steady state. If you need to create an
-admin locally, add the token temporarily, call the endpoint, then remove it.
+El registro público solo crea usuarios `CLIENTE`. El primer administrador se crea mediante `POST /api/auth/bootstrap-admin`, que requiere `ADMIN_BOOTSTRAP_TOKEN` en `.env`. Esa variable **no** está configurada en el `.env` actual, así que el endpoint responde 503; este es el estado estable previsto. Si necesita crear un administrador en local, añada el token de forma temporal, llame al endpoint y luego retírelo.
 
-## 6. Verify the stack (optional)
+## 6. Verificación de la pila (opcional)
 
-From `app/`:
+Desde `app/`:
 
 ```bash
 npx tsc --noEmit
@@ -82,16 +66,11 @@ npm run test:api
 npm run build
 ```
 
-`npm run build` + `npm start` are for the production build; use `npm run dev`
-for local development.
+`npm run build` + `npm start` son para el build de producción; use `npm run dev` para el desarrollo local.
 
-## 7. Common problems
+## 7. Problemas frecuentes
 
-- **Frontend shows data from production** → you skipped step 3; `config.js`
-  still points to `workers.dev`.
-- **CORS error in the browser** → confirm the API terminal is running on 3000
-  and `config.js` says `localhost:3000`. CORS defaults to `*` for local dev.
-- **`MODULE_NOT_FOUND`** → `node_modules` was removed or junctioned; reinstall
-  with `npm install` inside `app/`.
-- **Port in use** → change `npx serve -l 8081 .` (and nothing else; the API
-  stays on 3000).
+- **El frontend muestra datos de producción** → se omitió el paso 3; `config.js` sigue apuntando a `workers.dev`.
+- **Error de CORS en el navegador** → confirme que la terminal de la API esté activa en el puerto 3000 y que `config.js` indique `localhost:3000`. En desarrollo local, CORS tiene como valor predeterminado `*`.
+- **`MODULE_NOT_FOUND`** → `node_modules` se eliminó o es una unión (junction); reinstale con `npm install` dentro de `app/`.
+- **Puerto ocupado** → cambie a `npx serve -l 8081 .` (nada más; la API sigue en 3000).

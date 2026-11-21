@@ -1,35 +1,35 @@
-# Database
+# Base de datos
 
-**MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** The schema source of truth remains `app/database/migrations/`. This folder documents where schema sources live and keeps an empty `seeders/` placeholder; the one-off seed SQL files previously at the `app/` root were removed from this copy.
+**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** La fuente de verdad del esquema sigue siendo `app/database/migrations/`. Esta carpeta documenta dónde viven las fuentes del esquema y conserva un marcador vacío `seeders/`; los archivos SQL de siembra puntuales que antes estaban en la raíz de `app/` se eliminaron de esta copia.
 
-| Diagram folder | Real location |
+| Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
-| `Models/` | `app/Models/` — repository access and row types. |
-| `routes/` | `app/src/app/api/**/route.ts` — the Next.js router, the technical equivalent of `routes/web.php`. |
-| `Views/` | `app/Views/` — 56-file static View Worker, not React pages. Derived from the original frontend; 8 unreferenced assets removed, 4 buttons symmetrized, ids/labels/hooks unchanged; parity verified by tests and build.
-| `database/` | `app/database/` — this folder, unchanged. |
+| `Models/` | `app/Models/` — acceso a repositorios y tipos de fila. |
+| `routes/` | `app/src/app/api/**/route.ts` — el enrutador de Next.js, el equivalente técnico de `routes/web.php`. |
+| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React. Derivado del frontend original; 8 assets sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada por pruebas y build. |
+| `database/` | `app/database/` — esta carpeta, sin cambios. |
 
-## Quick path
+## Ruta rápida
 
-1. Read `app/database/migrations/` for schema changes.
-2. Use `app/database/scripts/` for provisioning work; no one-off seed SQL remains in this copy.
-3. Do not move migration, function or script files.
+1. Consulte `app/database/migrations/` para los cambios de esquema.
+2. Use `app/database/scripts/` para el aprovisionamiento; no queda SQL de siembra puntual en esta copia.
+3. No mueva archivos de migración, función ni script.
 
-## Details
+## Detalles
 
-| Item | Location | Rule |
+| Elemento | Ubicación | Regla |
 |------|----------|------|
-| Migrations | `app/database/migrations/` | Not modified by this restructure. |
-| Edge functions | `app/database/functions/` | Not modified by this restructure. |
-| Supabase scripts | `app/database/scripts/` | Not modified by this restructure. |
-| Repository access | `app/Models/` | PostgREST through `supabase-js`. |
-| `app/database/seeders/` | This folder | Structural placeholder with `.gitkeep` only. |
+| Migraciones | `app/database/migrations/` | No se modificaron en esta reestructuración. |
+| Edge Functions | `app/database/functions/` | No se modificaron en esta reestructuración. |
+| Scripts de Supabase | `app/database/scripts/` | No se modificaron en esta reestructuración. |
+| Acceso a repositorios | `app/Models/` | PostgREST mediante `supabase-js`. |
+| `app/database/seeders/` | Esta carpeta | Marcador estructural con solo `.gitkeep`. |
 
-## Checklist
+## Lista de comprobación
 
-- [ ] No migration, function or script file was moved; one-off seed SQL was deleted from this copy only.
-- [ ] Row types remain in `app/Core/supabase/types.ts`.
+- [ ] No se movió ningún archivo de migración, función ni script; el SQL de siembra puntual se eliminó solo de esta copia.
+- [ ] Los tipos de fila siguen en `app/Core/supabase/types.ts`.
 
-## Next step
+## Paso siguiente
 
-Read `app/openspec/database/schema.md` for the entity overview derived from repository names.
+Consulte `app/openspec/database/schema.md` para el resumen de entidades derivado de los nombres de los repositorios.

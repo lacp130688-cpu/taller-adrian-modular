@@ -1,61 +1,55 @@
 # Supabase Edge Functions
 
-Critical-process functions for the Taller Adrian backend. They speak the **same
-response contract** as the Next.js REST API in `app/src/app/api/**`, so a client cannot
-tell from the response shape which transport answered.
+Funciones de procesos críticos del backend de Taller Adrian. Hablan el **mismo contrato de respuesta** que la API REST de Next.js en `app/src/app/api/**`, de modo que un cliente no puede distinguir por la forma de la respuesta qué transporte respondió.
 
-| Contract | Shape |
+| Contrato | Forma |
 | --- | --- |
-| Success | `{ "success": true, "data": ..., "message": "..." }` |
-| Failure | `{ "success": false, "error": { "code": "...", "message": "...", "details": [] } }` |
+| Éxito | `{ "success": true, "data": ..., "message": "..." }` |
+| Error | `{ "success": false, "error": { "code": "...", "message": "...", "details": [] } }` |
 
-`code` is English and machine-readable. `message` and `details` are always
-Spanish, because they are shown to the end user.
+`code` está en inglés y es legible por máquina. `message` y `details` están siempre en español, porque se muestran al usuario final.
 
 ---
 
-## Requirements
+## Requisitos
 
-- **Deno 2.1+** — Edge Functions are Deno projects, not Node ones. `deno --version`.
-- **Supabase CLI** — installed with `npm install -g supabase` (or
-  `npx supabase <command>` if you prefer not to install it globally).
-- The CLI bundles its own Deno, so a local Deno install is only needed for
-  `deno check` / `deno lint` outside `supabase functions serve`.
+- **Deno 2.1+** — las Edge Functions son proyectos Deno, no Node. `deno --version`.
+- **Supabase CLI** — se instala con `npm install -g supabase` (o `npx supabase <command>` si prefiere no instalarla globalmente).
+- La CLI incluye su propio Deno, así que una instalación local de Deno solo hace falta para `deno check` / `deno lint` fuera de `supabase functions serve`.
 
-Verify both:
+Verifique ambos:
 
 ```bash
 deno --version
 supabase --version
 ```
 
-## Local development
+## Desarrollo local
 
 ```bash
-# from the project root (app/)
-supabase start          # boots the local Supabase stack (needs Docker)
+# desde la raíz del proyecto (app/)
+supabase start          # inicia la pila local de Supabase (requiere Docker)
 supabase functions serve
 ```
 
-`supabase functions serve` watches this folder and hot-reloads on save. Each
-function is served at:
+`supabase functions serve` vigila esta carpeta y recarga automáticamente al guardar. Cada función se sirve en:
 
 ```
 http://127.0.0.1:54321/functions/v1/<nombre>
 ```
 
-Type-check without deploying:
+Comprobación de tipos sin desplegar:
 
 ```bash
 deno check supabase/functions/generar-recibo/index.ts
 ```
 
-## Deploy
+## Despliegue
 
 ```bash
 supabase link --project-ref <your-project-ref>
 
-# Required in every environment - the Edge Runtime injects these by default.
+# Obligatorio en todos los entornos: Edge Runtime los inyecta por defecto.
 supabase secrets set ALLOWED_ORIGIN=https://tu-frontend.com
 
 supabase functions deploy generar-recibo
@@ -64,51 +58,45 @@ supabase functions deploy registrar-salida
 supabase functions deploy registrar-entrada
 supabase functions deploy calcular-costo
 
-# or all at once
+# o todos a la vez
 supabase functions deploy
 ```
 
-Set `verify_jwt = true` (the default) so the platform rejects unauthenticated
-calls before they ever reach the function code. The functions **also** validate
-the JWT themselves, because the role check happens here and not at the gateway.
+Establezca `verify_jwt = true` (el valor predeterminado) para que la plataforma rechace las llamadas no autenticadas antes de que lleguen al código de la función. Las funciones **también** validan el JWT por su cuenta, porque la comprobación del rol ocurre aquí y no en la pasarela.
 
-## Environment variables
+## Variables de entorno
 
-| Variable | Required | Default | Purpose |
+| Variable | Requerida | Valor predeterminado | Propósito |
 | --- | --- | --- | --- |
-| `SUPABASE_URL` | yes | — | Injected by the runtime. Also read from `supabase/functions/.env` locally. |
-| `SUPABASE_ANON_KEY` | yes | — | Injected by the runtime. The **anon** key, not `service_role`: RLS must stay in force. |
-| `ALLOWED_ORIGIN` | no | `*` | Value of `Access-Control-Allow-Origin`. Set it to the frontend origin in production. |
+| `SUPABASE_URL` | sí | — | La inyecta el entorno de ejecución. También se lee desde `supabase/functions/.env` en local. |
+| `SUPABASE_ANON_KEY` | sí | — | La inyecta el entorno de ejecución. Es la clave **anon**, no `service_role`: RLS debe seguir activo. |
+| `ALLOWED_ORIGIN` | no | `*` | Valor de `Access-Control-Allow-Origin`. En producción, establézcalo al origen del frontend. |
 
-For local development create `supabase/functions/.env` (git-ignored):
+Para el desarrollo local, cree `supabase/functions/.env` (ignorado por git):
 
 ```
 ALLOWED_ORIGIN=http://localhost:3000
 ```
 
-`SUPABASE_URL` and `SUPABASE_ANON_KEY` are already provided by
-`supabase functions serve` — do not hardcode them.
+`SUPABASE_URL` y `SUPABASE_ANON_KEY` ya los proporciona `supabase functions serve`: no los codifique de forma rígida.
 
-> `SUPABASE_SERVICE_ROLE_KEY` is **never** used here on purpose. These functions
-> authenticate with the caller's own JWT plus the anon key, so every query still
-> goes through Row Level Security exactly as it does in the Next API.
+> `SUPABASE_SERVICE_ROLE_KEY` **nunca** se usa aquí, de forma deliberada. Estas funciones se autentican con el JWT propio de quien llama más la clave anon, de modo que cada consulta sigue pasando por Row Level Security exactamente igual que en la API de Next.
 
 ---
 
-## Functions
+## Funciones
 
-| Function | Method & route | Access | Purpose |
+| Función | Método y ruta | Acceso | Propósito |
 | --- | --- | --- | --- |
-| `generar-recibo` | `POST /generar-recibo` | any authenticated | Renders a service order as a plain-text receipt. Body: `{ id_servicio }`. |
-| `consultar-stock` | `GET /consultar-stock` | ADMIN, CLIENTE | Current stock per part, with the `stock_bajo` flag. Query: `?repuesto_id=` and/or `?nombre=`. |
-| `registrar-salida` | `POST /registrar-salida` | **ADMIN** | Appends a SALIDA. Body: `{ id_repuesto, cantidad }`. |
-| `registrar-entrada` | `POST /registrar-entrada` | **ADMIN** | Appends an ENTRADA. Body: `{ id_repuesto, cantidad, fecha? }`. |
-| `calcular-costo` | `GET /calcular-costo?id_servicio=N` | any authenticated | Labor + materials of a service order. |
+| `generar-recibo` | `POST /generar-recibo` | cualquier usuario autenticado | Renderiza una orden de servicio como recibo en texto plano. Cuerpo: `{ id_servicio }`. |
+| `consultar-stock` | `GET /consultar-stock` | ADMIN, CLIENTE | Stock actual por repuesto, con el indicador `stock_bajo`. Parámetros: `?repuesto_id=` y/o `?nombre=`. |
+| `registrar-salida` | `POST /registrar-salida` | **ADMIN** | Añade una SALIDA. Cuerpo: `{ id_repuesto, cantidad }`. |
+| `registrar-entrada` | `POST /registrar-entrada` | **ADMIN** | Añade una ENTRADA. Cuerpo: `{ id_repuesto, cantidad, fecha? }`. |
+| `calcular-costo` | `GET /calcular-costo?id_servicio=N` | cualquier usuario autenticado | Mano de obra + materiales de una orden de servicio. |
 
-Every function answers `OPTIONS` itself (`204`) with the CORS block — Supabase
-does not add those headers for you.
+Cada función responde `OPTIONS` por su cuenta (`204`) con el bloque CORS: Supabase no añade esas cabeceras automáticamente.
 
-### Examples
+### Ejemplos
 
 ```bash
 TOKEN=<access-token>
@@ -129,12 +117,12 @@ curl -s -X POST "$SUPABASE_URL/functions/v1/registrar-salida" \
 
 ---
 
-## Layout
+## Estructura
 
 ```
 supabase/functions/
 ├── deno.json                 # Deno config: compilerOptions + import map
-├── _shared/                  # NOT a function - the App Router / CLI skips it
+├── _shared/                  # NO es una función: App Router / CLI lo omite
 │   ├── cors.ts               # CORS headers + preflight
 │   ├── response.ts           # ok() / created() / error() / parseJsonBody()
 │   ├── auth.ts               # getUser() / requireAuth() / requireAdmin()
@@ -146,59 +134,37 @@ supabase/functions/
 └── calcular-costo/index.ts
 ```
 
-Imports inside `supabase/functions/**` must use **explicit `.ts` extensions**
-(`../_shared/auth.ts`). The `@/` alias is a Next.js `tsconfig.json` path mapping
-and Deno cannot resolve it — Deno reads the `imports` map in `deno.json` instead.
+Las importaciones dentro de `supabase/functions/**` deben usar **extensiones `.ts` explícitas** (`../_shared/auth.ts`). El alias `@/` es una asignación de rutas de `tsconfig.json` de Next.js y Deno no puede resolverlo: Deno lee en su lugar el mapa `imports` de `deno.json`.
 
 ---
 
 ## Roles
 
-`app_metadata.role` is read **first** because it is written server side and the
-end user cannot edit it. `user_metadata.role` is the fallback, for projects that
-bootstrap roles there. The value is trimmed and upper-cased, so `admin` and
-`ADMIN` are equivalent.
+`app_metadata.role` se lee **primero** porque lo escribe el servidor y el usuario final no puede editarlo. `user_metadata.role` es el valor de respaldo, para proyectos que inicializan los roles allí. El valor se recorta y se convierte a mayúsculas, de modo que `admin` y `ADMIN` son equivalentes.
 
-An unrecognised or missing claim resolves to **`CLIENTE`**, never to `ADMIN`.
-`getUser()` rejects with `401` before a role is ever consulted, so an invalid
-token cannot reach an authorization decision.
+Una declaración no reconocida o ausente se resuelve como **`CLIENTE`**, nunca como `ADMIN`. `getUser()` rechaza con `401` antes de consultar cualquier rol, de modo que un token inválido no puede llegar a una decisión de autorización.
 
-- `401` — no token, wrong scheme, or token rejected/expired. The three cases
-  answer identically on purpose, so the endpoint cannot be used to tell "no
-  token" from "bad token".
-- `403` — valid token, role not allowed (writes require `ADMIN`).
+- `401` — sin token, esquema incorrecto o token rechazado/vencido. Los tres casos responden de forma idéntica a propósito, para que el endpoint no sirva para distinguir "sin token" de "token inválido".
+- `403` — token válido, rol no permitido (las escrituras requieren `ADMIN`).
 
 ---
 
-## Known limitation: `registrar-salida` is not transactional
+## Limitación conocida: `registrar-salida` no es transaccional
 
-The balance is read and the movement is written with **no lock in between**,
-because the assumed schema exposes no Postgres function to do both atomically —
-`Functions` in `lib/supabase/types.ts` is `[_ in never]: never`, and there is no
-`supabase/migrations/` directory. Two concurrent SALIDAs can therefore both pass
-the check and together drive real stock negative.
+El saldo se lee y el movimiento se escribe **sin ningún bloqueo intermedio**, porque el esquema asumido no expone ninguna función de Postgres que haga ambas cosas de forma atómica: `Functions` en `lib/supabase/types.ts` es `[_ in never]: never` y no existe el directorio `supabase/migrations/`. Por lo tanto, dos SALIDAs concurrentes pueden superar ambas la comprobación y, juntas, dejar el stock real en negativo.
 
-This is the same trade-off `InventarioService.registrarSalida` makes in the
-Next API, and it is documented in the function header.
+Es el mismo compromiso que asume `InventarioService.registrarSalida` en la API de Next, y está documentado en la cabecera de la función.
 
-**To fix it properly:**
+**Para corregirlo adecuadamente:**
 
-1. Create `ejecutar_salida(p_repuesto integer, p_cantidad integer)` in Postgres:
-   lock the part's ledger rows (`SELECT ... FOR UPDATE`), recompute the balance
-   inside the transaction, `RAISE` when the quantity exceeds it, then insert.
-2. Regenerate the types: `npx supabase gen types typescript --project-id <ref> --schema public`
-3. Replace the block marked `NON-TRANSACTIONAL FALLBACK` in
-   `registrar-salida/index.ts` with `supabase.rpc("ejecutar_salida", ...)`.
+1. Cree `ejecutar_salida(p_repuesto integer, p_cantidad integer)` en Postgres: bloquee las filas del libro mayor del repuesto (`SELECT ... FOR UPDATE`), vuelva a calcular el saldo dentro de la transacción, lance `RAISE` cuando la cantidad lo supere y luego inserte.
+2. Regenere los tipos: `npx supabase gen types typescript --project-id <ref> --schema public`
+3. Reemplace el bloque marcado como `NON-TRANSACTIONAL FALLBACK` en `registrar-salida/index.ts` por `supabase.rpc("ejecutar_salida", ...)`.
 
-Until all three are done the balance check is a best-effort guard, not a
-guarantee. Rules 18-19 (stock never negative) hold for any single request; they
-are only at risk under concurrency.
+Hasta que se completen los tres pasos, la comprobación del saldo es una salvaguarda de mejor esfuerzo, no una garantía. Las reglas 18-19 (stock nunca negativo) se cumplen para cualquier petición individual; solo corren riesgo bajo concurrencia.
 
 ---
 
-## Related
+## Relacionado
 
-The Edge Functions read the same tables as the REST API through the same RLS
-policies. If the catalogue changes, reconcile **both** type definitions: the
-hand-maintained mirror in `_shared/db.ts` and the generated
-`lib/supabase/types.ts`.
+Las Edge Functions leen las mismas tablas que la API REST mediante las mismas políticas de RLS. Si el catálogo cambia, reconcilie **ambas** definiciones de tipos: el espejo mantenido a mano en `_shared/db.ts` y el generado `lib/supabase/types.ts`.

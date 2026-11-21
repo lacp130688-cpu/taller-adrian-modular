@@ -1,55 +1,55 @@
-# Configuration policy
+# Política de configuración
 
-**Decision: MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** Configuration lives in `app/config/`, with fixed-name toolchain files at the project root `app/` because npm, Next.js, Wrangler and the OpenNext CLI resolve them from the current directory. `taller-adrian-mvc/` still contains only `app/`. `src/` now holds exactly two entries: `app/` (the router) and `middleware.ts` (the adapter). The former `app/routes/` and `app/vendor/` folders were removed.
+**Decisión: las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** La configuración vive en `app/config/`, con los archivos de herramientas de nombre fijo en la raíz del proyecto `app/`, porque npm, Next.js, Wrangler y la CLI de OpenNext los resuelven desde el directorio actual. `taller-adrian-mvc/` sigue conteniendo solo `app/`. En la actualidad, `src/` contiene exactamente dos entradas: `app/` (el enrutador) y `middleware.ts` (el adaptador). Las antiguas carpetas `app/routes/` y `app/vendor/` se eliminaron.
 
-| Diagram folder | Real location |
+| Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
 | `Controllers/`, `Models/`, `Services/`, `Core/`, `Helpers/`, `Middleware/` | `app/<layer>/` |
-| `Views/` | `app/Views/` — 56-file static View Worker, not React pages. 
-| `routes/` | `app/src/app/api/**/route.ts` — Next.js router, the technical equivalent of `routes/web.php` |
-| `src/` | `app/src/` — only `app/` and `middleware.ts` |
+| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React. 
+| `routes/` | `app/src/app/api/**/route.ts` — enrutador de Next.js, el equivalente técnico de `routes/web.php` |
+| `src/` | `app/src/` — solo `app/` y `middleware.ts` |
 
-This does not claim zero framework files: npm, Next.js, Wrangler, Vitest and OpenNext impose fixed names and locations.
+Esto no implica que no haya archivos del framework: npm, Next.js, Wrangler, Vitest y OpenNext imponen nombres y ubicaciones fijos.
 
-## Quick path
+## Ruta rápida
 
-1. Run every command from `taller-adrian-mvc/app/`.
-2. Change Next.js or TypeScript settings in `app/next.config.mjs` or `app/tsconfig.json`.
-3. Change API Worker settings in `app/config/wrangler.api.jsonc`; the root `wrangler.jsonc` is only the discovery name.
-4. Change the OpenNext target in `app/config/open-next.config.ts`; the root file is a three-line re-export.
-5. Change test discovery in `app/config/vitest.backend.config.mjs` or `app/config/vitest.view.config.mjs`.
+1. Ejecute todos los comandos desde `taller-adrian-mvc/app/`.
+2. Modifique la configuración de Next.js o TypeScript en `app/next.config.mjs` o `app/tsconfig.json`.
+3. Modifique la configuración del API Worker en `app/config/wrangler.api.jsonc`; el `wrangler.jsonc` de la raíz solo sirve como nombre de descubrimiento.
+4. Modifique el destino de OpenNext en `app/config/open-next.config.ts`; el archivo de la raíz es una reexportación de tres líneas.
+5. Modifique la detección de pruebas en `app/config/vitest.backend.config.mjs` o `app/config/vitest.view.config.mjs`.
 
-## Details
+## Detalles
 
-| File | Location | Purpose |
+| Archivo | Ubicación | Propósito |
 |------|----------|---------|
-| `next.config.mjs` | `app/` (project root) | Next.js 14 settings, including the limited CPU count used for builds. |
-| `tsconfig.json` | `app/` (project root) | Full compiler config and `@/` compatibility aliases. `tsBuildInfoFile` points to `storage/cache/`. |
-| `wrangler.api.jsonc` | `app/config/` (this folder) | API Worker name, `RATE_LIMIT_KV`, `nodejs_compat` and OpenNext assets. |
-| `wrangler.jsonc` | `app/` (relative file symlink) | Relative link to `config\wrangler.api.jsonc`; discovers the API config from the project root and survives moving the folder. |
-| `open-next.config.ts` | `app/config/` (this folder) | Cloudflare target used by the OpenNext build. |
-| `open-next.config.ts` | `app/` (adapter) | Three-line re-export of the config above for the CLI. |
-| `eslintrc.json` | `app/config/` (this folder) | ESLint rules; `npm run lint` passes `--config config/eslintrc.json`. |
-| `assets.wrangler.jsonc` | `app/config/` (this folder) | Static View Worker; `"directory": "../Views"` resolves to `app/Views/`. |
-| `vitest.backend.config.mjs` | `app/config/` (this folder) | API suite discovery under `tests/Unit/` and `tests/Feature/`. |
-| `vitest.view.config.mjs` | `app/config/` (this folder) | View-worker suite discovery under `tests/Views/`. |
-| `.env` / `.env.example` | `app/` (project root) | Real local secrets and the versioned template. `.env.local` and `.env.local.example` were removed. |
+| `next.config.mjs` | `app/` (raíz del proyecto) | Ajustes de Next.js 14, incluido el número limitado de CPU usado en los builds. |
+| `tsconfig.json` | `app/` (raíz del proyecto) | Configuración completa del compilador y alias de compatibilidad `@/`. `tsBuildInfoFile` apunta a `storage/cache/`. |
+| `wrangler.api.jsonc` | `app/config/` (esta carpeta) | Nombre del API Worker, `RATE_LIMIT_KV`, `nodejs_compat` y los assets de OpenNext. |
+| `wrangler.jsonc` | `app/` (enlace simbólico de archivo relativo) | Enlace relativo a `config\wrangler.api.jsonc`; descubre la configuración de la API desde la raíz del proyecto y sigue funcionando si se mueve la carpeta. |
+| `open-next.config.ts` | `app/config/` (esta carpeta) | Destino de Cloudflare usado por el build de OpenNext. |
+| `open-next.config.ts` | `app/` (adaptador) | Reexportación de tres líneas de la configuración anterior para la CLI. |
+| `eslintrc.json` | `app/config/` (esta carpeta) | Reglas de ESLint; `npm run lint` pasa `--config config/eslintrc.json`. |
+| `assets.wrangler.jsonc` | `app/config/` (esta carpeta) | View Worker estático; `"directory": "../Views"` resuelve a `app/Views/`. |
+| `vitest.backend.config.mjs` | `app/config/` (esta carpeta) | Detección de la suite de API en `tests/Unit/` y `tests/Feature/`. |
+| `vitest.view.config.mjs` | `app/config/` (esta carpeta) | Detección de la suite del View Worker en `tests/Views/`. |
+| `.env` / `.env.example` | `app/` (raíz del proyecto) | Secretos locales reales y la plantilla versionada. `.env.local` y `.env.local.example` se eliminaron. |
 
-### Diagram mapping
+### Correspondencia con los diagramas
 
-The OpenSpec diagrams use conceptual config names. This stack maps them to the files above:
+Los diagramas de OpenSpec usan nombres de configuración conceptuales. Esta pila los corresponde a los archivos anteriores:
 
-| Diagram reference | Existing counterpart |
+| Referencia del diagrama | Equivalente existente |
 |-------------------|----------------------|
-| `config/app.ts` | `app/next.config.mjs` and `app/config/open-next.config.ts` |
-| `config/database.ts` | `app/.env.example` plus `app/database/README.md` |
-| `config/routes.ts` | `app/openspec/api/endpoints.md` plus `app/src/middleware.ts` |
-| `wrangler.toml` | `app/wrangler.jsonc` (relative symlink to `config/wrangler.api.jsonc`) - Wrangler 4 + OpenNext 1.15 discover JSONC here and the worker main is `.open-next/worker.js`; a `.toml` rename would break discovery. |
-| `next.config.ts` | `app/next.config.mjs` - Next.js 14.2.35 loads the ESM config; this project does not compile a TypeScript next config, so a `.ts` rename would break the build. |
+| `config/app.ts` | `app/next.config.mjs` y `app/config/open-next.config.ts` |
+| `config/database.ts` | `app/.env.example` más `app/database/README.md` |
+| `config/routes.ts` | `app/openspec/api/endpoints.md` más `app/src/middleware.ts` |
+| `wrangler.toml` | `app/wrangler.jsonc` (enlace simbólico relativo a `config/wrangler.api.jsonc`) — Wrangler 4 + OpenNext 1.15 descubren JSONC aquí y el main del worker es `.open-next/worker.js`; renombrarlo a `.toml` rompería el descubrimiento. |
+| `next.config.ts` | `app/next.config.mjs` — Next.js 14.2.35 carga la configuración ESM; este proyecto no compila una configuración next en TypeScript, así que renombrarla a `.ts` rompería el build. |
 
-## Verification
+## Verificación
 
-Run these from `taller-adrian-mvc/app/`:
+Ejecute estos desde `taller-adrian-mvc/app/`:
 
 ```bash
 .\node_modules\.bin\tsc.cmd --noEmit
@@ -59,15 +59,15 @@ npm run build
 .\node_modules\.bin\opennextjs-cloudflare.cmd build
 ```
 
-## Checklist
+## Lista de comprobación
 
-- [ ] Root config adapters still resolve to files in this folder.
-- [ ] `app/wrangler.jsonc` is a relative file symlink targeting `config\wrangler.api.jsonc`, not an absolute path.
-- [ ] `app/node_modules/` is a real directory at the project root (493 entries); `app/vendor/` does not exist.
-- [ ] There is no `frontend` link; protected tests read `../../../Views/...` directly.
-- [ ] Path aliases in `app/tsconfig.json` resolve the layers at the root of `app/`; only `@/app/api/*` points to `./src/app/api/*`, beside the 56-file static View worker in `app/Views/` (derived from the original frontend; 8 unreferenced assets removed and 4 buttons symmetrized; ids, labels and JS hooks unchanged).
-- [ ] `.env` is present locally and ignored; only `.env.example` is tracked as a template.
+- [ ] Los adaptadores de configuración de la raíz siguen resolviendo a archivos de esta carpeta.
+- [ ] `app/wrangler.jsonc` es un enlace simbólico de archivo relativo a `config\wrangler.api.jsonc`, no una ruta absoluta.
+- [ ] `app/node_modules/` es un directorio real en la raíz del proyecto (493 entradas); `app/vendor/` no existe.
+- [ ] No existe el enlace `frontend`; las pruebas protegidas leen `../../../Views/...` directamente.
+- [ ] Los alias de ruta en `app/tsconfig.json` resuelven las capas en la raíz de `app/`; solo `@/app/api/*` apunta a `./src/app/api/*`, junto al View Worker estático de 56 archivos en `app/Views/` (derivado del frontend original; 8 assets sin referencias eliminados y 4 botones simetrizados; ids, etiquetas y hooks de JS sin cambios).
+- [ ] `.env` está presente en local y es ignorado; solo `.env.example` se versiona como plantilla.
 
-## Next step
+## Paso siguiente
 
-See `app/openspec/diagrams/architecture.md` for the layer map and `app/openspec/diagrams/deployment.md` for the two Workers.
+Consulte `app/openspec/diagrams/architecture.md` para el mapa de capas y `app/openspec/diagrams/deployment.md` para los dos Workers.

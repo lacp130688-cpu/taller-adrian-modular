@@ -245,8 +245,8 @@ erDiagram
     string nombre "nombre completo derivado de nombres y apellidos, por compatibilidad"
     string nombres "nombres de pila, 1 a 3 palabras"
     string apellidos "apellidos, 1 a 2 palabras"
-    string telefono
-    string email
+    string telefono UK "índice cliente_telefono_unico_uidx; UNIQUE directa, nombre sin verificar"
+    string email UK "índice cliente_email_unico_uidx; restricción cliente_email_unico"
     string direccion
     uuid auth_uid FK "SET NULL"
     string rango
@@ -256,7 +256,7 @@ erDiagram
   vehiculo {
     int id PK
     int id_cliente FK "RESTRICT"
-    string placa
+    string placa UK "índice vehiculo_placa_unica_uidx; restricción vehiculo_placa_unica"
     string marca
     string modelo
     int anio
@@ -345,7 +345,7 @@ erDiagram
     timestamp created_at
   }
 
-  auth_users ||--o{ cliente : "auth_uid SET NULL"
+  auth_users |o--o| cliente : "auth_uid UNIQUE, SET NULL, opcional"
   cliente ||--o{ vehiculo : "id_cliente RESTRICT"
   vehiculo ||--o{ cita_mecanica : "id_vehiculo RESTRICT"
   vehiculo ||--o{ servicio_mecanico : "id_vehiculo RESTRICT"
@@ -355,6 +355,8 @@ erDiagram
   repuesto_insumo ||--o{ consumo : "id_repuesto RESTRICT"
   repuesto_insumo ||--o{ movimiento_inventario : "id_repuesto RESTRICT"
 ```
+
+> **Unicidad.** Los índices de expresión `cliente_email_unico_uidx`, `vehiculo_placa_unica_uidx` y `cliente_telefono_unico_uidx` son los árbitros reales: normalizan mayúsculas y espacios. Las restricciones directas correspondientes son `cliente_email_unico` y `vehiculo_placa_unica` (0023); el teléfono también tiene una restricción UNIQUE directa en vivo, pero su nombre exacto no está verificado y no aparece en ninguna migración. 0022 reafirmó los tres índices y revirtió 0015, que permitía compartir teléfonos.
 
 ## Componentes
 

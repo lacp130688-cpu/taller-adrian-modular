@@ -1,33 +1,33 @@
-# Storage placeholders
+# Marcadores de Storage
 
-**MVC layers are the top-level structure at `app/`; `src/` is only the Next.js framework adapter.** Cloudflare Workers have no writable filesystem, so `logs/`, `cache/` and `sessions/` are logical placeholders, not runtime storage. Actual file persistence is handled by Supabase Storage through `app/Models/storage.repository.ts`.
+**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** Los Cloudflare Workers no tienen sistema de archivos escribible, por lo que `logs/`, `cache/` y `sessions/` son marcadores lógicos, no almacenamiento en tiempo de ejecución. La persistencia real de archivos la gestiona Supabase Storage mediante `app/Models/storage.repository.ts`.
 
-| Diagram folder | Real location |
+| Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
-| `Models/` | `app/Models/` — repository access to Supabase Storage. |
-| `routes/` | `app/src/app/api/**/route.ts` — the Next.js router, the technical equivalent of `routes/web.php`. |
-| `Views/` | `app/Views/` — 56-file static View Worker, not React pages. Derived from the original frontend; 8 unreferenced assets removed, 4 buttons symmetrized, ids/labels/hooks unchanged; parity verified by tests and build.
-| `storage/` | `app/storage/` — this folder, unchanged. |
+| `Models/` | `app/Models/` — acceso a repositorios de Supabase Storage. |
+| `routes/` | `app/src/app/api/**/route.ts` — el enrutador de Next.js, el equivalente técnico de `routes/web.php`. |
+| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React. Derivado del frontend original; 8 assets sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada por pruebas y build. |
+| `storage/` | `app/storage/` — esta carpeta, sin cambios. |
 
-## Quick path
+## Ruta rápida
 
-1. Use Supabase Storage for uploaded binaries.
-2. Keep these directories only as structure markers.
-3. Do not write runtime data to them.
+1. Use Supabase Storage para los binarios cargados.
+2. Conserve estos directorios solo como marcadores de estructura.
+3. No escriba datos de ejecución en ellos.
 
-## Details
+## Detalles
 
-| Path | Status | Purpose in this layout |
+| Ruta | Estado | Propósito en este diseño |
 |------|--------|------------------------|
-| `app/storage/logs/.gitkeep` | Placeholder | Reserved for a future log convention; no worker writes here. |
-| `app/storage/cache/.gitkeep` | Placeholder | Reserved for a future cache convention; no worker writes here. |
-| `app/storage/sessions/.gitkeep` | Placeholder | JWTs are sent in the `Authorization` header; no server sessions are stored here. |
+| `app/storage/logs/.gitkeep` | Marcador | Reservado para una futura convención de registros; ningún worker escribe aquí. |
+| `app/storage/cache/.gitkeep` | Marcador | Reservado para una futura convención de caché; ningún worker escribe aquí. |
+| `app/storage/sessions/.gitkeep` | Marcador | Los JWT se envían en la cabecera `Authorization`; aquí no se almacenan sesiones de servidor. |
 
-## Checklist
+## Lista de comprobación
 
-- [ ] Each subdirectory contains only `.gitkeep`.
-- [ ] No secrets or runtime files are placed here.
+- [ ] Cada subdirectorio contiene solo `.gitkeep`.
+- [ ] No se colocan aquí secretos ni archivos de ejecución.
 
-## Next step
+## Paso siguiente
 
-See `app/database/README.md` for persisted data and `app/openspec/diagrams/deployment.md` for Worker constraints.
+Consulte `app/database/README.md` para los datos persistentes y `app/openspec/diagrams/deployment.md` para las restricciones de los Workers.
