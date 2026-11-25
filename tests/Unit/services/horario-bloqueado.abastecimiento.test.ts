@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { HorarioBloqueadoService, type AhoraTaller } from "@/lib/services/horario-bloqueado.service";
-import type { CitaRepository, HorarioBloqueadoRepository } from "@/lib/repositories";
+import {
+  HorarioBloqueadoService,
+  type AhoraTaller,
+  type HorarioBloqueadoPuerto,
+} from "@/lib/services/horario-bloqueado.service";
+import type { CitaRepository } from "@/lib/repositories";
 import type {
   CitaMecanicaRow,
   ClienteRow,
@@ -28,7 +32,7 @@ function bloqueoRow(over: Partial<HorarioBloqueadoRow> = {}): HorarioBloqueadoRo
   };
 }
 
-function makeRepo(over: Record<string, unknown> = {}) {
+function makeRepo() {
   return {
     listarPorFecha: vi.fn().mockResolvedValue([]),
     listar: vi.fn(),
@@ -38,8 +42,7 @@ function makeRepo(over: Record<string, unknown> = {}) {
     marcarRecordatorioAtendido: vi.fn(),
     eliminar: vi.fn().mockResolvedValue(true),
     tieneBloqueoEn: vi.fn(),
-    ...over,
-  };
+  } satisfies HorarioBloqueadoPuerto;
 }
 
 function citaRow(over: Partial<CitaMecanicaRow> = {}): CitaMecanicaRow {
@@ -87,18 +90,27 @@ function clienteRow(over: Partial<ClienteRow> = {}): ClienteRow {
   };
 }
 
-function makeCitas(over: Record<string, unknown> = {}) {
+function makeCitas() {
   return {
+    listar: vi.fn(),
+    cancelarVencidas: vi.fn(),
+    obtenerPorId: vi.fn(),
+    crear: vi.fn(),
+    actualizar: vi.fn(),
+    cambiarEstado: vi.fn(),
+    confirmar: vi.fn(),
+    eliminar: vi.fn(),
+    contar: vi.fn(),
+    listarProgramadas: vi.fn(),
+    contarHasta: vi.fn(),
+    listarActivasEnRango: vi.fn(),
     listarActivasEnRangoConVehiculo: vi.fn().mockResolvedValue([]),
-    ...over,
-  };
+    obtenerConVehiculo: vi.fn(),
+  } satisfies CitaRepository;
 }
 
 function build(repo = makeRepo(), citas = makeCitas()) {
-  const service = new HorarioBloqueadoService(
-    repo as unknown as HorarioBloqueadoRepository,
-    citas as unknown as CitaRepository
-  );
+  const service = new HorarioBloqueadoService(repo, citas);
 
   return { service, repo, citas };
 }

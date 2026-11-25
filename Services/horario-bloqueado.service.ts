@@ -9,8 +9,11 @@
  *      already happened is always a typo (the mechanic closes TODAY or later).
  * Both are 400s with a Spanish message, never a Postgres error.
  */
+import { ConsultarBloqueos } from "@/application/use-cases/consultar-bloqueos";
+import type { HorarioBloqueadoRepositoryPort } from "@/domain/ports/horario-bloqueado";
+import { SupabaseHorarioBloqueadoRepository } from "@/infrastructure/repositories/supabase-horario-bloqueado.adapter";
 import { ApiError } from "@/lib/errors/api-error";
-import { CitaRepository, HorarioBloqueadoRepository } from "@/lib/repositories";
+import { CitaRepository } from "@/lib/repositories";
 import type { Paginado } from "@/lib/repositories";
 import type { CitaMecanicaRow, HorarioBloqueadoRow } from "@/lib/supabase/types";
 import type { PaginationParams } from "@/lib/utils/pagination";
@@ -124,17 +127,23 @@ export interface ConflictoBloqueo {
   cliente: { id: number; nombre: string } | null;
 }
 
+/** Port shape shared by the service, its adapter and contract doubles. */
+export type HorarioBloqueadoPuerto = HorarioBloqueadoRepositoryPort;
+
 export class HorarioBloqueadoService {
-  private readonly bloqueos: HorarioBloqueadoRepository;
+  private readonly bloqueos: HorarioBloqueadoPuerto;
 
   private readonly citas: CitaRepository;
 
+  private readonly consultarBloqueos: ConsultarBloqueos;
+
   constructor(
-    repositorio: HorarioBloqueadoRepository = new HorarioBloqueadoRepository(),
+    repositorio: HorarioBloqueadoPuerto = new SupabaseHorarioBloqueadoRepository(),
     citas: CitaRepository = new CitaRepository()
   ) {
     this.bloqueos = repositorio;
     this.citas = citas;
+    this.consultarBloqueos = new ConsultarBloqueos(repositorio);
   }
 
   /** Page of blocked ranges, chronological. */
@@ -258,7 +267,7 @@ export class HorarioBloqueadoService {
    * @throws {ApiError} 400 when the date is missing or malformed.
    */
   async listarPorFecha(fecha: string): Promise<HorarioBloqueadoRow[]> {
-    return this.bloqueos.listarPorFecha(this.normalizarFecha(fecha));
+    return this.consultarBloqueos.porFecha(this.normalizarFecha(fecha));
   }
 
   /**
@@ -341,7 +350,7 @@ export class HorarioBloqueadoService {
   async recordatoriosAbastecimientoPendientes(
     ahora: AhoraTaller = ahoraEnTaller()
   ): Promise<RecordatorioAbastecimiento[]> {
-    const bloqueos = await this.bloqueos.listarPorFecha(ahora.fecha);
+    const bloqueos = await this.consultarBloqueos.porFecha(ahora.fecha);
 
     return bloqueos
       .filter(
