@@ -1,13 +1,29 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/errors/api-error";
 import { getUser, type AuthUser } from "@/lib/auth/get-user";
-import type { TypedSupabaseAdminClient } from "@/lib/supabase/admin";
 
-/** Minimal injected admin client: only `auth.getUser` is exercised. */
-function adminClient(result: unknown): TypedSupabaseAdminClient {
-  return { auth: { getUser: vi.fn().mockResolvedValue(result) } } as unknown as TypedSupabaseAdminClient;
+/**
+ * The admin client is injected at the module boundary instead of being cast
+ * into a partial `TypedSupabaseAdminClient`: `getUser` only reads
+ * `auth.getUser`, and the mock factory is not type-checked against the real
+ * Supabase client. Returning `undefined` keeps every existing call site intact.
+ */
+const { getUserMock } = vi.hoisted(() => ({ getUserMock: vi.fn() }));
+
+vi.mock("@/lib/supabase/admin", () => ({
+  getSupabaseAdmin: () => ({ auth: { getUser: getUserMock } }),
+}));
+
+/** Queues the next `getUser` result; no client instance is needed in the test. */
+function adminClient(result: unknown): undefined {
+  getUserMock.mockResolvedValueOnce(result);
+  return undefined;
 }
+
+beforeEach(() => {
+  getUserMock.mockReset();
+});
 
 /** Builds a Supabase-shaped successful `getUser` payload. */
 function verifiedUser(overrides: {
@@ -67,11 +83,9 @@ describe("getUser — bearer extraction", () => {
   });
 
   it("does not touch the admin client when no token can be extracted", async () => {
-    const client = adminClient(verifiedUser());
+    await caught(() => getUser(requestWith("Token x"), adminClient(verifiedUser())));
 
-    await caught(() => getUser(requestWith("Token x"), client));
-
-    expect(client.auth.getUser).not.toHaveBeenCalled();
+    expect(getUserMock).not.toHaveBeenCalled();
   });
 });
 
@@ -86,11 +100,9 @@ describe("getUser — token verification", () => {
   });
 
   it("forwards the extracted token to Supabase", async () => {
-    const client = adminClient(verifiedUser());
+    await getUser(requestWith("Bearer the-token"), adminClient(verifiedUser()));
 
-    await getUser(requestWith("Bearer the-token"), client);
-
-    expect(client.auth.getUser).toHaveBeenCalledWith("the-token");
+    expect(getUserMock).toHaveBeenCalledWith("the-token");
   });
 
   it("throws the same opaque 401 when Supabase rejects the token", async () => {

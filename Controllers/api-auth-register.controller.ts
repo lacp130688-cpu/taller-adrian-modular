@@ -48,8 +48,10 @@ import {
   partirNombreCompletoPersona,
 } from "@/lib/validations/reglas";
 
-import { crearCuentaConCliente } from "@/app/api/_lib/crear-cuenta";
 import { parseBody } from "@/app/api/_lib/route-helpers";
+import { CrearCuentaCompensada } from "@/application/use-cases/crear-cuenta-compensada";
+import type { GestionCuentasPort } from "@/domain/ports/auth";
+import { SupabaseGestionCuentasAdapter } from "@/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ClienteService } from "@/lib/services/cliente.service";
@@ -64,6 +66,8 @@ const PASSWORD_MIN = 6;
  * only when a query actually runs.
  */
 const clientes = new ClienteService();
+const cuentas: GestionCuentasPort = new SupabaseGestionCuentasAdapter();
+const crearCuenta = new CrearCuentaCompensada(cuentas);
 
 /**
  * Body of the public registration request.
@@ -115,7 +119,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = parseBody(RegisterSchema, await request.json(), "No se pudo registrar el cliente");
     await rechazarDuplicadoFuerte(body);
-    const cuenta = await crearCuentaConCliente({
+    const cuenta = await crearCuenta.execute({
       nombre: body.nombre,
       nombres: body.nombres,
       apellidos: body.apellidos,

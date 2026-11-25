@@ -1,0 +1,21 @@
+/**
+ * Compensated account creation use case.
+ *
+ * Deliberately thin: the two-phase write and its compensating delete stay in
+ * `app/api/_lib/crear-cuenta`. This use case only forwards the payload through
+ * the port, so the HTTP layer never depends on the Supabase admin client and
+ * the public response contract cannot drift.
+ */
+import type {
+  CuentaCreadaPort,
+  DatosCuentaPort,
+  GestionCuentasPort,
+} from "@/domain/ports/auth";
+
+export class CrearCuentaCompensada {
+  constructor(private readonly cuentas: GestionCuentasPort) {}
+
+  execute(datos: DatosCuentaPort): Promise<CuentaCreadaPort> {
+    return this.cuentas.crearCuenta(datos);
+  }
+}

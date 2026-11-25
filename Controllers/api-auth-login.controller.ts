@@ -21,14 +21,17 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 
+import type { RevocacionSesionesPort } from "@/domain/ports/auth";
+import { SupabaseRevocacionSesionesAdapter } from "@/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSupabaseAnon } from "@/lib/supabase/server";
 import { ok } from "@/lib/utils/response";
 import { USER_ROLES, type UserRole } from "@/types/api";
 
 import { parseBody } from "@/app/api/_lib/route-helpers";
+
+const revocaciones: RevocacionSesionesPort = new SupabaseRevocacionSesionesAdapter();
 
 /** Body of the login request. */
 const LoginSchema = z
@@ -91,7 +94,7 @@ export async function POST(request: NextRequest) {
     // just issued and revokes every prior one. A revoked JWT is then rejected
     // by `getUser` with 401 on the old device's next request, which closes it.
     // Fail closed: never hand out a session we cannot guarantee is unique.
-    const { error: revokeError } = await getSupabaseAdmin().auth.admin.signOut(
+    const { error: revokeError } = await revocaciones.revocar(
       session.access_token,
       "others"
     );

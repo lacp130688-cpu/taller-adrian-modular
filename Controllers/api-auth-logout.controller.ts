@@ -18,11 +18,17 @@
  */
 import { NextRequest } from "next/server";
 
-import { getUser } from "@/lib/auth/get-user";
+import type { AutenticacionPort, RevocacionSesionesPort } from "@/domain/ports/auth";
+import {
+  SupabaseAutenticacionAdapter,
+  SupabaseRevocacionSesionesAdapter,
+} from "@/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { ok } from "@/lib/utils/response";
+
+const autenticacion: AutenticacionPort = new SupabaseAutenticacionAdapter();
+const revocaciones: RevocacionSesionesPort = new SupabaseRevocacionSesionesAdapter();
 
 /**
  * Reads the raw JWT out of the `Authorization` header.
@@ -46,7 +52,7 @@ function extractBearerToken(request: Request): string | null {
 export async function POST(request: NextRequest) {
   try {
     // 401 when the header is missing, malformed, expired or rejected.
-    await getUser(request);
+    await autenticacion.verificar(request);
 
     const token = extractBearerToken(request);
 
@@ -54,7 +60,7 @@ export async function POST(request: NextRequest) {
       throw ApiError.unauthorized();
     }
 
-    const { error } = await getSupabaseAdmin().auth.admin.signOut(token);
+    const { error } = await revocaciones.revocar(token);
 
     if (error !== null) {
       const status = error.status;

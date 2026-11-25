@@ -39,14 +39,19 @@ import {
   partirNombreCompletoPersona,
 } from "@/lib/validations/reglas";
 
-import { crearCuentaConCliente } from "@/app/api/_lib/crear-cuenta";
 import { parseBody } from "@/app/api/_lib/route-helpers";
+import { CrearCuentaCompensada } from "@/application/use-cases/crear-cuenta-compensada";
+import type { GestionCuentasPort } from "@/domain/ports/auth";
+import { SupabaseGestionCuentasAdapter } from "@/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError, ERROR_CODES } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { created } from "@/lib/utils/response";
 
 /** Supabase refuses anything shorter than 6 characters by default. */
 const PASSWORD_MIN = 6;
+
+const cuentas: GestionCuentasPort = new SupabaseGestionCuentasAdapter();
+const crearCuenta = new CrearCuentaCompensada(cuentas);
 
 /**
  * Body of the bootstrap request.
@@ -135,7 +140,7 @@ export async function POST(request: NextRequest) {
 
     const datos = parseBody(BootstrapSchema, cuerpo, "Datos de bootstrap inválidos");
 
-    const cuenta = await crearCuentaConCliente({
+    const cuenta = await crearCuenta.execute({
       email: datos.email,
       password: datos.password,
       nombre: datos.nombre,
