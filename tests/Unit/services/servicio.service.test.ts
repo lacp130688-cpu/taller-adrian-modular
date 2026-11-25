@@ -1,32 +1,32 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/errors/api-error";
+import type { CitaFila } from "@/domain/entities/cita";
+import type { ConsumoConRepuestoFila as ConsumoRow, OrdenServicioFila as ServicioMecanicoRow } from "@/domain/entities/servicio";
+import type { RepuestoFila as RepuestoInsumoRow } from "@/domain/entities/repuesto-inventario";
 import { ServicioService } from "@/lib/services/servicio.service";
-import type {
-  CitaRepository,
-  InventarioRepository,
-  RepuestoRepository,
-  ServicioRepository,
-  VehiculoRepository,
-} from "@/lib/repositories";
-import type { ConsumoRow, RepuestoInsumoRow, ServicioMecanicoRow } from "@/lib/supabase/types";
+import { citaRow, vehiculoRow } from "./servicio.fakes";
 
 // ---------------------------------------------------------------------------
 // Fakes
 // ---------------------------------------------------------------------------
 
+const CREADO = "2026-05-01T00:00:00Z";
+
 function servicioRow(over: Partial<ServicioMecanicoRow> = {}): ServicioMecanicoRow {
   return {
     id: 1,
     id_vehiculo: 1,
+    id_cita: null,
     descripcion: null,
     mano_obra: 100,
     tiempo_trabajo: 60,
     fecha: null,
+    created_at: CREADO,
     concluido_at: null,
     concluido_por: null,
     ...over,
-  } as unknown as ServicioMecanicoRow;
+  } satisfies ServicioMecanicoRow;
 }
 
 function consumoRow(over: Partial<ConsumoRow> = {}): ConsumoRow {
@@ -36,12 +36,23 @@ function consumoRow(over: Partial<ConsumoRow> = {}): ConsumoRow {
     id_repuesto: 10,
     cantidad: 2,
     precio_unitario: 50,
+    created_at: CREADO,
+    repuesto_nombre: "Filtro",
+    repuesto_marca: null,
+    repuesto_tamano: null,
+    repuesto_modelo_aplica: null,
+    repuesto_nro_parte: null,
+    repuesto_unidad_medida: null,
     ...over,
-  } as unknown as ConsumoRow;
+  } satisfies ConsumoRow;
 }
 
 function repuestoRow(over: Partial<RepuestoInsumoRow> = {}): RepuestoInsumoRow {
-  return { id: 10, nombre: "Filtro", precio_venta: 50, cantidad_maxima: null, ...over } as unknown as RepuestoInsumoRow;
+  return {
+    id: 10, nombre: "Filtro", tipo: "FILTROS", marca: null, nro_parte: null, tamano: null,
+    modelo_aplica: null, unidad_medida: null, stock_minimo: null, precio_compra: 20,
+    precio_venta: 50, cantidad_maxima: null, created_at: CREADO, ...over,
+  } satisfies RepuestoInsumoRow;
 }
 
 function makeServicios(over: Record<string, unknown> = {}) {
@@ -52,6 +63,7 @@ function makeServicios(over: Record<string, unknown> = {}) {
     actualizar: vi.fn(),
     eliminar: vi.fn().mockResolvedValue(true),
     obtenerConDetalles: vi.fn(),
+    listarTiemposPorCitas: vi.fn().mockResolvedValue(new Map<number, number>()),
     listarConsumos: vi.fn().mockResolvedValue([]),
     crearConsumo: vi.fn(),
     actualizarConsumo: vi.fn(),
@@ -61,24 +73,24 @@ function makeServicios(over: Record<string, unknown> = {}) {
   };
 }
 
-function makeVehiculos(over: Record<string, unknown> = {}) {
-  return { obtenerPorId: vi.fn().mockResolvedValue({ id: 1, id_cliente: 1 }), ...over };
+function makeVehiculos() {
+  return { obtenerPorId: vi.fn().mockResolvedValue(vehiculoRow()) };
 }
 
-function makeRepuestos(over: Record<string, unknown> = {}) {
-  return { obtenerPorId: vi.fn().mockResolvedValue(repuestoRow()), ...over };
+function makeRepuestos() {
+  return { obtenerPorId: vi.fn().mockResolvedValue(repuestoRow()) };
 }
 
-function makeInventario(over: Record<string, unknown> = {}) {
+function makeInventario() {
   return {
     stockDeRepuesto: vi.fn().mockResolvedValue(100),
     crearMovimiento: vi.fn().mockResolvedValue(undefined),
-    ...over,
   };
 }
 
-function makeCitas(over: Record<string, unknown> = {}) {
-  return { obtenerPorId: vi.fn().mockResolvedValue({ id: 5, id_vehiculo: 1 }), ...over };
+function makeCitas() {
+  const cita: CitaFila | null = citaRow();
+  return { obtenerPorId: vi.fn().mockResolvedValue(cita) };
 }
 
 function build(
@@ -88,13 +100,7 @@ function build(
   inventario = makeInventario(),
   citas = makeCitas()
 ) {
-  const service = new ServicioService(
-    servicios as unknown as ServicioRepository,
-    vehiculos as unknown as VehiculoRepository,
-    repuestos as unknown as RepuestoRepository,
-    inventario as unknown as InventarioRepository,
-    citas as unknown as CitaRepository
-  );
+  const service = new ServicioService(servicios, vehiculos, repuestos, inventario, citas);
   return { service, servicios, vehiculos, repuestos, inventario, citas };
 }
 
@@ -190,9 +196,8 @@ describe("ServicioService.crear / actualizar (id_cita)", () => {
   });
 
   it("throws 400 when the appointment belongs to another vehicle", async () => {
-    const { service, citas } = build(makeServicios(), makeVehiculos(), makeRepuestos(), makeInventario(), makeCitas({
-      obtenerPorId: vi.fn().mockResolvedValue({ id: 5, id_vehiculo: 2 })
-    }));
+    const { service, citas } = build();
+    citas.obtenerPorId.mockResolvedValue(citaRow({ id_vehiculo: 2 }));
 
     const error = await caught(() => service.crear({ id_vehiculo: 1, id_cita: 5 }));
 
@@ -223,7 +228,7 @@ describe("ServicioService.crear / actualizar (id_cita)", () => {
     const { service, servicios, citas } = build();
     servicios.actualizar.mockResolvedValue(servicioRow({ id_cita: 5 }));
     // The order sits on vehicle 1; the visit belongs to vehicle 7.
-    citas.obtenerPorId.mockResolvedValue({ id: 5, id_vehiculo: 7 });
+    citas.obtenerPorId.mockResolvedValue(citaRow({ id_vehiculo: 7 }));
 
     const error = await caught(() => service.actualizar(1, { id_cita: 5 }));
 
@@ -236,7 +241,7 @@ describe("ServicioService.crear / actualizar (id_cita)", () => {
     // The admin form clears its visit select on a vehicle change, so it sends
     // `id_vehiculo` alone. Keeping the old link would point at another car.
     servicios.obtenerPorId.mockResolvedValue(servicioRow({ id_vehiculo: 1, id_cita: 5 }));
-    vehiculos.obtenerPorId.mockResolvedValue({ id: 7, id_cliente: 1 });
+    vehiculos.obtenerPorId.mockResolvedValue(vehiculoRow({ id: 7 }));
 
     const error = await caught(() => service.actualizar(1, { id_vehiculo: 7 }));
 
@@ -249,8 +254,8 @@ describe("ServicioService.crear / actualizar (id_cita)", () => {
     const { service, servicios, vehiculos, citas } = build();
     servicios.obtenerPorId.mockResolvedValue(servicioRow({ id_vehiculo: 1, id_cita: 5 }));
     servicios.actualizar.mockResolvedValue(servicioRow({ id_vehiculo: 7, id_cita: 9 }));
-    vehiculos.obtenerPorId.mockResolvedValue({ id: 7, id_cliente: 1 });
-    citas.obtenerPorId.mockResolvedValue({ id: 9, id_vehiculo: 7 });
+    vehiculos.obtenerPorId.mockResolvedValue(vehiculoRow({ id: 7 }));
+    citas.obtenerPorId.mockResolvedValue(citaRow({ id: 9, id_vehiculo: 7 }));
 
     await service.actualizar(1, { id_vehiculo: 7, id_cita: 9 });
 

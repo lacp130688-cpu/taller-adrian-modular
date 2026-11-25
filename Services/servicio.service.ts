@@ -10,21 +10,25 @@ import { z } from "zod";
 import { ApiError } from "@/lib/errors/api-error";
 import type { AuthUser } from "@/lib/auth/get-user";
 import {
-  CitaRepository,
-  InventarioRepository,
-  RepuestoRepository,
-  ServicioRepository,
-  VehiculoRepository,
-  type ConsumoConRepuesto,
-} from "@/lib/repositories";
-import type { Paginado } from "@/lib/repositories";
-import { ahoraEnTaller } from "@/lib/services/horario-bloqueado.service";
+  CerrarOrdenServicio,
+  CrearOrdenServicio,
+  ListarConsumosServicio,
+  ListarOrdenesServicio,
+} from "@/application/use-cases/ordenes-servicio";
 import type {
-  ConsumoRow,
-  RepuestoInsumoRow,
-  ServicioMecanicoRow,
-  ServicioMecanicoUpdate,
-} from "@/lib/supabase/types";
+  Paginado,
+  ConsumoConRepuestoFila as ConsumoConRepuesto,
+  ConsumoFila as ConsumoRow,
+  OrdenServicioFila as ServicioMecanicoRow,
+  OrdenServicioUpdate as ServicioMecanicoUpdate,
+} from "@/domain/entities/servicio";
+import type { RepuestoFila as RepuestoInsumoRow } from "@/domain/entities/repuesto-inventario";
+import type { InventarioRepositoryPort, LecturaRepuestosPort } from "@/domain/ports/repuesto-inventario";
+import type { LecturaCitasPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/domain/ports/servicio";
+import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/infrastructure/repositories/supabase-cita.adapter";
+import { SupabaseInventarioRepository, SupabaseRepuestoRepository } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
+import { SupabaseServicioRepository } from "@/infrastructure/repositories/supabase-servicio.adapter";
+import { ahoraEnTaller } from "@/lib/services/horario-bloqueado.service";
 import {
   calcularTotalMateriales,
   calcularTotalServicio,
@@ -114,19 +118,26 @@ export interface CostoServicio {
   total_servicio: number;
 }
 
+/** Port aliases shared by the service, its adapters and contract doubles. */
+export type ServicioPuerto = ServicioRepositoryPort;
+export type CitasPuerto = LecturaCitasPort;
+export type VehiculosPuerto = Pick<LecturaVehiculosPort, "obtenerPorId">;
+export type RepuestosPuerto = LecturaRepuestosPort;
+export type InventarioPuerto = Pick<InventarioRepositoryPort, "stockDeRepuesto" | "crearMovimiento">;
+
 export class ServicioService {
-  private readonly servicios: ServicioRepository;
-  private readonly vehiculos: VehiculoRepository;
-  private readonly repuestos: RepuestoRepository;
-  private readonly inventario: InventarioRepository;
-  private readonly citas: CitaRepository;
+  private readonly servicios: ServicioPuerto;
+  private readonly vehiculos: VehiculosPuerto;
+  private readonly repuestos: RepuestosPuerto;
+  private readonly inventario: InventarioPuerto;
+  private readonly citas: CitasPuerto;
 
   constructor(
-    servicios: ServicioRepository = new ServicioRepository(),
-    vehiculos: VehiculoRepository = new VehiculoRepository(),
-    repuestos: RepuestoRepository = new RepuestoRepository(),
-    inventario: InventarioRepository = new InventarioRepository(),
-    citas: CitaRepository = new CitaRepository()
+    servicios: ServicioPuerto = new SupabaseServicioRepository(),
+    vehiculos: VehiculosPuerto = new SupabaseVehiculosParaCita(),
+    repuestos: RepuestosPuerto = new SupabaseRepuestoRepository(),
+    inventario: InventarioPuerto = new SupabaseInventarioRepository(),
+    citas: CitasPuerto = new SupabaseCitaRepository()
   ) {
     this.servicios = servicios;
     this.vehiculos = vehiculos;
@@ -146,7 +157,10 @@ export class ServicioService {
     paginacion: PaginationParams,
     estado?: ServicioEstadoFiltro
   ): Promise<Paginado<ServicioMecanicoRow>> {
-    return this.servicios.listar({ from: paginacion.from, to: paginacion.to }, estado);
+    return new ListarOrdenesServicio(this.servicios).ejecutar(
+      { from: paginacion.from, to: paginacion.to },
+      estado
+    );
   }
 
   /**
@@ -183,7 +197,7 @@ export class ServicioService {
     await this.asegurarVehiculoExiste(data.id_vehiculo);
     const idCita = await this.resolverIdCita(data.id_cita, data.id_vehiculo);
 
-    return this.servicios.crear({
+    return new CrearOrdenServicio(this.servicios).ejecutar({
       id_vehiculo: data.id_vehiculo,
       id_cita: idCita,
       descripcion: data.descripcion ?? null,
@@ -370,7 +384,7 @@ export class ServicioService {
   async listarConsumos(idServicio: number): Promise<ConsumoConRepuesto[]> {
     await this.obtener(idServicio);
 
-    return this.servicios.listarConsumos(idServicio);
+    return new ListarConsumosServicio(this.servicios).porOrden(idServicio);
   }
 
   /**
@@ -884,7 +898,7 @@ export class ServicioService {
     id: number,
     data: Pick<ServicioMecanicoUpdate, "concluido_at" | "concluido_por">
   ): Promise<ServicioMecanicoRow> {
-    const actualizado = await this.servicios.actualizar(id, data);
+    const actualizado = await new CerrarOrdenServicio(this.servicios).ejecutar(id, data);
 
     if (actualizado === null) {
       throw ApiError.notFound("Servicio no encontrado", [

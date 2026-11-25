@@ -1,16 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/errors/api-error";
-import type {
-  CitaRepository,
-  InventarioRepository,
-  RepuestoRepository,
-  ServicioRepository,
-  VehiculoRepository,
-} from "@/lib/repositories";
+import type { CitaFila } from "@/domain/entities/cita";
+import type { OrdenServicioFila as ServicioMecanicoRow } from "@/domain/entities/servicio";
+import type { RepuestoFila as RepuestoInsumoRow } from "@/domain/entities/repuesto-inventario";
 import { ahoraEnTaller } from "@/lib/services/horario-bloqueado.service";
 import { ServicioService } from "@/lib/services/servicio.service";
-import type { RepuestoInsumoRow, ServicioMecanicoRow } from "@/lib/supabase/types";
+import { citaRow, vehiculoRow } from "./servicio.fakes";
 
 // ---------------------------------------------------------------------------
 // Fakes (same shape as tests/services/servicio.service.test.ts)
@@ -20,18 +16,24 @@ function servicioRow(over: Partial<ServicioMecanicoRow> = {}): ServicioMecanicoR
   return {
     id: 1,
     id_vehiculo: 1,
+    id_cita: null,
     descripcion: null,
     mano_obra: 100,
     tiempo_trabajo: 60,
     fecha: null,
+    created_at: "2026-05-01T00:00:00Z",
     concluido_at: null,
     concluido_por: null,
     ...over,
-  } as unknown as ServicioMecanicoRow;
+  } satisfies ServicioMecanicoRow;
 }
 
-function repuestoRow(over: Partial<RepuestoInsumoRow> = {}): RepuestoInsumoRow {
-  return { id: 10, nombre: "Filtro", precio_venta: 50, cantidad_maxima: null, ...over } as unknown as RepuestoInsumoRow;
+function repuestoRow(): RepuestoInsumoRow {
+  return {
+    id: 10, nombre: "Filtro", tipo: "FILTROS", marca: null, nro_parte: null, tamano: null,
+    modelo_aplica: null, unidad_medida: null, stock_minimo: null, precio_compra: 20,
+    precio_venta: 50, cantidad_maxima: null, created_at: "2026-05-01T00:00:00Z",
+  } satisfies RepuestoInsumoRow;
 }
 
 function makeServicios(over: Record<string, unknown> = {}) {
@@ -42,6 +44,7 @@ function makeServicios(over: Record<string, unknown> = {}) {
     actualizar: vi.fn(),
     eliminar: vi.fn().mockResolvedValue(true),
     obtenerConDetalles: vi.fn(),
+    listarTiemposPorCitas: vi.fn().mockResolvedValue(new Map<number, number>()),
     listarConsumos: vi.fn().mockResolvedValue([]),
     crearConsumo: vi.fn(),
     actualizarConsumo: vi.fn(),
@@ -51,24 +54,24 @@ function makeServicios(over: Record<string, unknown> = {}) {
   };
 }
 
-function makeVehiculos(over: Record<string, unknown> = {}) {
-  return { obtenerPorId: vi.fn().mockResolvedValue({ id: 1, id_cliente: 1 }), ...over };
+function makeVehiculos() {
+  return { obtenerPorId: vi.fn().mockResolvedValue(vehiculoRow()) };
 }
 
-function makeRepuestos(over: Record<string, unknown> = {}) {
-  return { obtenerPorId: vi.fn().mockResolvedValue(repuestoRow()), ...over };
+function makeRepuestos() {
+  return { obtenerPorId: vi.fn().mockResolvedValue(repuestoRow()) };
 }
 
-function makeInventario(over: Record<string, unknown> = {}) {
+function makeInventario() {
   return {
     stockDeRepuesto: vi.fn().mockResolvedValue(100),
     crearMovimiento: vi.fn().mockResolvedValue(undefined),
-    ...over,
   };
 }
 
-function makeCitas(over: Record<string, unknown> = {}) {
-  return { obtenerPorId: vi.fn().mockResolvedValue({ id: 5, id_vehiculo: 1 }), ...over };
+function makeCitas() {
+  const cita: CitaFila | null = citaRow();
+  return { obtenerPorId: vi.fn().mockResolvedValue(cita) };
 }
 
 function build(
@@ -78,13 +81,7 @@ function build(
   inventario = makeInventario(),
   citas = makeCitas()
 ) {
-  const service = new ServicioService(
-    servicios as unknown as ServicioRepository,
-    vehiculos as unknown as VehiculoRepository,
-    repuestos as unknown as RepuestoRepository,
-    inventario as unknown as InventarioRepository,
-    citas as unknown as CitaRepository
-  );
+  const service = new ServicioService(servicios, vehiculos, repuestos, inventario, citas);
   return { service, servicios, vehiculos, repuestos, inventario, citas };
 }
 
