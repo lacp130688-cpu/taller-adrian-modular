@@ -5,7 +5,7 @@
  * "Para hacer un comentario, si o si el cliente deberá tener un mínimo de 2
  * citas previas ya hechas." A review is therefore never just an insert: the
  * gate is checked here, on every call, with the count coming from
- * `ComentarioRepository.contarCitasAtendidasPorCliente`.
+ * `ComentarioRepositoryPort.contarCitasAtendidasPorCliente`.
  *
  * WHERE THE GATE LIVES AND WHY IT IS NOT IN THE DATABASE
  * The migration deliberately leaves the rule out of the DDL (see the comment
@@ -17,9 +17,12 @@
  * request was well formed, they simply do not qualify yet. The detail line tells
  * them exactly what is missing.
  */
+import { LeerComentarios, ModerarComentario, PublicarComentario } from "@/application/use-cases/publicar-comentario";
+import type { ComentarioFila, Paginado } from "@/domain/entities/comentario";
+import type { ComentarioRepositoryPort, LecturaClientesPort } from "@/domain/ports/comentario";
+import { SupabaseClienteRepository } from "@/infrastructure/repositories/supabase-cliente.repository";
+import { SupabaseComentarioRepository } from "@/infrastructure/repositories/supabase-comentario.adapter";
 import { ApiError } from "@/lib/errors/api-error";
-import { ClienteRepository, ComentarioRepository, type ComentarioFila } from "@/lib/repositories";
-import type { Paginado } from "@/lib/repositories";
 import type { PaginationParams } from "@/lib/utils/pagination";
 import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/lib/validations";
 import { nombreCompletoPersona } from "@/lib/validations/reglas";
@@ -59,15 +62,19 @@ function aPublico(fila: ComentarioFila): ComentarioPublico {
 }
 
 export class ComentarioService {
-  private readonly comentarios: ComentarioRepository;
-  private readonly clientes: ClienteRepository;
+  private readonly clientes: LecturaClientesPort;
+  private readonly publicar: PublicarComentario;
+  private readonly leer: LeerComentarios;
+  private readonly moderar: ModerarComentario;
 
   constructor(
-    comentarios: ComentarioRepository = new ComentarioRepository(),
-    clientes: ClienteRepository = new ClienteRepository()
+    comentarios: ComentarioRepositoryPort = new SupabaseComentarioRepository(),
+    clientes: LecturaClientesPort = new SupabaseClienteRepository()
   ) {
-    this.comentarios = comentarios;
     this.clientes = clientes;
+    this.publicar = new PublicarComentario(comentarios, comentarios);
+    this.leer = new LeerComentarios(comentarios);
+    this.moderar = new ModerarComentario(comentarios);
   }
 
   /**
@@ -77,9 +84,7 @@ export class ComentarioService {
    * caller. `aPublico` is what keeps `id_cliente` off that public surface.
    */
   async listarPublicos(paginacion: PaginationParams): Promise<Paginado<ComentarioPublico>> {
-    const pagina = await this.comentarios.listarPublicos({
-      rango: { from: paginacion.from, to: paginacion.to },
-    });
+    const pagina = await this.leer.listar({ from: paginacion.from, to: paginacion.to });
 
     return { data: pagina.data.map(aPublico), total: pagina.total };
   }
@@ -100,7 +105,7 @@ export class ComentarioService {
   async crear(idCliente: number, input: unknown): Promise<ComentarioPublico> {
     const data: ComentarioCreateInput = ComentarioCreateSchema.parse(input);
 
-    const citasAtendidas = await this.comentarios.contarCitasAtendidasPorCliente(idCliente);
+    const citasAtendidas = await this.publicar.contarCitasAtendidas(idCliente);
 
     if (citasAtendidas < CITAS_ATENDIDAS_MINIMAS) {
       throw ApiError.forbidden("No puedes comentar todavía", [
@@ -108,7 +113,7 @@ export class ComentarioService {
       ]);
     }
 
-    const fila = await this.comentarios.crear({
+    const fila = await this.publicar.insertar({
       id_cliente: idCliente,
       calificacion: data.calificacion,
       comentario: data.comentario,
@@ -130,7 +135,7 @@ export class ComentarioService {
    * @throws {ApiError} 404 when the review does not exist.
    */
   async obtener(id: number): Promise<ComentarioFila> {
-    const fila = await this.comentarios.obtenerPorId(id);
+    const fila = await this.leer.obtener(id);
 
     if (fila === null) {
       throw ApiError.notFound("Comentario no encontrado", [
@@ -160,7 +165,7 @@ export class ComentarioService {
   async eliminar(id: number): Promise<void> {
     await this.obtener(id);
 
-    const eliminado = await this.comentarios.eliminar(id);
+    const eliminado = await this.moderar.eliminar(id);
 
     if (!eliminado) {
       throw ApiError.notFound("Comentario no encontrado", [
