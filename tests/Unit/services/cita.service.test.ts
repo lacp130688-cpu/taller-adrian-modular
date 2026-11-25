@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import { ApiError } from "@/lib/errors/api-error";
-import { CitaService } from "@/lib/services/cita.service";
+import { CitaService, type BloqueosPuerto, type CitaPuerto, type ServiciosPuerto, type VehiculosPuerto } from "@/lib/services/cita.service";
 import type {
   CitaRepository,
   HorarioBloqueadoRepository,
@@ -25,8 +25,10 @@ function citaRow(over: Partial<CitaMecanicaRow> = {}): CitaMecanicaRow {
     descripcion: null,
     estado: "PROGRAMADA",
     duracion_minutos: 60,
+    confirmada_en: null,
+    created_at: "2026-04-30T10:00:00.000Z",
     ...over,
-  } as unknown as CitaMecanicaRow;
+  };
 }
 
 function makeCitas(over: Partial<Record<keyof CitaRepository, Mock>> = {}) {
@@ -79,10 +81,10 @@ function buildService(
   servicios = makeServicios()
 ) {
   const service = new CitaService(
-    citas as unknown as CitaRepository,
-    vehiculos as unknown as VehiculoRepository,
-    bloqueos as unknown as HorarioBloqueadoRepository,
-    servicios as unknown as ServicioRepository
+    citas as CitaPuerto,
+    vehiculos as VehiculosPuerto,
+    bloqueos as BloqueosPuerto,
+    servicios as ServiciosPuerto
   );
   return { service, citas, vehiculos, bloqueos, servicios };
 }

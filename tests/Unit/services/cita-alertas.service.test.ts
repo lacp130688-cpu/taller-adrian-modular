@@ -1,12 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type {
-  CitaRepository,
-  HorarioBloqueadoRepository,
-  ServicioRepository,
-  VehiculoRepository,
-} from "@/lib/repositories";
-import { CitaService } from "@/lib/services/cita.service";
+import { CitaService, type BloqueosPuerto, type CitaPuerto, type ServiciosPuerto, type VehiculosPuerto } from "@/lib/services/cita.service";
 import { ahoraEnTaller } from "@/lib/services/horario-bloqueado.service";
 import type { CitaMecanicaRow } from "@/lib/supabase/types";
 
@@ -23,8 +17,10 @@ function citaRow(over: Partial<CitaMecanicaRow> = {}): CitaMecanicaRow {
     descripcion: null,
     estado: "PROGRAMADA",
     duracion_minutos: 60,
+    confirmada_en: null,
+    created_at: "2026-04-30T10:00:00.000Z",
     ...over,
-  } as unknown as CitaMecanicaRow;
+  };
 }
 
 function makeCitas(over: Record<string, unknown> = {}) {
@@ -33,6 +29,10 @@ function makeCitas(over: Record<string, unknown> = {}) {
     contar: vi.fn().mockResolvedValue(0),
     cancelarVencidas: vi.fn().mockResolvedValue([]),
     listarProgramadas: vi.fn().mockResolvedValue([]),
+    obtenerPorId: vi.fn(), crear: vi.fn(), actualizar: vi.fn(), cambiarEstado: vi.fn(),
+    confirmar: vi.fn(), eliminar: vi.fn(), contarHasta: vi.fn(),
+    listarActivasEnRango: vi.fn(), listarActivasEnRangoConVehiculo: vi.fn(),
+    obtenerConVehiculo: vi.fn(),
     ...over,
   };
 }
@@ -40,10 +40,10 @@ function makeCitas(over: Record<string, unknown> = {}) {
 function build(programadas: CitaMecanicaRow[]) {
   const citas = makeCitas({ listarProgramadas: vi.fn().mockResolvedValue(programadas) });
   const service = new CitaService(
-    citas as unknown as CitaRepository,
-    {} as unknown as VehiculoRepository,
-    {} as unknown as HorarioBloqueadoRepository,
-    {} as unknown as ServicioRepository
+    citas as CitaPuerto,
+    {} as VehiculosPuerto,
+    {} as BloqueosPuerto,
+    {} as ServiciosPuerto
   );
 
   return { service, citas };

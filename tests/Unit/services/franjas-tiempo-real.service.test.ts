@@ -1,13 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/errors/api-error";
-import type {
-  CitaRepository,
-  HorarioBloqueadoRepository,
-  ServicioRepository,
-  VehiculoRepository,
-} from "@/lib/repositories";
-import { CitaService } from "@/lib/services/cita.service";
+import { CitaService, type BloqueosPuerto, type CitaPuerto, type ServiciosPuerto, type VehiculosPuerto } from "@/lib/services/cita.service";
 import { ahoraEnTaller } from "@/lib/services/horario-bloqueado.service";
 import type { CitaMecanicaRow } from "@/lib/supabase/types";
 
@@ -49,8 +43,10 @@ function citaRow(over: Partial<CitaMecanicaRow> = {}): CitaMecanicaRow {
     descripcion: null,
     estado: "PROGRAMADA",
     duracion_minutos: 60,
+    confirmada_en: null,
+    created_at: "2026-04-30T10:00:00.000Z",
     ...over,
-  } as unknown as CitaMecanicaRow;
+  };
 }
 
 function build(
@@ -73,6 +69,9 @@ function build(
     cancelarVencidas: vi.fn().mockResolvedValue([]),
     obtenerPorId: vi.fn().mockResolvedValue(null),
     crear: vi.fn().mockResolvedValue(citaRow()),
+    listar: vi.fn(), actualizar: vi.fn(), cambiarEstado: vi.fn(), confirmar: vi.fn(),
+    eliminar: vi.fn(), contar: vi.fn(), listarProgramadas: vi.fn(), contarHasta: vi.fn(),
+    listarActivasEnRangoConVehiculo: vi.fn(), obtenerConVehiculo: vi.fn(),
   };
 
   const bloqueos = {
@@ -81,18 +80,19 @@ function build(
   };
   const vehiculos = {
     obtenerPorId: vi.fn().mockResolvedValue({ id: 1, id_cliente: 1 }),
+    obtenerPorCliente: vi.fn(), idsPorPlacaParcial: vi.fn(),
   };
   const servicios = {
-    ...(conMetodoTiempos
-      ? { listarTiemposPorCitas: vi.fn().mockResolvedValue(tiempos) }
-      : {}),
+    listarTiemposPorCitas: vi.fn().mockResolvedValue(tiempos),
+    obtenerPorCita: vi.fn(), crear: vi.fn(),
   };
+  if (!conMetodoTiempos) Reflect.deleteProperty(servicios, "listarTiemposPorCitas");
 
   const service = new CitaService(
-    citas as unknown as CitaRepository,
-    vehiculos as unknown as VehiculoRepository,
-    bloqueos as unknown as HorarioBloqueadoRepository,
-    servicios as unknown as ServicioRepository
+    citas as CitaPuerto,
+    vehiculos as VehiculosPuerto,
+    bloqueos as BloqueosPuerto,
+    servicios as ServiciosPuerto
   );
 
   return { service, citas, bloqueos, vehiculos, servicios };

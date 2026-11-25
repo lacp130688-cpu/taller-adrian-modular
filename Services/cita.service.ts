@@ -16,14 +16,12 @@
  * a mechanic's blocked range (409 `HORARIO_BLOQUEADO`), and `disponibilidad`
  * computes the day's free slots from the very same overlap rule.
  */
+import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/application/use-cases/agenda-citas";
+import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from "@/domain/ports/cita";
+import type { LecturaBloqueosPort } from "@/domain/ports/horario-bloqueado";
+import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/infrastructure/repositories/supabase-cita.adapter";
 import { ApiError, ERROR_CODES } from "@/lib/errors/api-error";
-import {
-  CitaRepository,
-  HorarioBloqueadoRepository,
-  ServicioRepository,
-  VehiculoRepository,
-  type CitaConVehiculo,
-} from "@/lib/repositories";
+import type { CitaConVehiculo } from "@/lib/repositories";
 import type { Paginado } from "@/lib/repositories";
 import type { CitaMecanicaRow } from "@/lib/supabase/types";
 import {
@@ -45,6 +43,12 @@ import {
   type CitaMecanicaCreateInput,
   type CitaMecanicaUpdateInput,
 } from "@/lib/validations";
+
+/** Port aliases shared by the service, its adapters and contract doubles. */
+export type CitaPuerto = CitaRepositoryPort;
+export type VehiculosPuerto = LecturaVehiculosPort;
+export type BloqueosPuerto = LecturaBloqueosPort;
+export type ServiciosPuerto = OrdenServicioPort;
 
 /** A state value received from a client, before validation. */
 export type EstadoCitaEntrada = string | null | undefined;
@@ -308,21 +312,27 @@ function asegurarDentroDelHorario(hora: string, fin: string, fecha: string): voi
 }
 
 export class CitaService {
-  private readonly citas: CitaRepository;
-  private readonly vehiculos: VehiculoRepository;
-  private readonly bloqueos: HorarioBloqueadoRepository;
-  private readonly servicios: ServicioRepository;
+  private readonly citas: CitaPuerto;
+  private readonly vehiculos: VehiculosPuerto;
+  private readonly bloqueos: BloqueosPuerto;
+  private readonly servicios: ServiciosPuerto;
+  private readonly barrido: CancelarCitasVencidas;
+  private readonly consultarAlertas: ConsultarAlertas;
+  private readonly confirmarCita: ConfirmarCita;
 
   constructor(
-    citas: CitaRepository = new CitaRepository(),
-    vehiculos: VehiculoRepository = new VehiculoRepository(),
-    bloqueos: HorarioBloqueadoRepository = new HorarioBloqueadoRepository(),
-    servicios: ServicioRepository = new ServicioRepository()
+    citas: CitaPuerto = new SupabaseCitaRepository(),
+    vehiculos: VehiculosPuerto = new SupabaseVehiculosParaCita(),
+    bloqueos: BloqueosPuerto = new SupabaseBloqueosParaCita(),
+    servicios: ServiciosPuerto = new SupabaseServiciosParaCita()
   ) {
     this.citas = citas;
     this.vehiculos = vehiculos;
     this.bloqueos = bloqueos;
     this.servicios = servicios;
+    this.barrido = new CancelarCitasVencidas(citas);
+    this.consultarAlertas = new ConsultarAlertas(citas);
+    this.confirmarCita = new ConfirmarCita(citas);
   }
 
   /**
@@ -368,7 +378,7 @@ export class CitaService {
   async cancelarVencidas(): Promise<CitaMecanicaRow[]> {
     const corte = ahoraEnBoliviaConDesfase(-MINUTOS_TOLERANCIA_RETRASO);
 
-    return this.citas.cancelarVencidas(corte.fecha, corte.hora);
+    return this.barrido.ejecutar(corte.fecha, corte.hora);
   }
 
   /**
@@ -423,7 +433,7 @@ export class CitaService {
   async alertas(): Promise<AlertasCitas> {
     await this.cancelarVencidas();
 
-    const programadas = await this.citas.listarProgramadas();
+    const programadas = await this.consultarAlertas.programadas();
     const ahora = ahoraEnBoliviaConDesfase(0);
     const ahoraUtc = inicioEnRelojTaller(ahora.fecha, ahora.hora);
     const toleranciaMs = MINUTOS_TOLERANCIA_RETRASO * 60_000;
@@ -821,7 +831,7 @@ export class CitaService {
       return cita;
     }
 
-    const confirmada = await this.citas.confirmar(id);
+    const confirmada = await this.confirmarCita.ejecutar(id);
 
     if (confirmada !== null) {
       return confirmada;
