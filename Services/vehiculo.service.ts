@@ -4,8 +4,12 @@
  * Owns the two referential rules of the spec for this table: the vehicle must
  * belong to an existing customer, and the plate must be unique.
  */
+import { BuscarVehiculos } from "@/application/use-cases/buscar-vehiculos";
+import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/domain/ports/vehiculo";
+import { SupabaseAlmacenamientoFotos } from "@/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
+import { SupabaseVehiculoRepository } from "@/infrastructure/repositories/supabase-vehiculo.adapter";
 import { ApiError } from "@/lib/errors/api-error";
-import { ClienteRepository, VehiculoRepository, StorageRepository, pathFromPublicUrl } from "@/lib/repositories";
+import { ClienteRepository, pathFromPublicUrl } from "@/lib/repositories";
 import type { Paginado, VehiculoConHistorial } from "@/lib/repositories";
 import type { VehiculoRow } from "@/lib/supabase/types";
 import type { PaginationParams } from "@/lib/utils/pagination";
@@ -16,19 +20,24 @@ import {
   type VehiculoUpdateInput,
 } from "@/lib/validations";
 
+/** Port shape shared by the service, its adapter and contract doubles. */
+export type VehiculoPuerto = VehiculoRepositoryPort<Omit<VehiculoConHistorial, "vehiculo">>;
+
 export class VehiculoService {
-  private readonly vehiculos: VehiculoRepository;
+  private readonly vehiculos: VehiculoPuerto;
   private readonly clientes: ClienteRepository;
-  private readonly storage: StorageRepository;
+  private readonly storage: AlmacenamientoFotosPort;
+  private readonly buscarVehiculos: BuscarVehiculos;
 
   constructor(
-    vehiculos: VehiculoRepository = new VehiculoRepository(),
+    vehiculos: VehiculoPuerto = new SupabaseVehiculoRepository(),
     clientes: ClienteRepository = new ClienteRepository(),
-    storage: StorageRepository = new StorageRepository()
+    storage: AlmacenamientoFotosPort = new SupabaseAlmacenamientoFotos()
   ) {
     this.vehiculos = vehiculos;
     this.clientes = clientes;
     this.storage = storage;
+    this.buscarVehiculos = new BuscarVehiculos(vehiculos);
   }
 
   /**
@@ -39,7 +48,7 @@ export class VehiculoService {
    * PostgREST.
    */
   async listar(paginacion: PaginationParams, buscar?: string): Promise<Paginado<VehiculoRow>> {
-    return this.vehiculos.listar({ from: paginacion.from, to: paginacion.to }, buscar);
+    return this.buscarVehiculos.execute({ from: paginacion.from, to: paginacion.to }, buscar);
   }
 
   /**
@@ -192,7 +201,7 @@ export class VehiculoService {
    * customer owns a handful of vehicles; `limit=0` still returns them all.
    */
   async listarDeCliente(idCliente: number, paginacion: PaginationParams): Promise<Paginado<VehiculoRow>> {
-    return this.vehiculos.listarPorCliente(idCliente, {
+    return this.buscarVehiculos.porCliente(idCliente, {
       from: paginacion.from,
       to: paginacion.to,
     });

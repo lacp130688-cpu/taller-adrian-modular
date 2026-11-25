@@ -1,15 +1,40 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { VehiculoService } from "@/lib/services/vehiculo.service";
-import type { ClienteRepository, StorageRepository, VehiculoRepository } from "@/lib/repositories";
+import type { VehiculoConHistorial } from "@/lib/repositories";
+import type { VehiculoRow } from "@/lib/supabase/types";
+import type { VehiculoPuerto } from "@/Services/vehiculo.service";
+import { VehiculoService } from "@/Services/vehiculo.service";
+
+const fila: VehiculoRow = {
+  id: 12,
+  id_cliente: 7,
+  placa: "ABC999",
+  marca: null,
+  modelo: null,
+  anio: null,
+  color: null,
+  foto_url: null,
+  created_at: "2026-01-01T00:00:00.000Z",
+};
 
 function build() {
-  const vehiculos = { listar: vi.fn().mockResolvedValue({ data: [], total: 0 }) };
-  const service = new VehiculoService(
-    vehiculos as unknown as VehiculoRepository,
-    {} as ClienteRepository,
-    {} as StorageRepository
-  );
+  const vehiculos = {
+    listar: vi.fn().mockResolvedValue({ data: [], total: 0 }),
+    listarPorCliente: vi.fn().mockResolvedValue({ data: [fila], total: 1 }),
+    obtenerPorId: vi.fn().mockResolvedValue(fila),
+    obtenerPorPlaca: vi.fn().mockResolvedValue(null),
+    obtenerPorCliente: vi.fn().mockResolvedValue([fila]),
+    crear: vi.fn().mockResolvedValue(fila),
+    actualizar: vi.fn().mockResolvedValue(fila),
+    eliminar: vi.fn().mockResolvedValue(true),
+    obtenerConHistorial: vi.fn().mockResolvedValue({
+      vehiculo: fila,
+      citas: [],
+      servicios: [],
+      consumos: [],
+    } satisfies VehiculoConHistorial),
+  } satisfies VehiculoPuerto;
+  const service = new VehiculoService(vehiculos, undefined, undefined);
 
   return { service, vehiculos };
 }
