@@ -1,13 +1,14 @@
 # Política de configuración
 
-**Decisión: las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** La configuración vive en `app/config/`, con los archivos de herramientas de nombre fijo en la raíz del proyecto `app/`, porque npm, Next.js, Wrangler y la CLI de OpenNext los resuelven desde el directorio actual. `taller-adrian-mvc/` sigue conteniendo solo `app/`. En la actualidad, `src/` contiene exactamente dos entradas: `app/` (el enrutador) y `middleware.ts` (el adaptador). Las antiguas carpetas `app/routes/` y `app/vendor/` se eliminaron.
+**Decisión: `app/` es un monolito modular por capas; ADR 002 (`openspec/decisions/002-modular-monolith.md`) supera a ADR 001 y conserva lo que sigue vigente.** La configuración vive en `app/config/`, con los archivos de herramientas de nombre fijo en la raíz del proyecto `app/`, porque npm, Next.js, Wrangler y la CLI de OpenNext los resuelven desde el directorio actual. `taller-adrian-mvc/` sigue conteniendo solo `app/`. La carpeta `src/` aloja el enrutador `app/`, el adaptador `middleware.ts` y las capas `domain/`, `application/`, `infrastructure/`, `interfaces/` y `config/`. Las antiguas carpetas `app/routes/` y `app/vendor/` se eliminaron.
 
 | Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
-| `Controllers/`, `Models/`, `Services/`, `Core/`, `Helpers/`, `Middleware/` | `app/<layer>/` |
-| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React. 
-| `routes/` | `app/src/app/api/**/route.ts` — enrutador de Next.js, el equivalente técnico de `routes/web.php` |
-| `src/` | `app/src/` — solo `app/` y `middleware.ts` |
+| `Controllers/`, `Models/`, `Services/`, `Core/`, `Helpers/`, `Middleware/` | `app/<layer>/` — capas MVC vigentes. |
+| `domain/`, `application/`, `infrastructure/`, `interfaces/`, `config/` | `app/src/<layer>/` — capas del monolito modular (ADR 002). |
+| `Views/` | `app/Views/` — View Worker estático de 56 archivos, no páginas React. |
+| `routes/` | `app/src/app/api/**/route.ts` — 50 adaptadores delgados, sin cambios de URL. |
+| `src/` | `app/src/` — enrutador, `middleware.ts` y las cinco capas nuevas. |
 
 Esto no implica que no haya archivos del framework: npm, Next.js, Wrangler, Vitest y OpenNext imponen nombres y ubicaciones fijos.
 
@@ -34,6 +35,7 @@ Esto no implica que no haya archivos del framework: npm, Next.js, Wrangler, Vite
 | `vitest.backend.config.mjs` | `app/config/` (esta carpeta) | Detección de la suite de API en `tests/Unit/` y `tests/Feature/`. |
 | `vitest.view.config.mjs` | `app/config/` (esta carpeta) | Detección de la suite del View Worker en `tests/Views/`. |
 | `.env` / `.env.example` | `app/` (raíz del proyecto) | Secretos locales reales y la plantilla versionada. `.env.local` y `.env.local.example` se eliminaron. |
+| `env.ts` | `app/src/config/` (esta decisión) | Fachada tipada sobre las lecturas de variables existentes; no renombra, no añade credenciales y no modifica a los lectores actuales. |
 
 ### Correspondencia con los diagramas
 
@@ -65,9 +67,10 @@ npm run build
 - [ ] `app/wrangler.jsonc` es un enlace simbólico de archivo relativo a `config\wrangler.api.jsonc`, no una ruta absoluta.
 - [ ] `app/node_modules/` es un directorio real en la raíz del proyecto (493 entradas); `app/vendor/` no existe.
 - [ ] No existe el enlace `frontend`; las pruebas protegidas leen `../../../Views/...` directamente.
-- [ ] Los alias de ruta en `app/tsconfig.json` resuelven las capas en la raíz de `app/`; solo `@/app/api/*` apunta a `./src/app/api/*`, junto al View Worker estático de 56 archivos en `app/Views/` (derivado del frontend original; 8 assets sin referencias eliminados y 4 botones simetrizados; ids, etiquetas y hooks de JS sin cambios).
+- [ ] Los alias de ruta en `app/tsconfig.json` resuelven las capas en la raíz de `app/` y los cinco alias nuevos (`@/domain/*`, `@/application/*`, `@/infrastructure/*`, `@/interfaces/*`, `@/config/*`) resuelven dentro de `app/src/`, antes de `@/lib/*`; `@/app/api/*` sigue apuntando a `./src/app/api/*`.
+- [ ] `src/domain/**` y `src/application/**` no importan `next`, `@supabase/`, `@/lib/`, `@/Models/`, `@/Core/`, `node:` ni `process.env`; el guard lo comprueba `tests/Unit/arquitectura/dependencias-capas.test.ts`.
 - [ ] `.env` está presente en local y es ignorado; solo `.env.example` se versiona como plantilla.
 
 ## Paso siguiente
 
-Consulte `app/openspec/diagrams/architecture.md` para el mapa de capas y `app/openspec/diagrams/deployment.md` para los dos Workers.
+Consulte `app/openspec/decisions/002-modular-monolith.md` para la vigencia de ADR 001, `app/openspec/diagrams/architecture.md` para el mapa de capas y `app/openspec/diagrams/deployment.md` para los dos Workers.
