@@ -116,6 +116,21 @@
       "@/lib/rate-limit": [
         "./Core/rate-limit"
       ],
+      "@/domain/*": [
+        "./src/domain/*"
+      ],
+      "@/application/*": [
+        "./src/application/*"
+      ],
+      "@/infrastructure/*": [
+        "./src/infrastructure/*"
+      ],
+      "@/interfaces/*": [
+        "./src/interfaces/*"
+      ],
+      "@/config/*": [
+        "./src/config/*"
+      ],
       "@/lib/*": [
         "./*"
       ]

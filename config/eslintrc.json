@@ -1,4 +1,29 @@
 {
   "extends": ["next/core-web-vitals", "next/typescript"],
-  "ignorePatterns": ["app/Views/**"]
+  "ignorePatterns": ["app/Views/**"],
+  "overrides": [
+    {
+      "files": ["src/domain/**/*.ts", "src/application/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "next",
+              "next/*",
+              "@supabase/*",
+              "@/lib/*",
+              "@/Models/*",
+              "@/Services/*",
+              "@/Controllers/*",
+              "@/Core/*",
+              "@/Helpers/*",
+              "node:*",
+              "cloudflare"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
