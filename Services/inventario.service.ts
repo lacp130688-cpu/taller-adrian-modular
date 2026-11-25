@@ -7,9 +7,17 @@
  * update harmless - nothing to lose - and makes an out-of-band edit of the
  * catalogue impossible to mistake for a stock change.
  */
+import { ConsultarStock } from "@/application/use-cases/consultar-stock";
+import type { FiltroMovimientos, Paginado } from "@/domain/entities/repuesto-inventario";
+import type {
+  InventarioRepositoryPort,
+  RepuestoRepositoryPort,
+} from "@/domain/ports/repuesto-inventario";
+import {
+  SupabaseInventarioRepository,
+  SupabaseRepuestoRepository,
+} from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ApiError } from "@/lib/errors/api-error";
-import { InventarioRepository, RepuestoRepository } from "@/lib/repositories";
-import type { FiltroMovimientos, Paginado } from "@/lib/repositories";
 import type { MovimientoInventarioRow, RepuestoInsumoRow } from "@/lib/supabase/types";
 import type { PaginationParams } from "@/lib/utils/pagination";
 import { calcularStockActual, esStockBajo, type StockMovement } from "@/lib/utils/stock";
@@ -48,16 +56,22 @@ export interface RepuestoConStock {
  */
 const MovimientoSinTipoSchema = MovimientoInventarioCreateSchema.omit({ tipo: true });
 
+/** Port shapes shared by the service, its adapters and contract doubles. */
+export type InventarioPuerto = InventarioRepositoryPort;
+type RepuestoPuerto = RepuestoRepositoryPort;
+
 export class InventarioService {
-  private readonly inventario: InventarioRepository;
-  private readonly repuestos: RepuestoRepository;
+  private readonly inventario: InventarioPuerto;
+  private readonly repuestos: RepuestoPuerto;
+  private readonly consultarStock: ConsultarStock;
 
   constructor(
-    inventario: InventarioRepository = new InventarioRepository(),
-    repuestos: RepuestoRepository = new RepuestoRepository()
+    inventario: InventarioPuerto = new SupabaseInventarioRepository(),
+    repuestos: RepuestoPuerto = new SupabaseRepuestoRepository()
   ) {
     this.inventario = inventario;
     this.repuestos = repuestos;
+    this.consultarStock = new ConsultarStock(inventario);
   }
 
   /**
@@ -68,7 +82,7 @@ export class InventarioService {
    * fast inventory screen and a slow one.
    */
   async listar(): Promise<RepuestoConStock[]> {
-    const { repuestos, movimientos } = await this.inventario.listarRepuestosConStock();
+    const { repuestos, movimientos } = await this.consultarStock.catalogoConLedger();
 
     const movimientosPorRepuesto = new Map<number, StockMovement[]>();
 
@@ -103,7 +117,7 @@ export class InventarioService {
 
     // The balance is read straight from the ledger instead of rebuilding the whole
     // snapshot: this endpoint only ever needs one part.
-    return this.construirFicha(repuesto, new Map(), await this.inventario.stockDeRepuesto(idRepuesto));
+    return this.construirFicha(repuesto, new Map(), await this.consultarStock.deRepuesto(idRepuesto));
   }
 
   /** Page of ledger entries, optionally restricted to a single part. */
@@ -174,7 +188,7 @@ export class InventarioService {
 
     await this.asegurarRepuestoExiste(data.id_repuesto);
 
-    const stockActual = await this.inventario.stockDeRepuesto(data.id_repuesto);
+    const stockActual = await this.consultarStock.deRepuesto(data.id_repuesto);
 
     if (data.cantidad > stockActual) {
       throw ApiError.conflict("No hay stock suficiente del repuesto", [

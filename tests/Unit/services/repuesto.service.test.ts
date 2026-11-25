@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { RepuestoService } from "@/lib/services/repuesto.service";
-import type { RepuestoRepository } from "@/lib/repositories";
+import { RepuestoService, type RepuestoPuerto } from "@/lib/services/repuesto.service";
 import type { RepuestoInsumoRow } from "@/lib/supabase/types";
 
 // ---------------------------------------------------------------------------
@@ -24,10 +23,10 @@ function repuestoRow(over: Partial<RepuestoInsumoRow> = {}): RepuestoInsumoRow {
     cantidad_maxima: null,
     created_at: "2026-01-01T00:00:00Z",
     ...over,
-  } as unknown as RepuestoInsumoRow;
+  };
 }
 
-function makeRepo(over: Record<string, unknown> = {}) {
+function makeRepo() {
   return {
     listar: vi.fn().mockResolvedValue({ data: [], total: 0 }),
     obtenerPorId: vi.fn().mockResolvedValue(repuestoRow()),
@@ -36,12 +35,11 @@ function makeRepo(over: Record<string, unknown> = {}) {
     actualizar: vi.fn(),
     eliminar: vi.fn().mockResolvedValue(true),
     listarMovimientos: vi.fn().mockResolvedValue([]),
-    ...over,
-  };
+  } satisfies RepuestoPuerto;
 }
 
 function build(repo = makeRepo()) {
-  const service = new RepuestoService(repo as unknown as RepuestoRepository);
+  const service = new RepuestoService(repo);
   return { service, repo };
 }
 

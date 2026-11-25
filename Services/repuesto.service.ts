@@ -6,8 +6,9 @@
  * this service the routes would have to talk to a repository directly, which
  * would break the layering the whole design is built on.
  */
+import type { RepuestoRepositoryPort } from "@/domain/ports/repuesto-inventario";
+import { SupabaseRepuestoRepository } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ApiError } from "@/lib/errors/api-error";
-import { RepuestoRepository } from "@/lib/repositories";
 import type { Paginado } from "@/lib/repositories";
 import type { RepuestoInsumoRow } from "@/lib/supabase/types";
 import type { TipoRepuesto } from "@/types/api";
@@ -19,10 +20,13 @@ import {
   type RepuestoInsumoUpdateInput,
 } from "@/lib/validations";
 
-export class RepuestoService {
-  private readonly repuestos: RepuestoRepository;
+/** Port shape shared by the service, its adapter and contract doubles. */
+export type RepuestoPuerto = RepuestoRepositoryPort;
 
-  constructor(repositorio: RepuestoRepository = new RepuestoRepository()) {
+export class RepuestoService {
+  private readonly repuestos: RepuestoPuerto;
+
+  constructor(repositorio: RepuestoPuerto = new SupabaseRepuestoRepository()) {
     this.repuestos = repositorio;
   }
 
