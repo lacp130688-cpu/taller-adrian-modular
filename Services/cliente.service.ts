@@ -4,8 +4,12 @@
  * This is the layer that owns the Spanish end-user messages, the 404/409
  * decisions and the cross-repository coordination. Repositories only move rows.
  */
+import { ListarClientes } from "@/application/use-cases/listar-clientes";
+import type { ClienteInsert, ClienteRango, ClienteUpdate } from "@/domain/entities/cliente";
+import type { ClientePort } from "@/domain/ports/cliente";
+import { SupabaseClienteRepository } from "@/infrastructure/repositories/supabase-cliente.repository";
 import { ApiError } from "@/lib/errors/api-error";
-import { ClienteRepository, type ClienteConHistorial } from "@/lib/repositories";
+import type { ClienteConHistorial } from "@/lib/repositories";
 import type { Paginado } from "@/lib/repositories";
 import type { ClienteRow } from "@/lib/supabase/types";
 import {
@@ -43,11 +47,16 @@ export type ClienteConHistorialDTO = Omit<ClienteConHistorial, "cliente"> & {
   cliente: ClienteDTO;
 };
 
-export class ClienteService {
-  private readonly clientes: ClienteRepository;
+/** Port shape shared by the service, its adapter and contract doubles. */
+export type ClientePuerto = ClientePort<Omit<ClienteConHistorial, "cliente">>;
 
-  constructor(repositorio: ClienteRepository = new ClienteRepository()) {
+export class ClienteService {
+  private readonly clientes: ClientePuerto;
+  private readonly listarClientes: ListarClientes;
+
+  constructor(repositorio: ClientePuerto = new SupabaseClienteRepository()) {
     this.clientes = repositorio;
+    this.listarClientes = new ListarClientes(repositorio);
   }
 
   /**
@@ -62,7 +71,10 @@ export class ClienteService {
    * by the two fields they know", and the columns are named in the repository.
    */
   async listar(paginacion: PaginationParams, buscar?: string): Promise<Paginado<ClienteDTO>> {
-    const pagina = await this.clientes.listar({ from: paginacion.from, to: paginacion.to }, buscar);
+    const pagina = await this.listarClientes.execute(
+      { from: paginacion.from, to: paginacion.to },
+      buscar
+    );
     return { ...pagina, data: pagina.data.map(aClienteDTO) };
   }
 
@@ -108,21 +120,28 @@ export class ClienteService {
     const localParte = entrada.email === null ? null : extraerLocalParte(entrada.email);
     const tokens = tokensNombre(nombre);
 
-    const [porLocalParte, porTelefono, porNombre] = await Promise.all([
+    const porLocalParte: Promise<ClienteRow[]> =
       localParte === null
-        ? Promise.resolve<ClienteRow[]>([])
-        : this.clientes.buscarPorLocalParteEmail(localParte),
+        ? Promise.resolve([])
+        : this.clientes.buscarPorLocalParteEmail(localParte);
+    const porTelefono: Promise<ClienteRow[]> =
       entrada.telefono === null
-        ? Promise.resolve<ClienteRow[]>([])
-        : this.clientes.buscarPorTelefono(entrada.telefono),
+        ? Promise.resolve([])
+        : this.clientes.buscarPorTelefono(entrada.telefono);
+    const porNombre: Promise<ClienteRow[]> =
       tokens.length >= 2
         ? this.clientes.buscarPorTokensNombre(tokens)
-        : Promise.resolve<ClienteRow[]>([]),
+        : Promise.resolve([]);
+
+    const [locales, telefonos, nombres] = await Promise.all([
+      porLocalParte,
+      porTelefono,
+      porNombre,
     ]);
 
     const porId = new Map<number, ClienteRow>();
 
-    porLocalParte.concat(porTelefono, porNombre).forEach((fila) => {
+    locales.concat(telefonos, nombres).forEach((fila) => {
       porId.set(fila.id, fila);
     });
 
@@ -203,14 +222,15 @@ export class ClienteService {
       }
     }
 
-    const creado = await this.clientes.crear({
+    const datos: ClienteInsert = {
       nombres: data.nombres ?? null,
       apellidos: data.apellidos ?? null,
       telefono: data.telefono ?? null,
       email: data.email ?? null,
       direccion: data.direccion ?? null,
       rango: data.rango ?? null,
-    } as Parameters<ClienteRepository["crear"]>[0]);
+    };
+    const creado = await this.clientes.crear(datos);
 
     return aClienteDTO(creado);
   }
@@ -225,6 +245,10 @@ export class ClienteService {
     const data = ClienteUpdateSchema.parse(input) as ClienteUpdateInput & {
       nombres?: string | null;
       apellidos?: string | null;
+      telefono?: string | null;
+      email?: string | null;
+      direccion?: string | null;
+      rango?: ClienteRango | null;
     };
 
     await this.obtener(id);
@@ -235,17 +259,14 @@ export class ClienteService {
       await this.asegurarEmailUnico((data.email as string | null) ?? null, id);
     }
 
-    const patch: Record<string, unknown> = {};
+    const patch: ClienteUpdate = {};
     if (data.nombres !== undefined) patch.nombres = data.nombres;
     if (data.apellidos !== undefined) patch.apellidos = data.apellidos;
     if (data.telefono !== undefined) patch.telefono = data.telefono;
     if (data.email !== undefined) patch.email = data.email;
     if (data.direccion !== undefined) patch.direccion = data.direccion;
     if (data.rango !== undefined) patch.rango = data.rango;
-    const actualizado = await this.clientes.actualizar(
-      id,
-      patch as Parameters<ClienteRepository["actualizar"]>[1]
-    );
+    const actualizado = await this.clientes.actualizar(id, patch);
 
     if (actualizado === null) {
       // The row existed a moment ago, so a null here means it was deleted
