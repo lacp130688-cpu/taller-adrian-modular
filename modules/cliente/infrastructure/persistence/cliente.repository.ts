@@ -14,10 +14,7 @@
  * collapsed into single embedded selects.
  */
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import type { ClienteInsert, ClienteRow, ClienteUpdate } from "@/lib/supabase/types";
-import type { CitaMecanicaRow } from "@/lib/supabase/types";
-import type { ServicioMecanicoRow } from "@/lib/supabase/types";
-import type { VehiculoRow } from "@/lib/supabase/types";
+import type { ClienteInsert, ClienteRow, ClienteUpdate, VehiculoRow } from "@/lib/supabase/types";
 
 import {
   assertNoError,
@@ -28,7 +25,6 @@ import {
   type Paginado,
   type RangoPaginado,
 } from "@/infrastructure/persistence/shared";
-import type { ConsumoConRepuesto } from "@/servicio/infrastructure/persistence/servicio.repository";
 
 /** Cliente plus its vehicles. Result of {@link ClienteRepository.obtenerConVehiculos}. */
 export interface ClienteConVehiculos {

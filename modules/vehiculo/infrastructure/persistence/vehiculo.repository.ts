@@ -10,8 +10,6 @@
  */
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type {
-  CitaMecanicaRow,
-  ServicioMecanicoRow,
   VehiculoInsert,
   VehiculoRow,
   VehiculoUpdate,
@@ -26,7 +24,6 @@ import {
   type Paginado,
   type RangoPaginado,
 } from "@/infrastructure/persistence/shared";
-import type { ConsumoConRepuesto } from "@/servicio/infrastructure/persistence/servicio.repository";
 
 /** Vehicle with its full workshop history. */
 import type { VehiculoConHistorial } from "@/vehiculo/domain/entities/vehiculo";
