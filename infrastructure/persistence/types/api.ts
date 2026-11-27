@@ -133,26 +133,3 @@ export interface ApiError {
   success: false;
   error: ApiErrorBody;
 }
-
-/** Every response returned by a route handler is one of these two shapes. */
-export type ApiResponse<TData> = ApiSuccess<TData> | ApiError;
-
-/** Narrows an `unknown` thrown value to an {@link ApiSuccess}. */
-export function isApiSuccess<TData>(value: unknown): value is ApiSuccess<TData> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "success" in value &&
-    (value as { success?: unknown }).success === true
-  );
-}
-
-/** Narrows an `unknown` value to an {@link ApiError} payload. */
-export function isApiError(value: unknown): value is ApiError {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "success" in value &&
-    (value as { success?: unknown }).success === false
-  );
-}
