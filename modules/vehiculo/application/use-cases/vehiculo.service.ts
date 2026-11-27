@@ -15,7 +15,7 @@ import {
   VehiculoUpdateSchema,
   type VehiculoCreateInput,
   type VehiculoUpdateInput,
-} from "@/infrastructure/helpers/validations";
+} from "@/vehiculo/application/dto/vehiculo.validation";
 
 /** Port shape shared by the service, its adapter and contract doubles. */
 export type VehiculoPuerto = VehiculoRepositoryPort<Omit<VehiculoConHistorial, "vehiculo">>;

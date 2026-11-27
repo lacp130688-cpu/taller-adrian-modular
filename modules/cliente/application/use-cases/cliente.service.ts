@@ -19,7 +19,7 @@ import {
   ClienteUpdateSchema,
   type ClienteCreateInput,
   type ClienteUpdateInput,
-} from "@/infrastructure/helpers/validations";
+} from "@/cliente/application/dto/cliente.validation";
 import {
   extraerLocalParte,
   senalesDuplicado,
