@@ -6,6 +6,7 @@ import type {
   LecturaBloqueosPort,
 } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
+import type { CitaRepository } from "@/infrastructure/persistence";
 import type { HorarioBloqueadoRow } from "@/lib/supabase/types";
 import {
   HorarioBloqueadoService,
@@ -76,7 +77,7 @@ describe("HorarioBloqueadoPort contract", () => {
 
   it("keeps the abastecimiento reminder rule while reading through the port", async () => {
     const doble = crearBloqueos();
-    const pendientes = await new HorarioBloqueadoService(doble, undefined)
+    const pendientes = await new HorarioBloqueadoService(doble, {} as CitaRepository)
       .recordatoriosAbastecimientoPendientes(ahora);
     expect(doble.listarPorFecha).toHaveBeenCalledWith("2026-05-01");
     expect(pendientes).toEqual([{
@@ -87,7 +88,7 @@ describe("HorarioBloqueadoPort contract", () => {
 
   it("still normalises the date in the service, not in the port", async () => {
     const doble = crearBloqueos();
-    await expect(new HorarioBloqueadoService(doble, undefined).listarPorFecha("2026-02-30"))
+    await expect(new HorarioBloqueadoService(doble, {} as CitaRepository).listarPorFecha("2026-02-30"))
       .rejects.toMatchObject({ statusCode: 400, message: "La fecha no es válida" });
     expect(doble.listarPorFecha).not.toHaveBeenCalled();
   });
@@ -109,7 +110,7 @@ describe("HorarioBloqueadoPort contract", () => {
 
   it("lists a page through the injected port", async () => {
     const doble = crearBloqueos();
-    const leida = await new HorarioBloqueadoService(doble, undefined)
+    const leida = await new HorarioBloqueadoService(doble, {} as CitaRepository)
       .listar({ from: 0, to: 9, limit: 10, offset: 0 });
     expect(leida).toEqual(pagina);
     expect(doble.listar).toHaveBeenCalledWith({ rango: { from: 0, to: 9 } });

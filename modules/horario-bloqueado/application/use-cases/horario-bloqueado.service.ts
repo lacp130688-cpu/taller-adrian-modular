@@ -12,9 +12,8 @@
 import { ConsultarBloqueos } from "@/horario-bloqueado/application/use-cases/consultar-bloqueos";
 import { utcOffsetMinutos } from "@/config/env";
 import type { HorarioBloqueadoRepositoryPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
-import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
 import { ApiError } from "@/application/errors/api-error";
-import { CitaRepository } from "@/infrastructure/persistence";
+import type { CitaRepository } from "@/infrastructure/persistence";
 import type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
 import type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 import type { Paginado, PaginationParams } from "@/types/api";
@@ -139,8 +138,8 @@ export class HorarioBloqueadoService {
   private readonly consultarBloqueos: ConsultarBloqueos;
 
   constructor(
-    repositorio: HorarioBloqueadoPuerto = new SupabaseHorarioBloqueadoRepository(),
-    citas: CitaRepository = new CitaRepository()
+    repositorio: HorarioBloqueadoPuerto,
+    citas: CitaRepository
   ) {
     this.bloqueos = repositorio;
     this.citas = citas;

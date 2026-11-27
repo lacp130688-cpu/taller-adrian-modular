@@ -11,6 +11,8 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { HorarioBloqueadoService } from "@/application/use-cases";
+import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
+import { CitaRepository } from "@/infrastructure/persistence";
 import { noContent, ok } from "@/lib/utils/response";
 import { HorarioBloqueadoUpdateSchema } from "@/lib/validations";
 
@@ -18,7 +20,7 @@ import { parseBody, parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const bloqueos = new HorarioBloqueadoService();
+const bloqueos = new HorarioBloqueadoService(new SupabaseHorarioBloqueadoRepository(), new CitaRepository());
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
