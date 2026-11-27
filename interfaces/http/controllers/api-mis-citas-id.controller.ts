@@ -19,7 +19,7 @@ import { NextRequest } from "next/server";
 
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/lib/services";
+import { CitaService } from "@/application/use-cases";
 import { noContent, ok } from "@/lib/utils/response";
 import { CitaMecanicaUpdateSchema } from "@/lib/validations";
 

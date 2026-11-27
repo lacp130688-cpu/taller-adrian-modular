@@ -19,7 +19,7 @@ import { NextRequest } from "next/server";
 
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ComentarioService } from "@/lib/services";
+import { ComentarioService } from "@/application/use-cases";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { ComentarioCreateSchema } from "@/lib/validations";

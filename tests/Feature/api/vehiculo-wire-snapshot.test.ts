@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { VehiculoService } from "@/Services/vehiculo.service";
+import type { VehiculoService } from "@/application/use-cases/vehiculo.service";
 /** Byte-level approval of the two vehicle reads touched by the ports refactor. */
 const estado = vi.hoisted(() => ({
   listar: vi.fn(),
@@ -7,7 +7,7 @@ const estado = vi.hoisted(() => ({
   getUser: vi.fn(),
   requireClienteId: vi.fn(),
 }));
-vi.mock("@/lib/services", () => ({
+vi.mock("@/application/use-cases", () => ({
   VehiculoService: class {
     listar(...args: Parameters<VehiculoService["listar"]>) {
       return estado.listar(...args);

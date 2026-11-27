@@ -4,7 +4,7 @@ import {
   HorarioBloqueadoService,
   type AhoraTaller,
   type HorarioBloqueadoPuerto,
-} from "@/lib/services/horario-bloqueado.service";
+} from "@/application/use-cases/horario-bloqueado.service";
 import type { CitaRepository } from "@/lib/repositories";
 import type {
   CitaMecanicaRow,

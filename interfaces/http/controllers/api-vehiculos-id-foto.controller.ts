@@ -16,7 +16,7 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ApiError } from "@/lib/errors/api-error";
-import { VehiculoService } from "@/lib/services";
+import { VehiculoService } from "@/application/use-cases";
 import { VehiculoRepository } from "@/lib/repositories";
 import { ok } from "@/lib/utils/response";
 import { sanitizeImageContentType, MAX_FOTO_BYTES } from "@/lib/repositories/storage.repository";

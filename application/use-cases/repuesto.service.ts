@@ -8,17 +8,17 @@
  */
 import type { RepuestoRepositoryPort } from "@/domain/ports/repuesto-inventario";
 import { SupabaseRepuestoRepository } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
-import { ApiError } from "@/lib/errors/api-error";
-import type { Paginado } from "@/lib/repositories";
-import type { RepuestoInsumoRow } from "@/lib/supabase/types";
+import { ApiError } from "@/infrastructure/core/errors/api-error";
+import type { Paginado } from "@/infrastructure/persistence";
+import type { RepuestoInsumoRow } from "@/infrastructure/core/supabase/types";
 import type { TipoRepuesto } from "@/types/api";
-import type { PaginationParams } from "@/lib/utils/pagination";
+import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
 import {
   RepuestoInsumoCreateSchema,
   RepuestoInsumoUpdateSchema,
   type RepuestoInsumoCreateInput,
   type RepuestoInsumoUpdateInput,
-} from "@/lib/validations";
+} from "@/infrastructure/helpers/validations";
 
 /** Port shape shared by the service, its adapter and contract doubles. */
 export type RepuestoPuerto = RepuestoRepositoryPort;

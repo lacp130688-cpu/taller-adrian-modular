@@ -20,7 +20,7 @@ import { NextRequest } from "next/server";
 
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/lib/services";
+import { CitaService } from "@/application/use-cases";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { CitaMecanicaCreateSchema } from "@/lib/validations";

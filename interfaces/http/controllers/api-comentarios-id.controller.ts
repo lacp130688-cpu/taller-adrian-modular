@@ -17,7 +17,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ComentarioService } from "@/lib/services";
+import { ComentarioService } from "@/application/use-cases";
 import { noContent } from "@/lib/utils/response";
 
 import { parseIdParam } from "@/app/api/_lib/route-helpers";

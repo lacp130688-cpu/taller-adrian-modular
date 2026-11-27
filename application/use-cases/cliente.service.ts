@@ -8,24 +8,24 @@ import { ListarClientes } from "@/application/use-cases/listar-clientes";
 import type { ClienteInsert, ClienteRango, ClienteUpdate } from "@/domain/entities/cliente";
 import type { ClientePort } from "@/domain/ports/cliente";
 import { SupabaseClienteRepository } from "@/infrastructure/repositories/supabase-cliente.repository";
-import { ApiError } from "@/lib/errors/api-error";
-import type { ClienteConHistorial } from "@/lib/repositories";
-import type { Paginado } from "@/lib/repositories";
-import type { ClienteRow } from "@/lib/supabase/types";
+import { ApiError } from "@/infrastructure/core/errors/api-error";
+import type { ClienteConHistorial } from "@/infrastructure/persistence";
+import type { Paginado } from "@/infrastructure/persistence";
+import type { ClienteRow } from "@/infrastructure/core/supabase/types";
 import {
   ClienteCreateSchema,
   ClienteUpdateSchema,
   type ClienteCreateInput,
   type ClienteUpdateInput,
-} from "@/lib/validations";
+} from "@/infrastructure/helpers/validations";
 import {
   extraerLocalParte,
   senalesDuplicado,
   tokensNombre,
   type CandidatoDuplicado,
-} from "@/lib/validations/duplicados";
-import { nombreCompletoPersona } from "@/lib/validations/reglas";
-import type { PaginationParams } from "@/lib/utils/pagination";
+} from "@/infrastructure/helpers/validations/duplicados";
+import { nombreCompletoPersona } from "@/infrastructure/helpers/validations/reglas";
+import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
 
 /**
  * Wire shape for a customer. `nombre` is a DISPLAY string computed here from the

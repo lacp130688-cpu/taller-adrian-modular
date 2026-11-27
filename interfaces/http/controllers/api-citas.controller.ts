@@ -15,7 +15,7 @@ import { z } from "zod";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/lib/services";
+import { CitaService } from "@/application/use-cases";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { CitaMecanicaCreateSchema } from "@/lib/validations";

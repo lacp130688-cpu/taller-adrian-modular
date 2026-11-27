@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CitaService } from "@/Services/cita.service";
-import type { HorarioBloqueadoService } from "@/Services/horario-bloqueado.service";
+import type { CitaService } from "@/application/use-cases/cita.service";
+import type { HorarioBloqueadoService } from "@/application/use-cases/horario-bloqueado.service";
 
 /** Byte-level approval of the blocked-range and availability reads. */
 const estado = vi.hoisted(() => ({
   pendientes: vi.fn(), atender: vi.fn(), conflictos: vi.fn(), disponibilidad: vi.fn(),
   getUser: vi.fn(), requireAdmin: vi.fn(),
 }));
-vi.mock("@/lib/services", () => ({
+vi.mock("@/application/use-cases", () => ({
   HorarioBloqueadoService: class {
     recordatoriosAbastecimientoPendientes(...a: Parameters<HorarioBloqueadoService["recordatoriosAbastecimientoPendientes"]>) { return estado.pendientes(...a); }
     atenderRecordatorioAbastecimiento(...a: Parameters<HorarioBloqueadoService["atenderRecordatorioAbastecimiento"]>) { return estado.atender(...a); }

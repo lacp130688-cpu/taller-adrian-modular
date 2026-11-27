@@ -7,8 +7,8 @@
  */
 import { z } from "zod";
 
-import { ApiError } from "@/lib/errors/api-error";
-import type { AuthUser } from "@/lib/auth/get-user";
+import { ApiError } from "@/infrastructure/core/errors/api-error";
+import type { AuthUser } from "@/infrastructure/core/auth/get-user";
 import {
   CerrarOrdenServicio,
   CrearOrdenServicio,
@@ -28,19 +28,19 @@ import type { LecturaCitasPort, LecturaVehiculosPort, ServicioRepositoryPort } f
 import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/infrastructure/repositories/supabase-cita.adapter";
 import { SupabaseInventarioRepository, SupabaseRepuestoRepository } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { SupabaseServicioRepository } from "@/infrastructure/repositories/supabase-servicio.adapter";
-import { ahoraEnTaller } from "@/lib/services/horario-bloqueado.service";
+import { ahoraEnTaller } from "@/application/use-cases/horario-bloqueado.service";
 import {
   calcularTotalMateriales,
   calcularTotalServicio,
   redondearMoneda,
-} from "@/lib/utils/costos";
-import type { PaginationParams } from "@/lib/utils/pagination";
+} from "@/infrastructure/helpers/utils/costos";
+import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
 import {
   ServicioMecanicoCreateSchema,
   ServicioMecanicoUpdateSchema,
   type ServicioMecanicoCreateInput,
   type ServicioMecanicoUpdateInput,
-} from "@/lib/validations";
+} from "@/infrastructure/helpers/validations";
 import type { ServicioEstadoFiltro } from "@/types/api";
 
 /**

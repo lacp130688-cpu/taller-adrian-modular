@@ -14,7 +14,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { InventarioService } from "@/lib/services";
+import { InventarioService } from "@/application/use-cases";
 import { created } from "@/lib/utils/response";
 import { MovimientoInventarioCreateSchema } from "@/lib/validations";
 

@@ -5,8 +5,8 @@ import { SupabaseAlmacenamientoFotos } from "@/infrastructure/repositories/supab
 import { SupabaseVehiculoRepository } from "@/infrastructure/repositories/supabase-vehiculo.adapter";
 import type { VehiculoConHistorial } from "@/lib/repositories";
 import type { VehiculoRow } from "@/lib/supabase/types";
-import type { VehiculoPuerto } from "@/Services/vehiculo.service";
-import { VehiculoService } from "@/Services/vehiculo.service";
+import type { VehiculoPuerto } from "@/application/use-cases/vehiculo.service";
+import { VehiculoService } from "@/application/use-cases/vehiculo.service";
 const fila: VehiculoRow = { id: 12, id_cliente: 7, placa: "ABC999", marca: null, modelo: null, anio: 2020, color: null, foto_url: null, created_at: "2026-01-01T00:00:00.000Z" };
 const otra: VehiculoRow = { ...fila, id: 13, placa: "XYZ123", id_cliente: 8 };
 const pagina = { data: [fila], total: 3 };

@@ -19,7 +19,7 @@ import { z } from "zod";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/lib/services";
+import { CitaService } from "@/application/use-cases";
 import { ok } from "@/lib/utils/response";
 import { CITA_ESTADOS, type CitaEstado } from "@/types/api";
 

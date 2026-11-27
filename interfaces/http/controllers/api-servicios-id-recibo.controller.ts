@@ -15,7 +15,7 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { cargarLogoPng } from "@/lib/pdf/logo";
-import { ReciboPdfService } from "@/lib/services/recibo-pdf.service";
+import { ReciboPdfService } from "@/infrastructure/helpers/pdf/recibo-pdf.service";
 
 import { parseIdParam } from "@/app/api/_lib/route-helpers";
 

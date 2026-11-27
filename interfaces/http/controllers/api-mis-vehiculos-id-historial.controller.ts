@@ -21,7 +21,7 @@ import { NextRequest } from "next/server";
 
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { VehiculoService } from "@/lib/services";
+import { VehiculoService } from "@/application/use-cases";
 import { ok } from "@/lib/utils/response";
 
 import { parseIdParam } from "@/app/api/_lib/route-helpers";

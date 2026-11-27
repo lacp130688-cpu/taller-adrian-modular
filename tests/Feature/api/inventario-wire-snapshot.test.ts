@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { InventarioService } from "@/Services/inventario.service";
+import type { InventarioService } from "@/application/use-cases/inventario.service";
 
 /** Byte-level approval of the stock and movement reads after the port change. */
 const estado = vi.hoisted(() => ({
   getUser: vi.fn(), requireRole: vi.fn(), stock: vi.fn(), movimientos: vi.fn(),
 }));
-vi.mock("@/lib/services", () => ({
+vi.mock("@/application/use-cases", () => ({
   InventarioService: class {
     stockRepuesto(...a: Parameters<InventarioService["stockRepuesto"]>) { return estado.stock(...a); }
     listarMovimientos(...a: Parameters<InventarioService["listarMovimientos"]>) {

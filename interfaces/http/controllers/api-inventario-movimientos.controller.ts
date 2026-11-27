@@ -14,7 +14,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireRole } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { InventarioService } from "@/lib/services";
+import { InventarioService } from "@/application/use-cases";
 import { parsePagination } from "@/lib/utils/pagination";
 import { ok } from "@/lib/utils/response";
 

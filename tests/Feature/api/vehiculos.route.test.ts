@@ -5,7 +5,7 @@ const { vehiculoMock, getUserMock } = vi.hoisted(() => ({
   getUserMock: vi.fn(),
 }));
 
-vi.mock("@/lib/services", () => ({
+vi.mock("@/application/use-cases", () => ({
   VehiculoService: class {
     constructor() {
       return vehiculoMock;

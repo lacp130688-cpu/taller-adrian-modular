@@ -5,7 +5,7 @@ import type { ClientePort } from "@/domain/ports/cliente";
 import { SupabaseClienteRepository } from "@/infrastructure/repositories/supabase-cliente.repository";
 import type { ClienteConHistorial } from "@/lib/repositories";
 import type { ClienteRow } from "@/lib/supabase/types";
-import { ClienteService } from "@/Services/cliente.service";
+import { ClienteService } from "@/application/use-cases/cliente.service";
 
 type ClientePuerto = ClientePort<Omit<ClienteConHistorial, "cliente">>;
 

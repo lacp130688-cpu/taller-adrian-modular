@@ -20,10 +20,10 @@ import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/applic
 import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from "@/domain/ports/cita";
 import type { LecturaBloqueosPort } from "@/domain/ports/horario-bloqueado";
 import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/infrastructure/repositories/supabase-cita.adapter";
-import { ApiError, ERROR_CODES } from "@/lib/errors/api-error";
-import type { CitaConVehiculo } from "@/lib/repositories";
-import type { Paginado } from "@/lib/repositories";
-import type { CitaMecanicaRow } from "@/lib/supabase/types";
+import { ApiError, ERROR_CODES } from "@/infrastructure/core/errors/api-error";
+import type { CitaConVehiculo } from "@/infrastructure/persistence";
+import type { Paginado } from "@/infrastructure/persistence";
+import type { CitaMecanicaRow } from "@/infrastructure/core/supabase/types";
 import {
   DIA_DOMINGO,
   DIA_SABADO,
@@ -33,16 +33,16 @@ import {
   HORA_CIERRE_SABADO,
   HORARIO_HELP,
   MESES_VENTANA_RESERVA,
-} from "@/lib/config/horario";
-import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/lib/utils/horario";
-import type { PaginationParams } from "@/lib/utils/pagination";
+} from "@/infrastructure/core/config/horario";
+import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/infrastructure/helpers/utils/horario";
+import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
 import { CITA_ESTADOS, type CitaEstado } from "@/types/api";
 import {
   CitaMecanicaCreateSchema,
   CitaMecanicaUpdateSchema,
   type CitaMecanicaCreateInput,
   type CitaMecanicaUpdateInput,
-} from "@/lib/validations";
+} from "@/infrastructure/helpers/validations";
 
 /** Port aliases shared by the service, its adapters and contract doubles. */
 export type CitaPuerto = CitaRepositoryPort;

@@ -7,7 +7,7 @@ const { pdfMock, getUserMock } = vi.hoisted(() => ({
   getUserMock: vi.fn(),
 }));
 
-vi.mock("@/lib/services/recibo-pdf.service", () => ({
+vi.mock("@/infrastructure/helpers/pdf/recibo-pdf.service", () => ({
   ReciboPdfService: class {
     constructor() {
       return pdfMock;

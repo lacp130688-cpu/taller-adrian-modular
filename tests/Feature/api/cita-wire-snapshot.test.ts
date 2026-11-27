@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CitaService } from "@/Services/cita.service";
+import type { CitaService } from "@/application/use-cases/cita.service";
 
 const estado = vi.hoisted(() => ({
   alertas: vi.fn(), disponibilidad: vi.fn(), listar: vi.fn(), crear: vi.fn(), confirmar: vi.fn(),
   getUser: vi.fn(), requireAdmin: vi.fn(),
 }));
-vi.mock("@/lib/services", () => ({
+vi.mock("@/application/use-cases", () => ({
   CitaService: class {
     alertas(...a: Parameters<CitaService["alertas"]>) { return estado.alertas(...a); }
     disponibilidad(...a: Parameters<CitaService["disponibilidad"]>) { return estado.disponibilidad(...a); }

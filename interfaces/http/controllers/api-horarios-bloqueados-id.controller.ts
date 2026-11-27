@@ -10,7 +10,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { HorarioBloqueadoService } from "@/lib/services";
+import { HorarioBloqueadoService } from "@/application/use-cases";
 import { noContent, ok } from "@/lib/utils/response";
 import { HorarioBloqueadoUpdateSchema } from "@/lib/validations";
 

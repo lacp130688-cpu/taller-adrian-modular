@@ -16,7 +16,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/lib/services";
+import { CitaService } from "@/application/use-cases";
 import { noContent, ok } from "@/lib/utils/response";
 import { CitaMecanicaUpdateSchema } from "@/lib/validations";
 

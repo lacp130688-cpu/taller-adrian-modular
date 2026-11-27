@@ -16,8 +16,8 @@ import { isAdmin } from "@/lib/auth/permissions";
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { cargarLogoPng } from "@/lib/pdf/logo";
-import { CitaService } from "@/lib/services";
-import { ReciboPdfService } from "@/lib/services/recibo-pdf.service";
+import { CitaService } from "@/application/use-cases";
+import { ReciboPdfService } from "@/infrastructure/helpers/pdf/recibo-pdf.service";
 import { parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";

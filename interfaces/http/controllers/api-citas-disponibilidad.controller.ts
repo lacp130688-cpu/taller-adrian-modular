@@ -18,7 +18,7 @@ import { NextRequest } from "next/server";
 
 import { getUser } from "@/lib/auth/get-user";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/lib/services";
+import { CitaService } from "@/application/use-cases";
 import { ok } from "@/lib/utils/response";
 
 export const dynamic = "force-dynamic";

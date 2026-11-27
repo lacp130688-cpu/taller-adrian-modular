@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ComentarioService } from "@/Services/comentario.service";
+import type { ComentarioService } from "@/application/use-cases/comentario.service";
 /** Byte-level approval of the review envelopes before and after the port change. */
 const estado = vi.hoisted(() => ({
   listar: vi.fn(), crear: vi.fn(), eliminar: vi.fn(),
   getUser: vi.fn(), requireAdmin: vi.fn(), requireClienteId: vi.fn(),
 }));
-vi.mock("@/lib/services", () => ({
+vi.mock("@/application/use-cases", () => ({
   ComentarioService: class {
     listarPublicos(...a: Parameters<ComentarioService["listarPublicos"]>) { return estado.listar(...a); }
     crear(...a: Parameters<ComentarioService["crear"]>) { return estado.crear(...a); }

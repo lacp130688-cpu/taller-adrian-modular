@@ -33,7 +33,7 @@ vi.mock("@/app/api/_lib/crear-cuenta", () => ({
 // service by its own subpath, so the mock must use that exact specifier: the
 // barrel `@/lib/services` is a different module and would leave the real
 // database access in place (500 instead of the expected 201/409).
-vi.mock("@/lib/services/cliente.service", () => ({
+vi.mock("@/application/use-cases/cliente.service", () => ({
   ClienteService: class {
     constructor() {
       return { detectarPosiblesDuplicados: detectarDuplicadosMock };

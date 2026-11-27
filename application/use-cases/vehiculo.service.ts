@@ -8,17 +8,17 @@ import { BuscarVehiculos } from "@/application/use-cases/buscar-vehiculos";
 import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/domain/ports/vehiculo";
 import { SupabaseAlmacenamientoFotos } from "@/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
 import { SupabaseVehiculoRepository } from "@/infrastructure/repositories/supabase-vehiculo.adapter";
-import { ApiError } from "@/lib/errors/api-error";
-import { ClienteRepository, pathFromPublicUrl } from "@/lib/repositories";
-import type { Paginado, VehiculoConHistorial } from "@/lib/repositories";
-import type { VehiculoRow } from "@/lib/supabase/types";
-import type { PaginationParams } from "@/lib/utils/pagination";
+import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ClienteRepository, pathFromPublicUrl } from "@/infrastructure/persistence";
+import type { Paginado, VehiculoConHistorial } from "@/infrastructure/persistence";
+import type { VehiculoRow } from "@/infrastructure/core/supabase/types";
+import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
 import {
   VehiculoCreateSchema,
   VehiculoUpdateSchema,
   type VehiculoCreateInput,
   type VehiculoUpdateInput,
-} from "@/lib/validations";
+} from "@/infrastructure/helpers/validations";
 
 /** Port shape shared by the service, its adapter and contract doubles. */
 export type VehiculoPuerto = VehiculoRepositoryPort<Omit<VehiculoConHistorial, "vehiculo">>;

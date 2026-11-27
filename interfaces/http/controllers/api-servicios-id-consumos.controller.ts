@@ -14,7 +14,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ServicioService } from "@/lib/services";
+import { ServicioService } from "@/application/use-cases";
 import { created, ok } from "@/lib/utils/response";
 
 import { ConsumoRegistroSchema } from "@/app/api/_lib/consumo-validation";

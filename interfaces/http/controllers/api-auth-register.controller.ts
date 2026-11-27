@@ -54,7 +54,7 @@ import type { GestionCuentasPort } from "@/domain/ports/auth";
 import { SupabaseGestionCuentasAdapter } from "@/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ClienteService } from "@/lib/services/cliente.service";
+import { ClienteService } from "@/application/use-cases/cliente.service";
 import { created } from "@/lib/utils/response";
 
 /** Supabase refuses anything shorter than 6 characters by default. */

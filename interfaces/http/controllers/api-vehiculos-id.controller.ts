@@ -10,7 +10,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { VehiculoService } from "@/lib/services";
+import { VehiculoService } from "@/application/use-cases";
 import { noContent, ok } from "@/lib/utils/response";
 import { VehiculoUpdateSchema } from "@/lib/validations";
 

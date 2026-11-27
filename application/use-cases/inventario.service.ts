@@ -17,12 +17,12 @@ import {
   SupabaseInventarioRepository,
   SupabaseRepuestoRepository,
 } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
-import { ApiError } from "@/lib/errors/api-error";
-import type { MovimientoInventarioRow, RepuestoInsumoRow } from "@/lib/supabase/types";
-import type { PaginationParams } from "@/lib/utils/pagination";
-import { calcularStockActual, esStockBajo, type StockMovement } from "@/lib/utils/stock";
+import { ApiError } from "@/infrastructure/core/errors/api-error";
+import type { MovimientoInventarioRow, RepuestoInsumoRow } from "@/infrastructure/core/supabase/types";
+import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
+import { calcularStockActual, esStockBajo, type StockMovement } from "@/infrastructure/helpers/utils/stock";
 import { TIPOS_MOVIMIENTO } from "@/types/api";
-import { MovimientoInventarioCreateSchema } from "@/lib/validations";
+import { MovimientoInventarioCreateSchema } from "@/infrastructure/helpers/validations";
 
 /**
  * A catalogue item enriched with its derived stock.

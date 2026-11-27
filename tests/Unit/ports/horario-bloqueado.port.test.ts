@@ -10,7 +10,7 @@ import type { HorarioBloqueadoRow } from "@/lib/supabase/types";
 import {
   HorarioBloqueadoService,
   type HorarioBloqueadoPuerto,
-} from "@/Services/horario-bloqueado.service";
+} from "@/application/use-cases/horario-bloqueado.service";
 
 const fila: HorarioBloqueadoRow = {
   id: 1, fecha: "2026-05-01", hora_inicio: "09:00:00", hora_fin: "10:00:00", motivo: null,

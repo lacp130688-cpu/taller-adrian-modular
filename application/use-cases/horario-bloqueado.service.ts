@@ -10,22 +10,23 @@
  * Both are 400s with a Spanish message, never a Postgres error.
  */
 import { ConsultarBloqueos } from "@/application/use-cases/consultar-bloqueos";
+import { utcOffsetMinutos } from "@/config/env";
 import type { HorarioBloqueadoRepositoryPort } from "@/domain/ports/horario-bloqueado";
 import { SupabaseHorarioBloqueadoRepository } from "@/infrastructure/repositories/supabase-horario-bloqueado.adapter";
-import { ApiError } from "@/lib/errors/api-error";
-import { CitaRepository } from "@/lib/repositories";
-import type { Paginado } from "@/lib/repositories";
-import type { CitaMecanicaRow, HorarioBloqueadoRow } from "@/lib/supabase/types";
-import type { PaginationParams } from "@/lib/utils/pagination";
-import { aMinutos, esFechaReal, formatoHora } from "@/lib/utils/horario";
+import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { CitaRepository } from "@/infrastructure/persistence";
+import type { Paginado } from "@/infrastructure/persistence";
+import type { CitaMecanicaRow, HorarioBloqueadoRow } from "@/infrastructure/core/supabase/types";
+import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
+import { aMinutos, esFechaReal, formatoHora } from "@/infrastructure/helpers/utils/horario";
 import {
   HorarioBloqueadoConflictosQuerySchema,
   HorarioBloqueadoCreateSchema,
   HorarioBloqueadoUpdateSchema,
   type HorarioBloqueadoCreateInput,
   type HorarioBloqueadoUpdateInput,
-} from "@/lib/validations";
-import { nombreCompletoPersona } from "@/lib/validations/reglas";
+} from "@/infrastructure/helpers/validations";
+import { nombreCompletoPersona } from "@/infrastructure/helpers/validations/reglas";
 
 /**
  * Today as `YYYY-MM-DD`, in the SERVER's local timezone.
@@ -53,7 +54,7 @@ function fechaHoy(): string {
  * workshop's timezone.
  */
 const OFFSET_TALLER_MINUTOS = (() => {
-  const raw = process.env.TALLER_UTC_OFFSET_MINUTOS;
+  const raw = utcOffsetMinutos();
   const valor = raw === undefined || raw === "" ? NaN : Number(raw);
 
   return Number.isFinite(valor) ? valor : -240;

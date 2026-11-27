@@ -9,7 +9,7 @@ import {
 } from "pdf-lib";
 
 import { ApiError } from "@/lib/errors/api-error";
-import { ReciboPdfService } from "@/lib/services/recibo-pdf.service";
+import { ReciboPdfService } from "@/infrastructure/helpers/pdf/recibo-pdf.service";
 import type {
   CitaConVehiculo,
   CitaRepository,

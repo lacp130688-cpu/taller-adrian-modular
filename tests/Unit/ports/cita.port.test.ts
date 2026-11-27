@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/application/use-cases/agenda-citas";
 import type { CitaRepositoryPort, LecturaBloqueosPort, LecturaServiciosPort, LecturaVehiculosPort, OrdenServicioPort } from "@/domain/ports/cita";
 import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/infrastructure/repositories/supabase-cita.adapter";
-import { CitaService, type CitaPuerto } from "@/Services/cita.service";
+import { CitaService, type CitaPuerto } from "@/application/use-cases/cita.service";
 import type { CitaMecanicaRow } from "@/lib/supabase/types";
 
 const cita: CitaMecanicaRow = { id: 7, id_vehiculo: 3, fecha: "2026-05-01", hora: "10:00", descripcion: "Frenos", estado: "PROGRAMADA", duracion_minutos: 60, confirmada_en: null, created_at: "2026-04-30T10:00:00.000Z" };

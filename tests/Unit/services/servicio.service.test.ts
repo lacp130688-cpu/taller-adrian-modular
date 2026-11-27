@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/errors/api-error";
 import type { CitaFila } from "@/domain/entities/cita";
 import type { ConsumoConRepuestoFila as ConsumoRow, OrdenServicioFila as ServicioMecanicoRow } from "@/domain/entities/servicio";
 import type { RepuestoFila as RepuestoInsumoRow } from "@/domain/entities/repuesto-inventario";
-import { ServicioService } from "@/lib/services/servicio.service";
+import { ServicioService } from "@/application/use-cases/servicio.service";
 import { citaRow, vehiculoRow } from "./servicio.fakes";
 
 // ---------------------------------------------------------------------------

@@ -17,7 +17,7 @@ vi.mock("@/app/api/_lib/crear-cuenta", () => ({
   crearCuentaConCliente: crearCuentaMock,
 }));
 
-vi.mock("@/lib/services/cliente.service", () => ({
+vi.mock("@/application/use-cases/cliente.service", () => ({
   ClienteService: class {
     constructor() {
       return { detectarPosiblesDuplicados: detectarDuplicadosMock };
