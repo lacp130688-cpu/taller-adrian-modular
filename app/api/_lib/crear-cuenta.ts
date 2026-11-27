@@ -27,7 +27,7 @@ import type { AuthError } from "@supabase/supabase-js";
 
 import { ApiError } from "@/lib/errors/api-error";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { SupabaseClienteVinculadoAdapter } from "@/infrastructure/repositories/supabase-cliente-vinculado.adapter";
+import { SupabaseClienteVinculadoAdapter } from "@/auth/infrastructure/repositories/supabase-cliente-vinculado.adapter";
 import type { UserRole } from "@/types/api";
 
 /** Everything needed to create an auth user plus its customer row. */
