@@ -22,11 +22,18 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireRole } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { InventarioService } from "@/application/use-cases";
+import {
+  SupabaseInventarioRepository,
+  SupabaseRepuestoRepository,
+} from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ok } from "@/lib/utils/response";
 
 export const dynamic = "force-dynamic";
 
-const inventario = new InventarioService();
+const inventario = new InventarioService(
+  new SupabaseInventarioRepository(),
+  new SupabaseRepuestoRepository()
+);
 
 export async function GET(request: NextRequest) {
   try {

@@ -15,6 +15,10 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireRole } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { InventarioService } from "@/application/use-cases";
+import {
+  SupabaseInventarioRepository,
+  SupabaseRepuestoRepository,
+} from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { parsePagination } from "@/lib/utils/pagination";
 import { ok } from "@/lib/utils/response";
 
@@ -22,7 +26,10 @@ import { parseOptionalIdQuery, toPaginatedData } from "@/app/api/_lib/route-help
 
 export const dynamic = "force-dynamic";
 
-const inventario = new InventarioService();
+const inventario = new InventarioService(
+  new SupabaseInventarioRepository(),
+  new SupabaseRepuestoRepository()
+);
 
 export async function GET(request: NextRequest) {
   try {

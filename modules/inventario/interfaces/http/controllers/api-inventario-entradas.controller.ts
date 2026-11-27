@@ -19,6 +19,10 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { InventarioService } from "@/application/use-cases";
+import {
+  SupabaseInventarioRepository,
+  SupabaseRepuestoRepository,
+} from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { created } from "@/lib/utils/response";
 import { MovimientoInventarioCreateSchema } from "@/lib/validations";
 
@@ -26,7 +30,10 @@ import { parseBody } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const inventario = new InventarioService();
+const inventario = new InventarioService(
+  new SupabaseInventarioRepository(),
+  new SupabaseRepuestoRepository()
+);
 
 /**
  * Body of an ENTRADA.

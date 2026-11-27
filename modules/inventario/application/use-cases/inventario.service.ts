@@ -13,10 +13,6 @@ import type {
   InventarioRepositoryPort,
   RepuestoRepositoryPort,
 } from "@/inventario/domain/ports/repuesto-inventario";
-import {
-  SupabaseInventarioRepository,
-  SupabaseRepuestoRepository,
-} from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ApiError } from "@/application/errors/api-error";
 import type {
   MovimientoInventarioRow,
@@ -68,10 +64,7 @@ export class InventarioService {
   private readonly repuestos: RepuestoPuerto;
   private readonly consultarStock: ConsultarStock;
 
-  constructor(
-    inventario: InventarioPuerto = new SupabaseInventarioRepository(),
-    repuestos: RepuestoPuerto = new SupabaseRepuestoRepository()
-  ) {
+  constructor(inventario: InventarioPuerto, repuestos: RepuestoPuerto) {
     this.inventario = inventario;
     this.repuestos = repuestos;
     this.consultarStock = new ConsultarStock(inventario);
