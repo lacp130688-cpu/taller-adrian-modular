@@ -84,3 +84,36 @@ export interface GestionCuentasPort {
 export interface RevocacionSesionesPort {
   revocar(token: string, scope?: "others"): Promise<ResultadoRevocacion>;
 }
+
+export interface ErrorAutenticacionAnon {
+  status?: number;
+  code?: string;
+  message: string;
+}
+
+export interface SesionInicio {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_at?: number;
+  expires_in: number;
+  user: {
+    id: string;
+    email?: string;
+    app_metadata?: Record<string, unknown>;
+  };
+}
+
+export interface ResultadoInicioSesion {
+  data: { session: SesionInicio | null };
+  error: ErrorAutenticacionAnon | null;
+}
+
+export interface ResultadoRecuperacion {
+  error: Pick<ErrorAutenticacionAnon, "message"> | null;
+}
+
+export interface AutenticacionAnonPort {
+  iniciarSesion(email: string, password: string): Promise<ResultadoInicioSesion>;
+  solicitarRecuperacion(email: string, redirectTo: string): Promise<ResultadoRecuperacion>;
+}
