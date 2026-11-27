@@ -27,6 +27,7 @@ import type { AuthError } from "@supabase/supabase-js";
 
 import { ApiError } from "@/lib/errors/api-error";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { SupabaseClienteVinculadoAdapter } from "@/infrastructure/repositories/supabase-cliente-vinculado.adapter";
 import type { UserRole } from "@/types/api";
 
 /** Everything needed to create an auth user plus its customer row. */
@@ -47,6 +48,14 @@ export interface CuentaCreada {
   id: string;
   id_cliente: number;
 }
+
+/**
+ * Module-level adapter: both auth controllers reach this function through
+ * `SupabaseGestionCuentasAdapter`, so adding a port parameter would change the
+ * shared call shape asserted by the route tests. The adapter is stateless and
+ * reads the environment only when `insertar` runs, so a singleton is safe.
+ */
+const clienteVinculado = new SupabaseClienteVinculadoAdapter();
 
 /**
  * Translates a Supabase Auth failure into the API's error vocabulary.
@@ -127,17 +136,13 @@ export async function crearCuentaConCliente(datos: DatosCuenta): Promise<CuentaC
 
   const nombres = (datos.nombres ?? "").trim() || null;
   const apellidos = (datos.apellidos ?? "").trim() || null;
-  const { data: fila, error: insertError } = await admin
-    .from("cliente")
-    .insert({
-      nombres,
-      apellidos,
-      telefono: datos.telefono,
-      email: datos.email,
-      auth_uid: usuario.id,
-    })
-    .select("id")
-    .single();
+  const { data: fila, error: insertError } = await clienteVinculado.insertar({
+    nombres,
+    apellidos,
+    telefono: datos.telefono,
+    email: datos.email,
+    auth_uid: usuario.id,
+  });
 
   if (insertError !== null || fila === null) {
     // Compensation: never leave an auth user with no customer row behind it.

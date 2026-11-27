@@ -2,9 +2,10 @@
  * Authentication and account contracts consumed by the HTTP layer.
  *
  * Every signature mirrors the concrete module it wraps (`getUser`,
- * `crearCuentaConCliente` and the admin `signOut`), so a `satisfies` check on
- * the adapter detects drift without a coercion. The domain owns its own small
- * result types: it must not import Supabase, Next or the legacy `Core/*` tree.
+ * `crearCuentaConCliente`, the linked-customer insert and the admin `signOut`),
+ * so a `satisfies` check on the adapter detects drift without a coercion. The
+ * domain owns its own small result types: it must not import Supabase, Next or
+ * the legacy `Core/*` tree.
  */
 import type { UserRole } from "@/types/api";
 
@@ -43,6 +44,30 @@ export interface ErrorRevocacion {
 /** Result of a revocation; a rejected token is reported as an error value. */
 export interface ResultadoRevocacion {
   error: ErrorRevocacion | null;
+}
+
+/** Exact payload written to the `cliente` row linked to a new auth user. */
+export interface DatosClienteVinculado {
+  nombres: string | null;
+  apellidos: string | null;
+  telefono: string;
+  email: string;
+  auth_uid: string;
+}
+
+/**
+ * Raw insert outcome. The error is generic because the domain must not know
+ * the driver's error class; the adapter binds it concretely and passes the
+ * original value through for `handleApiError` to map.
+ */
+export interface ResultadoInsercionCliente<TError = unknown> {
+  data: { id: number } | null;
+  error: TError | null;
+}
+
+/** Insert of the customer row that carries `auth_uid` during sign-up. */
+export interface ClienteVinculadoPort<TError = unknown> {
+  insertar(datos: DatosClienteVinculado): Promise<ResultadoInsercionCliente<TError>>;
 }
 
 /** Bearer-token verification, delegated to `Core/auth/get-user`. */
