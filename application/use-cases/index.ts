@@ -1,13 +1,12 @@
 /**
  * Barrel for the service layer.
  *
- * Route handlers import services from `@/lib/services` and never reach into a
+ * Route handlers import services from this barrel and never reach into a
  * repository. A service is the only thing allowed to decide an HTTP status or
  * write a Spanish end-user message.
  *
- * Every service takes its repositories through the constructor with production
- * defaults, so a route handler can just do `new ClienteService()` while a test
- * can inject fakes.
+ * Every service takes its ports through the constructor. Controllers construct
+ * the concrete adapters and inject them, while tests inject fakes.
  */
 export { ClienteService } from "@/cliente/application/use-cases/cliente.service";
 
