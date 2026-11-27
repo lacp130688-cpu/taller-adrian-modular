@@ -302,9 +302,6 @@
       "@/comentario/*": [
         "./modules/comentario/*"
       ],
-      "@/recibo/*": [
-        "./modules/recibo/*"
-      ],
       "@/lib/*": [
         "./*"
       ]

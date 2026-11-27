@@ -34,8 +34,6 @@ const MODULE_LAYER_PATHS = [
   "modules/servicio/application",
   "modules/comentario/domain",
   "modules/comentario/application",
-  "modules/recibo/domain",
-  "modules/recibo/application",
 ] as const;
 
 const DEFAULT_LAYER_PATHS = [...LAYER_PATHS, ...MODULE_LAYER_PATHS] as const;
