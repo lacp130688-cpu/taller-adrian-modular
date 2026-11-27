@@ -8,7 +8,7 @@ import { BuscarVehiculos } from "@/vehiculo/application/use-cases/buscar-vehicul
 import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
 import { ApiError } from "@/application/errors/api-error";
 import { pathFromPublicUrl } from "@/application/helpers/path-from-public-url";
-import { ClienteRepository } from "@/infrastructure/persistence";
+import type { ClientePort } from "@/cliente/domain/ports/cliente";
 import type { VehiculoConHistorial, VehiculoRow } from "@/vehiculo/domain/entities/vehiculo";
 import type { Paginado, PaginationParams } from "@/types/api";
 import {
@@ -20,16 +20,17 @@ import {
 
 /** Port shape shared by the service, its adapter and contract doubles. */
 export type VehiculoPuerto = VehiculoRepositoryPort<Omit<VehiculoConHistorial, "vehiculo">>;
+type ClientesPuerto = Pick<ClientePort, "obtenerPorId">;
 
 export class VehiculoService {
   private readonly vehiculos: VehiculoPuerto;
-  private readonly clientes: ClienteRepository;
+  private readonly clientes: ClientesPuerto;
   private readonly storage: AlmacenamientoFotosPort;
   private readonly buscarVehiculos: BuscarVehiculos;
 
   constructor(
     vehiculos: VehiculoPuerto,
-    clientes: ClienteRepository,
+    clientes: ClientesPuerto,
     storage: AlmacenamientoFotosPort
   ) {
     this.vehiculos = vehiculos;

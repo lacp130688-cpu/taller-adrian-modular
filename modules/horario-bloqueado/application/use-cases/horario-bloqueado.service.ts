@@ -13,7 +13,7 @@ import { ConsultarBloqueos } from "@/horario-bloqueado/application/use-cases/con
 import { utcOffsetMinutos } from "@/config/env";
 import type { HorarioBloqueadoRepositoryPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { ApiError } from "@/application/errors/api-error";
-import type { CitaRepository } from "@/infrastructure/persistence";
+import type { CitaRepositoryPort } from "@/cita/domain/ports/cita";
 import type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
 import type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 import type { Paginado, PaginationParams } from "@/types/api";
@@ -133,13 +133,13 @@ export type HorarioBloqueadoPuerto = HorarioBloqueadoRepositoryPort;
 export class HorarioBloqueadoService {
   private readonly bloqueos: HorarioBloqueadoPuerto;
 
-  private readonly citas: CitaRepository;
+  private readonly citas: CitaRepositoryPort;
 
   private readonly consultarBloqueos: ConsultarBloqueos;
 
   constructor(
     repositorio: HorarioBloqueadoPuerto,
-    citas: CitaRepository
+    citas: CitaRepositoryPort
   ) {
     this.bloqueos = repositorio;
     this.citas = citas;
