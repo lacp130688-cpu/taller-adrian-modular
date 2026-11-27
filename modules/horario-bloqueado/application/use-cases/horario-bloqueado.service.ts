@@ -24,7 +24,7 @@ import {
   HorarioBloqueadoUpdateSchema,
   type HorarioBloqueadoCreateInput,
   type HorarioBloqueadoUpdateInput,
-} from "@/infrastructure/helpers/validations";
+} from "@/horario-bloqueado/application/dto/horario-bloqueado.validation";
 import { nombreCompletoPersona } from "@/application/helpers/validations/reglas";
 
 /**

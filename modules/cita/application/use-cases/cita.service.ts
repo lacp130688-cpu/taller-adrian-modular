@@ -43,7 +43,7 @@ import {
   CitaMecanicaUpdateSchema,
   type CitaMecanicaCreateInput,
   type CitaMecanicaUpdateInput,
-} from "@/infrastructure/helpers/validations";
+} from "@/cita/application/dto/cita.validation";
 
 /** Port aliases shared by the service, its adapters and contract doubles. */
 export type CitaPuerto = CitaRepositoryPort;

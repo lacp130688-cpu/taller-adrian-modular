@@ -36,7 +36,7 @@ import {
   ServicioMecanicoUpdateSchema,
   type ServicioMecanicoCreateInput,
   type ServicioMecanicoUpdateInput,
-} from "@/infrastructure/helpers/validations";
+} from "@/servicio/application/dto/servicio.validation";
 import type { PaginationParams, ServicioEstadoFiltro } from "@/types/api";
 
 /**
