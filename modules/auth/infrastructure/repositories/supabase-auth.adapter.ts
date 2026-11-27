@@ -6,8 +6,9 @@
  * delegate keeps the contract testable and lets a double and an adapter be
  * compared with identical inputs.
  */
-import { crearCuentaConCliente } from "@/app/api/_lib/crear-cuenta";
+import { crearCuentaConCliente } from "@/auth/infrastructure/repositories/crear-cuenta-con-cliente";
 import type {
+  AutenticacionAnonPort,
   AutenticacionPort,
   CuentaCreadaPort,
   DatosCuentaPort,
@@ -18,6 +19,7 @@ import type {
 } from "@/auth/domain/ports/auth";
 import { getUser } from "@/lib/auth/get-user";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseAnon } from "@/lib/supabase/server";
 
 const autenticacionSupabase: AutenticacionPort = {
   verificar: (request) => getUser(request),
@@ -54,6 +56,13 @@ const revocacionSupabase: RevocacionSesionesPort = {
   revocar: (token, scope) => revocarEnSupabase(token, scope),
 };
 
+const autenticacionAnonSupabase: AutenticacionAnonPort = {
+  iniciarSesion: (email, password) =>
+    getSupabaseAnon().auth.signInWithPassword({ email, password }),
+  solicitarRecuperacion: (email, redirectTo) =>
+    getSupabaseAnon().auth.resetPasswordForEmail(email, { redirectTo }),
+};
+
 export class SupabaseAutenticacionAdapter implements AutenticacionPort {
   constructor(private readonly delegate: AutenticacionPort = autenticacionSupabase) {}
 
@@ -77,5 +86,17 @@ export class SupabaseRevocacionSesionesAdapter implements RevocacionSesionesPort
     return scope === undefined
       ? this.delegate.revocar(token)
       : this.delegate.revocar(token, scope);
+  }
+}
+
+export class SupabaseAutenticacionAnonAdapter implements AutenticacionAnonPort {
+  constructor(private readonly delegate: AutenticacionAnonPort = autenticacionAnonSupabase) {}
+
+  iniciarSesion(email: string, password: string) {
+    return this.delegate.iniciarSesion(email, password);
+  }
+
+  solicitarRecuperacion(email: string, redirectTo: string) {
+    return this.delegate.solicitarRecuperacion(email, redirectTo);
   }
 }
