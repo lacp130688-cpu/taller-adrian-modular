@@ -11,6 +11,9 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { VehiculoService } from "@/application/use-cases";
+import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
+import { ClienteRepository } from "@/infrastructure/persistence";
+import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
 import { noContent, ok } from "@/lib/utils/response";
 import { VehiculoUpdateSchema } from "@/lib/validations";
 
@@ -18,7 +21,11 @@ import { parseBody, parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const vehiculos = new VehiculoService();
+const vehiculos = new VehiculoService(
+  new SupabaseVehiculoRepository(),
+  new ClienteRepository(),
+  new SupabaseAlmacenamientoFotos()
+);
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {

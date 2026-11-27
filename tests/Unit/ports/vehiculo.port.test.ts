@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { BuscarVehiculos } from "@/vehiculo/application/use-cases/buscar-vehiculos";
 import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
+import type { ClienteRepository } from "@/infrastructure/persistence";
 import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
 import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
 import type { VehiculoConHistorial } from "@/lib/repositories";
@@ -58,7 +59,7 @@ describe("VehiculoPort contract", () => {
     const vehiculos = crearVehiculos();
     const fotos = crearFotos();
     const adaptadorFotos = new SupabaseAlmacenamientoFotos(fotos) satisfies AlmacenamientoFotosPort;
-    const servicio = new VehiculoService(vehiculos, undefined, adaptadorFotos);
+    const servicio = new VehiculoService(vehiculos, {} as ClienteRepository, adaptadorFotos);
     vehiculos.obtenerPorId.mockResolvedValueOnce({ ...fila, foto_url: subida.url });
     const buscado = await servicio.listar({ from: 0, to: 9, limit: 10, offset: 0 }, "ABC");
     const propio = await servicio.listarDeCliente(7, { from: 0, to: 9, limit: 10, offset: 0 });
@@ -75,7 +76,7 @@ describe("VehiculoPort contract", () => {
   });
   it("preserves the 404 messages for missing and foreign vehicles", async () => {
     const doble = crearVehiculos();
-    const servicio = new VehiculoService(doble, undefined, crearFotos());
+    const servicio = new VehiculoService(doble, {} as ClienteRepository, crearFotos());
     doble.obtenerPorId.mockResolvedValueOnce(null);
     await expect(servicio.obtener(99)).rejects.toMatchObject({ statusCode: 404, message: "Vehículo no encontrado" });
     doble.obtenerPorId.mockResolvedValueOnce({ ...fila, id_cliente: 8 });

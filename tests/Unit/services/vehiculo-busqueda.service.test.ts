@@ -4,6 +4,8 @@ import type { VehiculoConHistorial } from "@/lib/repositories";
 import type { VehiculoRow } from "@/lib/supabase/types";
 import type { VehiculoPuerto } from "@/vehiculo/application/use-cases/vehiculo.service";
 import { VehiculoService } from "@/vehiculo/application/use-cases/vehiculo.service";
+import type { AlmacenamientoFotosPort } from "@/vehiculo/domain/ports/vehiculo";
+import type { ClienteRepository } from "@/infrastructure/persistence";
 
 const fila: VehiculoRow = {
   id: 12,
@@ -34,7 +36,7 @@ function build() {
       consumos: [],
     } satisfies VehiculoConHistorial),
   } satisfies VehiculoPuerto;
-  const service = new VehiculoService(vehiculos, undefined, undefined);
+  const service = new VehiculoService(vehiculos, {} as ClienteRepository, {} as AlmacenamientoFotosPort);
 
   return { service, vehiculos };
 }

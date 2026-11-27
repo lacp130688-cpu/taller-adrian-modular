@@ -23,6 +23,9 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { VehiculoService } from "@/application/use-cases";
+import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
+import { ClienteRepository } from "@/infrastructure/persistence";
+import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { VehiculoCreateSchema } from "@/lib/validations";
@@ -31,7 +34,11 @@ import { parseBody, parseBusquedaQuery, parseOptionalIdQuery, toPaginatedData } 
 
 export const dynamic = "force-dynamic";
 
-const vehiculos = new VehiculoService();
+const vehiculos = new VehiculoService(
+  new SupabaseVehiculoRepository(),
+  new ClienteRepository(),
+  new SupabaseAlmacenamientoFotos()
+);
 
 export async function GET(request: NextRequest) {
   try {

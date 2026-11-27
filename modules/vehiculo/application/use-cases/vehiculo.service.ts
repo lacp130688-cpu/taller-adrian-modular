@@ -6,8 +6,6 @@
  */
 import { BuscarVehiculos } from "@/vehiculo/application/use-cases/buscar-vehiculos";
 import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
-import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
-import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
 import { ApiError } from "@/application/errors/api-error";
 import { ClienteRepository, pathFromPublicUrl } from "@/infrastructure/persistence";
 import type { VehiculoConHistorial, VehiculoRow } from "@/vehiculo/domain/entities/vehiculo";
@@ -29,9 +27,9 @@ export class VehiculoService {
   private readonly buscarVehiculos: BuscarVehiculos;
 
   constructor(
-    vehiculos: VehiculoPuerto = new SupabaseVehiculoRepository(),
-    clientes: ClienteRepository = new ClienteRepository(),
-    storage: AlmacenamientoFotosPort = new SupabaseAlmacenamientoFotos()
+    vehiculos: VehiculoPuerto,
+    clientes: ClienteRepository,
+    storage: AlmacenamientoFotosPort
   ) {
     this.vehiculos = vehiculos;
     this.clientes = clientes;
