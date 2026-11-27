@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 // del cwd con el que se lanzo vitest.
 const html = readFileSync(require.resolve('../../Views/admin.html'), 'utf8');
 const apiTypes = readFileSync(
-  require.resolve('../../Models/types/api.ts'),
+  require.resolve('../../infrastructure/persistence/types/api.ts'),
   'utf8'
 );
 

@@ -15,7 +15,7 @@ export const FORBIDDEN_IMPORT_PATTERNS = [
   "cloudflare",
 ] as const;
 
-export const LAYER_PATHS = ["src/domain", "src/application"] as const;
+export const LAYER_PATHS = ["domain", "application"] as const;
 
 export type LayerViolation = {
   file: string;

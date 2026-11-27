@@ -1,9 +1,12 @@
 {
   "extends": ["next/core-web-vitals", "next/typescript"],
-  "ignorePatterns": ["app/Views/**"],
+  "ignorePatterns": ["Views/**"],
   "overrides": [
     {
-      "files": ["src/domain/**/*.ts", "src/application/**/*.ts"],
+      "files": [
+        "domain/**/*.ts",
+        "application/**/*.ts"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",

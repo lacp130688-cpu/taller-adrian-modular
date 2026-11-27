@@ -27,109 +27,115 @@
         "./*"
       ],
       "@/app/api/*": [
-        "./src/app/api/*"
+        "./app/api/*"
+      ],
+      "@/app/Controllers/*": [
+        "./interfaces/http/controllers/*"
+      ],
+      "@/app/Middleware/*": [
+        "./interfaces/http/middleware/*"
       ],
       "@/app/*": [
         "./*"
       ],
       "@/Controllers/*": [
-        "./Controllers/*"
+        "./interfaces/http/controllers/*"
       ],
       "@/Models/*": [
-        "./Models/*"
+        "./infrastructure/persistence/*"
       ],
       "@/types/*": [
-        "./Models/types/*"
+        "./infrastructure/persistence/types/*"
       ],
       "@/types": [
-        "./Models/types"
+        "./infrastructure/persistence/types"
       ],
       "@/Services/*": [
-        "./Services/*"
+        "./infrastructure/services/*"
       ],
       "@/Core/*": [
-        "./Core/*"
+        "./infrastructure/core/*"
       ],
       "@/Helpers/*": [
-        "./Helpers/*"
+        "./infrastructure/helpers/*"
       ],
       "@/Middleware/*": [
-        "./Middleware/*"
+        "./interfaces/http/middleware/*"
       ],
       "@/Views/*": [
         "./Views/*"
       ],
       "@/lib/services/*": [
-        "./Services/*"
+        "./infrastructure/services/*"
       ],
       "@/lib/services": [
-        "./Services"
+        "./infrastructure/services"
       ],
       "@/lib/repositories/*": [
-        "./Models/*"
+        "./infrastructure/persistence/*"
       ],
       "@/lib/repositories": [
-        "./Models"
+        "./infrastructure/persistence"
       ],
       "@/lib/auth/*": [
-        "./Core/auth/*"
+        "./infrastructure/core/auth/*"
       ],
       "@/lib/auth": [
-        "./Core/auth"
+        "./infrastructure/core/auth"
       ],
       "@/lib/config/*": [
-        "./Core/config/*"
+        "./infrastructure/core/config/*"
       ],
       "@/lib/config": [
-        "./Core/config"
+        "./infrastructure/core/config"
       ],
       "@/lib/errors/*": [
-        "./Core/errors/*"
+        "./infrastructure/core/errors/*"
       ],
       "@/lib/errors": [
-        "./Core/errors"
+        "./infrastructure/core/errors"
       ],
       "@/lib/supabase/*": [
-        "./Core/supabase/*"
+        "./infrastructure/core/supabase/*"
       ],
       "@/lib/supabase": [
-        "./Core/supabase"
+        "./infrastructure/core/supabase"
       ],
       "@/lib/utils/*": [
-        "./Helpers/utils/*"
+        "./infrastructure/helpers/utils/*"
       ],
       "@/lib/utils": [
-        "./Helpers/utils"
+        "./infrastructure/helpers/utils"
       ],
       "@/lib/validations/*": [
-        "./Helpers/validations/*"
+        "./infrastructure/helpers/validations/*"
       ],
       "@/lib/validations": [
-        "./Helpers/validations"
+        "./infrastructure/helpers/validations"
       ],
       "@/lib/pdf/*": [
-        "./Helpers/pdf/*"
+        "./infrastructure/helpers/pdf/*"
       ],
       "@/lib/pdf": [
-        "./Helpers/pdf"
+        "./infrastructure/helpers/pdf"
       ],
       "@/lib/rate-limit": [
-        "./Core/rate-limit"
+        "./infrastructure/core/rate-limit"
       ],
       "@/domain/*": [
-        "./src/domain/*"
+        "./domain/*"
       ],
       "@/application/*": [
-        "./src/application/*"
+        "./application/*"
       ],
       "@/infrastructure/*": [
-        "./src/infrastructure/*"
+        "./infrastructure/*"
       ],
       "@/interfaces/*": [
-        "./src/interfaces/*"
+        "./interfaces/*"
       ],
       "@/config/*": [
-        "./src/config/*"
+        "./config/*"
       ],
       "@/lib/*": [
         "./*"

@@ -30,9 +30,9 @@ afterEach(() => {
 });
 
 describe("layer dependency guard", () => {
-  it("rejects @/Models/* imports in src/domain", () => {
+  it("rejects @/Models/* imports in domain", () => {
     const root = fixture({
-      "src/domain/cliente.ts": [
+      "domain/cliente.ts": [
         'import { ClienteRepository } from "@/Models/ClienteRepository";',
         "",
         "export type Cliente = { id: string };",
@@ -44,14 +44,14 @@ describe("layer dependency guard", () => {
 
     expect(violations).toHaveLength(1);
     expect(violations[0]).toMatchObject({
-      layer: "src/domain",
+      layer: "domain",
       pattern: "@/Models/*",
     });
   });
 
-  it("rejects @/lib/* imports and process.env in src/application", () => {
+  it("rejects @/lib/* imports and process.env in application", () => {
     const root = fixture({
-      "src/application/use-cases/listar.ts": [
+      "application/use-cases/listar.ts": [
         'import { db } from "@/lib/supabase";',
         "const url = process.env.SUPABASE_URL;",
         "export const listar = () => db.from(String(url));",
@@ -69,11 +69,11 @@ describe("layer dependency guard", () => {
 
   it("accepts layer files with only allowed dependencies", () => {
     const root = fixture({
-      "src/domain/ports/cliente.ts": [
+      "domain/ports/cliente.ts": [
         "export interface ClientePort { listar(): Promise<string[]> }",
         "",
       ].join("\n"),
-      "src/application/use-cases/listar.ts": [
+      "application/use-cases/listar.ts": [
         'import type { ClientePort } from "@/domain/ports/cliente";',
         "export function listar(port: ClientePort) { return port.listar(); }",
         "",
@@ -99,11 +99,11 @@ describe("layer configuration", () => {
     const paths = config.compilerOptions.paths;
     const keys = Object.keys(paths);
     const aliases: Array<[string, string]> = [
-      ["@/domain/*", "./src/domain/*"],
-      ["@/application/*", "./src/application/*"],
-      ["@/infrastructure/*", "./src/infrastructure/*"],
-      ["@/interfaces/*", "./src/interfaces/*"],
-      ["@/config/*", "./src/config/*"],
+      ["@/domain/*", "./domain/*"],
+      ["@/application/*", "./application/*"],
+      ["@/infrastructure/*", "./infrastructure/*"],
+      ["@/interfaces/*", "./interfaces/*"],
+      ["@/config/*", "./config/*"],
     ];
 
     expect(keys.indexOf("@/lib/*")).toBeGreaterThan(-1);

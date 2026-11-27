@@ -29,7 +29,7 @@ function rutasApi(): string[] {
       }
     }
   };
-  visitar(join(ROOT, "src/app/api"));
+  visitar(join(ROOT, "app/api"));
   return encontradas;
 }
 
