@@ -17,13 +17,24 @@ import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { cargarLogoPng } from "@/lib/pdf/logo";
 import { CitaService } from "@/application/use-cases";
+import {
+  SupabaseBloqueosParaCita,
+  SupabaseCitaRepository,
+  SupabaseServiciosParaCita,
+  SupabaseVehiculosParaCita,
+} from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import { ReciboPdfService } from "@/infrastructure/helpers/pdf/recibo-pdf.service";
 import { parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
 const pdfService = new ReciboPdfService();
-const citas = new CitaService();
+const citas = new CitaService(
+  new SupabaseCitaRepository(),
+  new SupabaseVehiculosParaCita(),
+  new SupabaseBloqueosParaCita(),
+  new SupabaseServiciosParaCita()
+);
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {

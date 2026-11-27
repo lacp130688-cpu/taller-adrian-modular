@@ -21,6 +21,12 @@ import { NextRequest } from "next/server";
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { CitaService } from "@/application/use-cases";
+import {
+  SupabaseBloqueosParaCita,
+  SupabaseCitaRepository,
+  SupabaseServiciosParaCita,
+  SupabaseVehiculosParaCita,
+} from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { CitaMecanicaCreateSchema } from "@/lib/validations";
@@ -29,7 +35,12 @@ import { parseBody, toPaginatedData } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const citas = new CitaService();
+const citas = new CitaService(
+  new SupabaseCitaRepository(),
+  new SupabaseVehiculosParaCita(),
+  new SupabaseBloqueosParaCita(),
+  new SupabaseServiciosParaCita()
+);
 
 export async function GET(request: NextRequest) {
   try {

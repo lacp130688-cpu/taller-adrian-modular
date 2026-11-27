@@ -18,6 +18,12 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { CitaService } from "@/application/use-cases";
+import {
+  SupabaseBloqueosParaCita,
+  SupabaseCitaRepository,
+  SupabaseServiciosParaCita,
+  SupabaseVehiculosParaCita,
+} from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import { ok } from "@/lib/utils/response";
 import { CITA_ESTADOS } from "@/types/api";
 
@@ -25,7 +31,12 @@ import { parseBody, parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const citas = new CitaService();
+const citas = new CitaService(
+  new SupabaseCitaRepository(),
+  new SupabaseVehiculosParaCita(),
+  new SupabaseBloqueosParaCita(),
+  new SupabaseServiciosParaCita()
+);
 
 /** Body of a state transition: the new state, and nothing else. */
 const CambioEstadoSchema = z

@@ -16,6 +16,12 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { CitaService } from "@/application/use-cases";
+import {
+  SupabaseBloqueosParaCita,
+  SupabaseCitaRepository,
+  SupabaseServiciosParaCita,
+  SupabaseVehiculosParaCita,
+} from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { CitaMecanicaCreateSchema } from "@/lib/validations";
@@ -26,7 +32,12 @@ import { parseBody, parseBusquedaQuery, parseEnumQuery, toPaginatedData } from "
 
 export const dynamic = "force-dynamic";
 
-const citas = new CitaService();
+const citas = new CitaService(
+  new SupabaseCitaRepository(),
+  new SupabaseVehiculosParaCita(),
+  new SupabaseBloqueosParaCita(),
+  new SupabaseServiciosParaCita()
+);
 
 /** Query filter for `?estado=`, closed set plus a Spanish message. */
 const CitaEstadoSchema = z.enum(CITA_ESTADOS, {

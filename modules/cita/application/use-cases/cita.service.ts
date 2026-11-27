@@ -19,7 +19,6 @@
 import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/cita/application/use-cases/agenda-citas";
 import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
 import type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
-import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import type { CitaConVehiculo, CitaMecanicaRow } from "@/cita/domain/entities/cita";
 import { ApiError, ERROR_CODES } from "@/application/errors/api-error";
 import {
@@ -323,10 +322,10 @@ export class CitaService {
   private readonly confirmarCita: ConfirmarCita;
 
   constructor(
-    citas: CitaPuerto = new SupabaseCitaRepository(),
-    vehiculos: VehiculosPuerto = new SupabaseVehiculosParaCita(),
-    bloqueos: BloqueosPuerto = new SupabaseBloqueosParaCita(),
-    servicios: ServiciosPuerto = new SupabaseServiciosParaCita()
+    citas: CitaPuerto,
+    vehiculos: VehiculosPuerto,
+    bloqueos: BloqueosPuerto,
+    servicios: ServiciosPuerto
   ) {
     this.citas = citas;
     this.vehiculos = vehiculos;

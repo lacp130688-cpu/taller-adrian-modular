@@ -19,11 +19,22 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { CitaService } from "@/application/use-cases";
+import {
+  SupabaseBloqueosParaCita,
+  SupabaseCitaRepository,
+  SupabaseServiciosParaCita,
+  SupabaseVehiculosParaCita,
+} from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import { ok } from "@/lib/utils/response";
 
 export const dynamic = "force-dynamic";
 
-const citas = new CitaService();
+const citas = new CitaService(
+  new SupabaseCitaRepository(),
+  new SupabaseVehiculosParaCita(),
+  new SupabaseBloqueosParaCita(),
+  new SupabaseServiciosParaCita()
+);
 
 export async function GET(request: NextRequest) {
   try {
