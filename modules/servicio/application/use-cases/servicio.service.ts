@@ -25,9 +25,6 @@ import type {
 import type { RepuestoFila as RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
 import type { InventarioRepositoryPort, LecturaRepuestosPort } from "@/inventario/domain/ports/repuesto-inventario";
 import type { LecturaCitasPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
-import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
-import { SupabaseInventarioRepository, SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
-import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";
 import { ahoraEnTaller } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 import {
   calcularTotalMateriales,
@@ -132,11 +129,11 @@ export class ServicioService {
   private readonly citas: CitasPuerto;
 
   constructor(
-    servicios: ServicioPuerto = new SupabaseServicioRepository(),
-    vehiculos: VehiculosPuerto = new SupabaseVehiculosParaCita(),
-    repuestos: RepuestosPuerto = new SupabaseRepuestoRepository(),
-    inventario: InventarioPuerto = new SupabaseInventarioRepository(),
-    citas: CitasPuerto = new SupabaseCitaRepository()
+    servicios: ServicioPuerto,
+    vehiculos: VehiculosPuerto,
+    repuestos: RepuestosPuerto,
+    inventario: InventarioPuerto,
+    citas: CitasPuerto
   ) {
     this.servicios = servicios;
     this.vehiculos = vehiculos;

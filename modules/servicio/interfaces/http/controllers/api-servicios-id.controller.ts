@@ -13,6 +13,9 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ServicioService } from "@/application/use-cases";
+import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";
+import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
+import { SupabaseRepuestoRepository, SupabaseInventarioRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { noContent, ok } from "@/lib/utils/response";
 import { ServicioMecanicoUpdateSchema } from "@/lib/validations";
 
@@ -20,7 +23,13 @@ import { parseBody, parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const servicios = new ServicioService();
+const servicios = new ServicioService(
+  new SupabaseServicioRepository(),
+  new SupabaseVehiculosParaCita(),
+  new SupabaseRepuestoRepository(),
+  new SupabaseInventarioRepository(),
+  new SupabaseCitaRepository()
+);
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
