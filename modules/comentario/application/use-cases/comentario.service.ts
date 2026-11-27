@@ -20,8 +20,6 @@
 import { LeerComentarios, ModerarComentario, PublicarComentario } from "@/comentario/application/use-cases/publicar-comentario";
 import type { ComentarioFila, Paginado } from "@/comentario/domain/entities/comentario";
 import type { ComentarioRepositoryPort, LecturaClientesPort } from "@/comentario/domain/ports/comentario";
-import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
-import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 import { ApiError } from "@/application/errors/api-error";
 import type { PaginationParams } from "@/types/api";
 import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/infrastructure/helpers/validations";
@@ -68,8 +66,8 @@ export class ComentarioService {
   private readonly moderar: ModerarComentario;
 
   constructor(
-    comentarios: ComentarioRepositoryPort = new SupabaseComentarioRepository(),
-    clientes: LecturaClientesPort = new SupabaseClienteRepository()
+    comentarios: ComentarioRepositoryPort,
+    clientes: LecturaClientesPort
   ) {
     this.clientes = clientes;
     this.publicar = new PublicarComentario(comentarios, comentarios);

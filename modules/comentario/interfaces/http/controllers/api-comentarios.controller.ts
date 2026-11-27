@@ -20,6 +20,8 @@ import { NextRequest } from "next/server";
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ComentarioService } from "@/application/use-cases";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
+import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { ComentarioCreateSchema } from "@/lib/validations";
@@ -28,7 +30,7 @@ import { parseBody, toPaginatedData } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const comentarios = new ComentarioService();
+const comentarios = new ComentarioService(new SupabaseComentarioRepository(), new SupabaseClienteRepository());
 
 export async function GET(request: NextRequest) {
   try {

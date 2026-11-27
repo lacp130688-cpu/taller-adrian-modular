@@ -17,6 +17,8 @@ vi.mock("@/lib/repositories", () => ({
   ClienteRepository: class { obtenerPorId() { return Promise.resolve(estado.cliente); } },
 }));
 import { ComentarioService } from "@/comentario/application/use-cases/comentario.service";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
+import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 beforeEach(() => {
   vi.clearAllMocks();
   estado.citasAtendidas = 1;
@@ -25,7 +27,7 @@ beforeEach(() => {
 });
 describe("ComentarioService attended-appointment gate", () => {
   it("rejects a review before the second attended appointment", async () => {
-    await expect(new ComentarioService().crear(3, { calificacion: 5, comentario: "Excelente servicio" })).rejects.toMatchObject({
+    await expect(new ComentarioService(new SupabaseComentarioRepository(), new SupabaseClienteRepository()).crear(3, { calificacion: 5, comentario: "Excelente servicio" })).rejects.toMatchObject({
       statusCode: 403,
       message: "No puedes comentar todavía",
       details: ["Para dejar un comentario necesitas al menos 2 citas atendidas en el taller."],
@@ -35,14 +37,14 @@ describe("ComentarioService attended-appointment gate", () => {
   it("returns the public projection once the customer qualifies", async () => {
     estado.citasAtendidas = 2;
     estado.fila = { ...estado.fila!, calificacion: 4, comentario: "Muy buen taller" };
-    expect(await new ComentarioService().crear(3, { calificacion: 4, comentario: "Muy buen taller" })).toEqual({
+    expect(await new ComentarioService(new SupabaseComentarioRepository(), new SupabaseClienteRepository()).crear(3, { calificacion: 4, comentario: "Muy buen taller" })).toEqual({
       id: 8, calificacion: 4, comentario: "Muy buen taller", nombre_cliente: "Ana Perez", created_at: "2026-05-01T00:00:00Z",
     });
     expect(estado.crear).toHaveBeenCalledWith({ id_cliente: 3, calificacion: 4, comentario: "Muy buen taller" });
   });
   it("keeps the 404 when moderating a missing review", async () => {
     estado.fila = null;
-    await expect(new ComentarioService().eliminar(99)).rejects.toMatchObject({
+    await expect(new ComentarioService(new SupabaseComentarioRepository(), new SupabaseClienteRepository()).eliminar(99)).rejects.toMatchObject({
       statusCode: 404, message: "Comentario no encontrado", details: ["No existe un comentario con el id 99."],
     });
     expect(estado.eliminar).not.toHaveBeenCalled();
