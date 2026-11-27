@@ -5,7 +5,7 @@
  * `crearCuentaConCliente`, the linked-customer insert and the admin `signOut`),
  * so a `satisfies` check on the adapter detects drift without a coercion. The
  * domain owns its own small result types: it must not import Supabase, Next or
- * the legacy `Core/*` tree.
+ * the application, infrastructure or interfaces layers.
  */
 import type { UserRole } from "@/types/api";
 
@@ -70,12 +70,12 @@ export interface ClienteVinculadoPort<TError = unknown> {
   insertar(datos: DatosClienteVinculado): Promise<ResultadoInsercionCliente<TError>>;
 }
 
-/** Bearer-token verification, delegated to `Core/auth/get-user`. */
+/** Bearer-token verification, delegated to the auth infrastructure adapter. */
 export interface AutenticacionPort {
   verificar(request: Request): Promise<PrincipalAutenticado>;
 }
 
-/** Compensated account creation, delegated to `app/api/_lib/crear-cuenta`. */
+/** Compensated account creation, implemented by the auth infrastructure adapter. */
 export interface GestionCuentasPort {
   crearCuenta(datos: DatosCuentaPort): Promise<CuentaCreadaPort>;
 }
