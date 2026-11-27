@@ -17,6 +17,7 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ClienteService } from "@/application/use-cases";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { ClienteCreateSchema } from "@/lib/validations";
@@ -25,7 +26,7 @@ import { parseBody, parseBusquedaQuery, toPaginatedData } from "@/app/api/_lib/r
 
 export const dynamic = "force-dynamic";
 
-const clientes = new ClienteService();
+const clientes = new ClienteService(new SupabaseClienteRepository());
 
 /**
  * Body of `POST /api/clientes`: the customer plus the administrator's decision

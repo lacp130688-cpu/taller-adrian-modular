@@ -30,6 +30,7 @@ import { getClienteAutenticado, requireClienteActual } from "@/lib/auth/own";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ClienteService } from "@/application/use-cases";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { ok } from "@/lib/utils/response";
 import { ClienteUpdateSchema } from "@/lib/validations";
 
@@ -37,7 +38,7 @@ import { parseBody } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const clientes = new ClienteService();
+const clientes = new ClienteService(new SupabaseClienteRepository());
 
 export async function GET(request: NextRequest) {
   try {

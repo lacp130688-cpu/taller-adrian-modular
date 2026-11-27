@@ -13,13 +13,14 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ClienteService } from "@/application/use-cases";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { ok } from "@/lib/utils/response";
 
 import { parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const clientes = new ClienteService();
+const clientes = new ClienteService(new SupabaseClienteRepository());
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {

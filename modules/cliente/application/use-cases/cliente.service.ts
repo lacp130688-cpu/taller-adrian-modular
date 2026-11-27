@@ -13,7 +13,6 @@ import type {
   ClienteUpdate,
 } from "@/cliente/domain/entities/cliente";
 import type { ClientePort } from "@/cliente/domain/ports/cliente";
-import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { ApiError } from "@/application/errors/api-error";
 import {
   ClienteCreateSchema,
@@ -57,7 +56,7 @@ export class ClienteService {
   private readonly clientes: ClientePuerto;
   private readonly listarClientes: ListarClientes;
 
-  constructor(repositorio: ClientePuerto = new SupabaseClienteRepository()) {
+  constructor(repositorio: ClientePuerto) {
     this.clientes = repositorio;
     this.listarClientes = new ListarClientes(repositorio);
   }
