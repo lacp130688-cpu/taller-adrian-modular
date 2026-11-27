@@ -93,6 +93,20 @@ export interface RangoPaginado {
   to: number | null;
 }
 
+/**
+ * A pagination window ready for PostgREST.
+ *
+ * `from`/`to` are `null` when pagination was explicitly disabled with
+ * `limit=0`, which is how an endpoint offers "return everything". In every
+ * other case they are inclusive bounds, with `to === from + limit - 1`.
+ */
+export interface PaginationParams {
+  from: number | null;
+  to: number | null;
+  limit: number;
+  offset: number;
+}
+
 /** `{ data, total }` envelope returned by every list operation. */
 export interface Paginado<TData> {
   data: TData[];

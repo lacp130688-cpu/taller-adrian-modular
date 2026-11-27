@@ -10,9 +10,8 @@ import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositor
 import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import { ClienteRepository, pathFromPublicUrl } from "@/infrastructure/persistence";
-import type { Paginado, VehiculoConHistorial } from "@/infrastructure/persistence";
-import type { VehiculoRow } from "@/infrastructure/core/supabase/types";
-import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
+import type { VehiculoConHistorial, VehiculoRow } from "@/vehiculo/domain/entities/vehiculo";
+import type { Paginado, PaginationParams } from "@/types/api";
 import {
   VehiculoCreateSchema,
   VehiculoUpdateSchema,

@@ -8,7 +8,7 @@
 import { z } from "zod";
 
 import { ApiError } from "@/infrastructure/core/errors/api-error";
-import type { AuthUser } from "@/infrastructure/core/auth/get-user";
+import type { AuthUser } from "@/domain/auth";
 import {
   CerrarOrdenServicio,
   CrearOrdenServicio,
@@ -34,14 +34,13 @@ import {
   calcularTotalServicio,
   redondearMoneda,
 } from "@/infrastructure/helpers/utils/costos";
-import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
 import {
   ServicioMecanicoCreateSchema,
   ServicioMecanicoUpdateSchema,
   type ServicioMecanicoCreateInput,
   type ServicioMecanicoUpdateInput,
 } from "@/infrastructure/helpers/validations";
-import type { ServicioEstadoFiltro } from "@/types/api";
+import type { PaginationParams, ServicioEstadoFiltro } from "@/types/api";
 
 /**
  * Turns a numeric string into a number, leaving every other value untouched.

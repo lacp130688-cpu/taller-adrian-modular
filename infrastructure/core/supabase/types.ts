@@ -18,6 +18,12 @@ import type {
   TipoMovimiento,
   TipoRepuesto,
 } from "@/types/api";
+import type { ClienteRow } from "@/cliente/domain/entities/cliente";
+import type { VehiculoRow } from "@/vehiculo/domain/entities/vehiculo";
+import type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
+import type { RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
+import type { MovimientoInventarioRow } from "@/inventario/domain/entities/repuesto-inventario";
+import type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 
 /** Shape every table entry must satisfy for `SupabaseClient<Database>`. */
 type TableDefinition<TRow, TInsert, TUpdate> = {
@@ -41,29 +47,7 @@ type TableDefinition<TRow, TInsert, TUpdate> = {
 // are the only source of truth. Response DTOs that still expose a `nombre`
 // string compute it at the boundary with `nombreCompletoPersona`.
 
-export type ClienteRow = {
-  id: number;
-  /** Given names (1-3 tokens), normalized. Nullable during migration/backfill. */
-  nombres: string | null;
-  /** Surnames (1-2 tokens), normalized. Nullable during migration/backfill. */
-  apellidos: string | null;
-  telefono: string | null;
-  email: string | null;
-  direccion: string | null;
-  /**
-   * ASSUMPTION: `auth_uid` — added by `supabase/migrations/0001_capacidades_extendidas.sql`
-   * at the user's express request (it was forbidden by the original spec).
-   * Links the customer row to `auth.users.id`; `null` for rows with no account.
-   */
-  auth_uid: string | null;
-  /**
-   * Customer rank. `null` means "not classified yet" - existing rows are not
-   * silently labelled RECURRENTE. Column added by
-   * `supabase/migrations/0020_cliente_rango.sql`.
-   */
-  rango: ClienteRango | null;
-  created_at: string;
-};
+export type { ClienteRow } from "@/cliente/domain/entities/cliente";
 
 /** `id` and `created_at` rely on identity / default now(). */
 export type ClienteInsert = {
@@ -98,22 +82,7 @@ export type ClienteUpdate = {
 // vehiculo
 // ---------------------------------------------------------------------------
 
-export type VehiculoRow = {
-  id: number;
-  id_cliente: number;
-  placa: string;
-  marca: string | null;
-  modelo: string | null;
-  anio: number | null;
-  color: string | null;
-  /**
-   * ASSUMPTION: `foto_url` — added by `supabase/migrations/0001_capacidades_extendidas.sql`
-   * at the user's express request. Key/URL of the object in the `vehiculos`
-   * Storage bucket; the binary is never stored in the database.
-   */
-  foto_url: string | null;
-  created_at: string;
-};
+export type { VehiculoRow } from "@/vehiculo/domain/entities/vehiculo";
 
 export type VehiculoInsert = {
   id?: number;
@@ -144,35 +113,7 @@ export type VehiculoUpdate = {
 // cita_mecanica
 // ---------------------------------------------------------------------------
 
-export type CitaMecanicaRow = {
-  id: number;
-  id_vehiculo: number;
-  /** `date` column -> `YYYY-MM-DD`. */
-  fecha: string | null;
-  /** `time` column -> `HH:mm`. */
-  hora: string | null;
-  descripcion: string | null;
-  /**
-   * ASSUMPTION: the column is `text`, but the spec constrains it to a closed
-   * set of strings, so it is typed as the union. Widen to `string` if the real
-   * column turns out to be free-form text.
-   */
-  estado: CitaEstado;
-  /**
-   * ASSUMPTION: `duracion_minutos` — added by
-   * `supabase/migrations/0001_capacidades_extendidas.sql` at the user's
-   * express request. Appointments are booked in slots of at least 60 minutes.
-   */
-  duracion_minutos: number;
-  /**
-   * When the customer (or the admin on their behalf) confirmed attendance.
-   * `NULL` means "not confirmed yet": the appointment stays PROGRAMADA and
-   * keeps its slot; the UI derives pending/overdue from `fecha`/`hora`.
-   * Added by `supabase/migrations/0021_cita_confirmacion.sql`.
-   */
-  confirmada_en: string | null;
-  created_at: string;
-};
+export type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
 
 export type CitaMecanicaInsert = {
   id?: number;
@@ -270,29 +211,7 @@ export type ServicioMecanicoUpdate = {
 // repuesto_insumo
 // ---------------------------------------------------------------------------
 
-export type RepuestoInsumoRow = {
-  id: number;
-  nombre: string;
-  tipo: TipoRepuesto;
-  marca: string | null;
-  /** Código de parte / referencia del fabricante (opcional). */
-  nro_parte: string | null;
-  /** Talla o medida del ítem (opcional), ej. "13 pulg", "5W-30", "1 L". */
-  tamano: string | null;
-  /** Modelos de vehículo donde aplica (opcional). */
-  modelo_aplica: string | null;
-  unidad_medida: string | null;
-  /** ASSUMPTION: the assumed DDL has a default but no NOT NULL. */
-  stock_minimo: number | null;
-  precio_compra: number;
-  precio_venta: number;
-  /**
-   * Tope maximo de cantidad por orden de servicio, sumando todas sus lineas de
-   * consumo. `null` = sin tope (se puede consumir sin limite).
-   */
-  cantidad_maxima: number | null;
-  created_at: string;
-};
+export type { RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
 
 export type RepuestoInsumoInsert = {
   id?: number;
@@ -359,22 +278,7 @@ export type ConsumoUpdate = {
 // movimiento_inventario
 // ---------------------------------------------------------------------------
 
-export type MovimientoInventarioRow = {
-  id: number;
-  id_repuesto: number;
-  tipo: TipoMovimiento;
-  /** Always positive; `tipo` encodes the direction. */
-  cantidad: number;
-  /** timestamptz, defaults to now(). */
-  fecha: string;
-  /**
-   * Optional audit note, set only by system-generated compensating movements
-   * (consumption reversion, quantity adjustment, part change). `null` for
-   * regular entrances/exits.
-   */
-  motivo: string | null;
-  created_at: string;
-};
+export type { MovimientoInventarioRow } from "@/inventario/domain/entities/repuesto-inventario";
 
 export type MovimientoInventarioInsert = {
   id?: number;
@@ -400,37 +304,7 @@ export type MovimientoInventarioUpdate = {
 // horario_bloqueado
 // ---------------------------------------------------------------------------
 
-export type HorarioBloqueadoRow = {
-  id: number;
-  /** `date` column -> `YYYY-MM-DD`. */
-  fecha: string;
-  /**
-   * `time` column -> `HH:MM:SS`. PostgREST serialises Postgres `time` WITH
-   * seconds, so reads must tolerate `09:00:00` while writes send `09:00`
-   * (`lib/utils/horario.ts` normalises both through `aMinutos`).
-   */
-  hora_inicio: string;
-  /** `time` column -> `HH:MM:SS`, see {@link HorarioBloqueadoRow.hora_inicio}. */
-  hora_fin: string;
-  /**
-   * ASSUMPTION: `motivo` — column of `horario_bloqueado` as created by
-   * `supabase/migrations/0001_capacidades_extendidas.sql` (nullable TEXT, no
-   * CHECK); hand-written here because the generated types predate that table.
-   */
-  motivo: string | null;
-  /**
-   * ASSUMPTION: `tipo`, `recordatorio_minutos` and `recordatorio_atendido_at`
-   * were added by `supabase/migrations/0019_bloqueo_abastecimiento.sql`. The
-   * first two are NOT NULL with defaults, so they always arrive on a read; the
-   * third is NULL while the reminder is still pending.
-   */
-  tipo: TipoHorarioBloqueado;
-  /** Minutes before `hora_fin` at which the panel starts reminding. */
-  recordatorio_minutos: number;
-  /** When the admin acknowledged the reminder; `null` means still pending. */
-  recordatorio_atendido_at: string | null;
-  created_at: string;
-};
+export type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 
 /** `fecha`, `hora_inicio` and `hora_fin` are NOT NULL with no defaults. */
 export type HorarioBloqueadoInsert = {

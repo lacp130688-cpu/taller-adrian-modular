@@ -23,7 +23,7 @@ import type { ComentarioRepositoryPort, LecturaClientesPort } from "@/comentario
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
-import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
+import type { PaginationParams } from "@/types/api";
 import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/infrastructure/helpers/validations";
 import { nombreCompletoPersona } from "@/infrastructure/helpers/validations/reglas";
 

@@ -15,9 +15,9 @@ import type { HorarioBloqueadoRepositoryPort } from "@/horario-bloqueado/domain/
 import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import { CitaRepository } from "@/infrastructure/persistence";
-import type { Paginado } from "@/infrastructure/persistence";
-import type { CitaMecanicaRow, HorarioBloqueadoRow } from "@/infrastructure/core/supabase/types";
-import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
+import type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
+import type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
+import type { Paginado, PaginationParams } from "@/types/api";
 import { aMinutos, esFechaReal, formatoHora } from "@/infrastructure/helpers/utils/horario";
 import {
   HorarioBloqueadoConflictosQuerySchema,

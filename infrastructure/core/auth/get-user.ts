@@ -20,15 +20,9 @@
 import { ApiError } from "@/lib/errors/api-error";
 import { getSupabaseAdmin, type TypedSupabaseAdminClient } from "@/lib/supabase/admin";
 import { USER_ROLES, type UserRole } from "@/types/api";
+import type { AuthUser } from "@/domain/auth";
 
-/** The authenticated principal, as consumed by the rest of the API. */
-export interface AuthUser {
-  /** Supabase auth user UUID. */
-  userId: string;
-  email: string | null;
-  /** `null` when the account exists but carries no recognised role. */
-  role: UserRole | null;
-}
+export type { AuthUser } from "@/domain/auth";
 
 /**
  * Extracts the token from an `Authorization: Bearer <token>` header.

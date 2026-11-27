@@ -42,11 +42,9 @@ export interface FiltroCitas {
 }
 
 /** Appointment with the vehicle it belongs to and the vehicle's owner. */
-export interface CitaConVehiculo {
-  cita: CitaMecanicaRow;
-  vehiculo: VehiculoRow;
-  cliente: ClienteRow;
-}
+import type { CitaConVehiculo } from "@/cita/domain/entities/cita";
+
+export type { CitaConVehiculo } from "@/cita/domain/entities/cita";
 
 /**
  * Same join as {@link CitaConVehiculo}, but the related rows are OPTIONAL.

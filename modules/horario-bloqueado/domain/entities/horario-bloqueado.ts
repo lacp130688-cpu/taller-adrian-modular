@@ -16,6 +16,9 @@ export interface HorarioBloqueadoFila {
   recordatorio_atendido_at: string | null; created_at: string;
 }
 
+/** Persisted blocked range under its legacy name, kept for old importers. */
+export type HorarioBloqueadoRow = { [K in keyof HorarioBloqueadoFila]: HorarioBloqueadoFila[K] };
+
 export interface HorarioBloqueadoInsert {
   id?: number; fecha: string; hora_inicio: string; hora_fin: string;
   motivo?: string | null; tipo?: TipoBloqueo; recordatorio_minutos?: number;

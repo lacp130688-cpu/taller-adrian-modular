@@ -6,13 +6,13 @@
  * `ApiError` (that is the service layer's job) and never encode a business
  * rule.
  *
- * Two contracts live here because all six repositories would otherwise
+ * Two contracts matter here because all six repositories would otherwise
  * duplicate them:
  *   - {@link RangoPaginado}: the optional PostgREST `.range(from, to)` window.
  *     `null` means "no pagination", produced by `parsePagination` when the
  *     client asks for `limit=0`.
  *   - {@link Paginado}: the `{ data, total }` envelope every list endpoint
- *     returns.
+ *     returns, re-exported from the domain kernel for legacy callers.
  */
 import type { PostgrestError } from "@supabase/supabase-js";
 
@@ -30,10 +30,7 @@ export interface RangoPaginado {
 }
 
 /** `{ data, total }` envelope returned by every `listar`. */
-export interface Paginado<TData> {
-  data: TData[];
-  total: number;
-}
+export type { Paginado } from "@/types/api";
 
 /**
  * Unwraps a PostgREST result, rethrowing the driver error when present.

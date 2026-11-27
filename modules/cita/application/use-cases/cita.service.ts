@@ -20,10 +20,8 @@ import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/cita/a
 import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
 import type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
+import type { CitaConVehiculo, CitaMecanicaRow } from "@/cita/domain/entities/cita";
 import { ApiError, ERROR_CODES } from "@/infrastructure/core/errors/api-error";
-import type { CitaConVehiculo } from "@/infrastructure/persistence";
-import type { Paginado } from "@/infrastructure/persistence";
-import type { CitaMecanicaRow } from "@/infrastructure/core/supabase/types";
 import {
   DIA_DOMINGO,
   DIA_SABADO,
@@ -35,8 +33,12 @@ import {
   MESES_VENTANA_RESERVA,
 } from "@/infrastructure/core/config/horario";
 import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/infrastructure/helpers/utils/horario";
-import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
-import { CITA_ESTADOS, type CitaEstado } from "@/types/api";
+import {
+  CITA_ESTADOS,
+  type CitaEstado,
+  type Paginado,
+  type PaginationParams,
+} from "@/types/api";
 import {
   CitaMecanicaCreateSchema,
   CitaMecanicaUpdateSchema,

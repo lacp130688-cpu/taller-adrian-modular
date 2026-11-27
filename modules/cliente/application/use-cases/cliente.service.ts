@@ -5,13 +5,16 @@
  * decisions and the cross-repository coordination. Repositories only move rows.
  */
 import { ListarClientes } from "@/cliente/application/use-cases/listar-clientes";
-import type { ClienteInsert, ClienteRango, ClienteUpdate } from "@/cliente/domain/entities/cliente";
+import type {
+  ClienteConHistorial,
+  ClienteInsert,
+  ClienteRango,
+  ClienteRow,
+  ClienteUpdate,
+} from "@/cliente/domain/entities/cliente";
 import type { ClientePort } from "@/cliente/domain/ports/cliente";
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
-import type { ClienteConHistorial } from "@/infrastructure/persistence";
-import type { Paginado } from "@/infrastructure/persistence";
-import type { ClienteRow } from "@/infrastructure/core/supabase/types";
 import {
   ClienteCreateSchema,
   ClienteUpdateSchema,
@@ -25,7 +28,7 @@ import {
   type CandidatoDuplicado,
 } from "@/infrastructure/helpers/validations/duplicados";
 import { nombreCompletoPersona } from "@/infrastructure/helpers/validations/reglas";
-import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
+import type { Paginado, PaginationParams } from "@/types/api";
 
 /**
  * Wire shape for a customer. `nombre` is a DISPLAY string computed here from the

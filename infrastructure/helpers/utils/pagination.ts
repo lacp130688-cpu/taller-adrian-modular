@@ -20,19 +20,9 @@ export const PAGINATION_DEFAULTS = {
   offset: 0,
 } as const;
 
-/**
- * A pagination window ready for PostgREST.
- *
- * `from`/`to` are `null` when pagination was explicitly disabled with
- * `limit=0`, which is how an endpoint offers "return everything". In every
- * other case they are inclusive bounds, with `to === from + limit - 1`.
- */
-export interface PaginationParams {
-  from: number | null;
-  to: number | null;
-  limit: number;
-  offset: number;
-}
+import type { PaginationParams } from "@/types/api";
+
+export type { PaginationParams } from "@/types/api";
 
 /**
  * Parses a non-negative integer, or returns `null` when unusable.

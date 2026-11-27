@@ -4,6 +4,8 @@ import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
 export type { Paginado, RangoPaginado };
 
 export type CitaEstado = "PROGRAMADA" | "ATENDIDA" | "CANCELADA";
+/** Persisted appointment row under its legacy name, kept for old importers. */
+export type CitaMecanicaRow = { [K in keyof CitaFila]: CitaFila[K] };
 export interface CitaFila { id: number; id_vehiculo: number; fecha: string | null; hora: string | null; descripcion: string | null; estado: CitaEstado; duracion_minutos: number; confirmada_en: string | null; created_at: string; }
 export interface CitaInsert { id?: number; id_vehiculo: number; fecha?: string | null; hora?: string | null; descripcion?: string | null; estado?: CitaEstado; duracion_minutos?: number; confirmada_en?: string | null; created_at?: string; }
 export interface CitaUpdate { id_vehiculo?: number; fecha?: string | null; hora?: string | null; descripcion?: string | null; estado?: CitaEstado; duracion_minutos?: number; confirmada_en?: string | null; created_at?: string; }

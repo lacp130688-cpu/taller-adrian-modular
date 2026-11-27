@@ -9,10 +9,8 @@
 import type { RepuestoRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
 import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
-import type { Paginado } from "@/infrastructure/persistence";
-import type { RepuestoInsumoRow } from "@/infrastructure/core/supabase/types";
-import type { TipoRepuesto } from "@/types/api";
-import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
+import type { RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
+import type { Paginado, PaginationParams, TipoRepuesto } from "@/types/api";
 import {
   RepuestoInsumoCreateSchema,
   RepuestoInsumoUpdateSchema,

@@ -32,6 +32,9 @@ export interface RepuestoFila {
   created_at: string;
 }
 
+/** Persisted catalogue row under its legacy name, kept for old importers. */
+export type RepuestoInsumoRow = { [K in keyof RepuestoFila]: RepuestoFila[K] };
+
 export type RepuestoInsert = { nombre: string; tipo: TipoRepuesto } &
   Partial<Omit<RepuestoFila, "nombre" | "tipo">>;
 
@@ -41,6 +44,9 @@ export interface MovimientoFila {
   id: number; id_repuesto: number; tipo: TipoMovimiento; cantidad: number;
   fecha: string; motivo: string | null; created_at: string;
 }
+
+/** Persisted ledger row under its legacy name, kept for old importers. */
+export type MovimientoInventarioRow = { [K in keyof MovimientoFila]: MovimientoFila[K] };
 
 export type MovimientoInsert = { id_repuesto: number; tipo: TipoMovimiento; cantidad: number } &
   Partial<Pick<MovimientoFila, "id" | "fecha" | "motivo" | "created_at">>;

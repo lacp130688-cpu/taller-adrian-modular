@@ -29,13 +29,9 @@ import {
 import type { ConsumoConRepuesto } from "@/servicio/infrastructure/persistence/servicio.repository";
 
 /** Vehicle with its full workshop history. */
-export interface VehiculoConHistorial {
-  vehiculo: VehiculoRow;
-  citas: CitaMecanicaRow[];
-  servicios: ServicioMecanicoRow[];
-  /** Materials consumed by the service orders above (with the part name). */
-  consumos: ConsumoConRepuesto[];
-}
+import type { VehiculoConHistorial } from "@/vehiculo/domain/entities/vehiculo";
+
+export type { VehiculoConHistorial } from "@/vehiculo/domain/entities/vehiculo";
 
 export class VehiculoRepository {
   /**

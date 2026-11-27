@@ -37,16 +37,9 @@ export interface ClienteConVehiculos {
 }
 
 /** Full workshop history of a customer. Result of {@link ClienteRepository.obtenerConHistorial}. */
-export interface ClienteConHistorial {
-  cliente: ClienteRow;
-  vehiculos: VehiculoRow[];
-  /** Appointments of every vehicle owned by the customer. */
-  citas: CitaMecanicaRow[];
-  /** Service orders of every vehicle owned by the customer. */
-  servicios: ServicioMecanicoRow[];
-  /** Materials consumed by those service orders (with the part details). */
-  consumos: ConsumoConRepuesto[];
-}
+import type { ClienteConHistorial } from "@/cliente/domain/entities/cliente";
+
+export type { ClienteConHistorial } from "@/cliente/domain/entities/cliente";
 
 export class ClienteRepository {
   /**
