@@ -194,6 +194,7 @@
       "@/Models/*": [
         "./infrastructure/persistence/*"
       ],
+      "@/types/api": ["./domain/api"],
       "@/types/*": [
         "./infrastructure/persistence/types/*"
       ],

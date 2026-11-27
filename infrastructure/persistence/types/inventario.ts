@@ -4,7 +4,7 @@
  * Current stock is never stored as a column: it is derived by summing
  * ENTRADA minus SALIDA. See `lib/utils/stock.ts`.
  */
-import type { TipoMovimiento } from "./api";
+import type { TipoMovimiento } from "@/types/api";
 
 /** Full row as returned by the database. */
 export interface MovimientoInventario {
