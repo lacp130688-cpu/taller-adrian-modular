@@ -5,8 +5,7 @@
  * `@/lib/repositories` keeps the data-access surface in one place and makes a
  * rename a single-file change.
  *
- * Shared contracts ({@link Paginado}, {@link RangoPaginado}) are re-exported
- * here too, because every service takes a pagination window in its signature.
+ * The shared {@link Paginado} envelope is re-exported here too.
  */
 export type { Paginado } from "./shared";
 
