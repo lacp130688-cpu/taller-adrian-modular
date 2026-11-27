@@ -24,7 +24,7 @@ const { crearCuentaMock, detectarDuplicadosMock } = vi.hoisted(() => ({
   detectarDuplicadosMock: vi.fn(),
 }));
 
-vi.mock("@/app/api/_lib/crear-cuenta", () => ({
+vi.mock("@/auth/infrastructure/repositories/crear-cuenta-con-cliente", () => ({
   crearCuentaConCliente: crearCuentaMock,
 }));
 

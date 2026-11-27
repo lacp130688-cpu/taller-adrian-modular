@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  */
 const { crearCuentaMock } = vi.hoisted(() => ({ crearCuentaMock: vi.fn() }));
 
-vi.mock("@/app/api/_lib/crear-cuenta", () => ({
+vi.mock("@/auth/infrastructure/repositories/crear-cuenta-con-cliente", () => ({
   crearCuentaConCliente: crearCuentaMock,
 }));
 
