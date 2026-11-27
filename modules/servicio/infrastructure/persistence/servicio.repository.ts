@@ -19,7 +19,7 @@ import type {
 } from "@/lib/supabase/types";
 import type { ServicioEstadoFiltro } from "@/types/api";
 
-import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "./shared";
+import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "@/infrastructure/persistence/shared";
 
 /** A consumption line enriched with the part it refers to. */
 export interface ConsumoConRepuesto extends ConsumoRow {

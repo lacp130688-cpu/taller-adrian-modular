@@ -4,10 +4,10 @@
  * Owns the two referential rules of the spec for this table: the vehicle must
  * belong to an existing customer, and the plate must be unique.
  */
-import { BuscarVehiculos } from "@/application/use-cases/buscar-vehiculos";
-import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/domain/ports/vehiculo";
-import { SupabaseAlmacenamientoFotos } from "@/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
-import { SupabaseVehiculoRepository } from "@/infrastructure/repositories/supabase-vehiculo.adapter";
+import { BuscarVehiculos } from "@/vehiculo/application/use-cases/buscar-vehiculos";
+import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
+import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
+import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import { ClienteRepository, pathFromPublicUrl } from "@/infrastructure/persistence";
 import type { Paginado, VehiculoConHistorial } from "@/infrastructure/persistence";

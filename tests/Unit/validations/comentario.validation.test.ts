@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import * as comentario from "@/lib/validations/comentario.validation";
+import * as comentario from "@/comentario/infrastructure/helpers/validations/comentario.validation";
 
 const { ComentarioCreateSchema } = comentario;
 

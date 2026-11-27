@@ -17,11 +17,11 @@
  * request was well formed, they simply do not qualify yet. The detail line tells
  * them exactly what is missing.
  */
-import { LeerComentarios, ModerarComentario, PublicarComentario } from "@/application/use-cases/publicar-comentario";
-import type { ComentarioFila, Paginado } from "@/domain/entities/comentario";
-import type { ComentarioRepositoryPort, LecturaClientesPort } from "@/domain/ports/comentario";
-import { SupabaseClienteRepository } from "@/infrastructure/repositories/supabase-cliente.repository";
-import { SupabaseComentarioRepository } from "@/infrastructure/repositories/supabase-comentario.adapter";
+import { LeerComentarios, ModerarComentario, PublicarComentario } from "@/comentario/application/use-cases/publicar-comentario";
+import type { ComentarioFila, Paginado } from "@/comentario/domain/entities/comentario";
+import type { ComentarioRepositoryPort, LecturaClientesPort } from "@/comentario/domain/ports/comentario";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
+import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";
 import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/infrastructure/helpers/validations";

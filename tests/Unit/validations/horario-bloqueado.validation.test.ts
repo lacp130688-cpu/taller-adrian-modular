@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   HorarioBloqueadoCreateSchema,
   HorarioBloqueadoUpdateSchema,
-} from "@/lib/validations/horario-bloqueado.validation";
+} from "@/horario-bloqueado/infrastructure/helpers/validations/horario-bloqueado.validation";
 
 const base = { fecha: "2026-05-01", hora_inicio: "09:00", hora_fin: "10:00" };
 

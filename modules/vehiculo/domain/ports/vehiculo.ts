@@ -12,7 +12,7 @@ import type {
   VehiculoFila,
   VehiculoInsert,
   VehiculoUpdate,
-} from "@/domain/entities/vehiculo";
+} from "@/vehiculo/domain/entities/vehiculo";
 
 export interface VehiculoRepositoryPort<THistorialResto = unknown> {
   listar(rango?: RangoPaginado, buscar?: string): Promise<Paginado<VehiculoFila>>;

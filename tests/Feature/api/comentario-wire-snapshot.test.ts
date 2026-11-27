@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ComentarioService } from "@/application/use-cases/comentario.service";
+import type { ComentarioService } from "@/comentario/application/use-cases/comentario.service";
 /** Byte-level approval of the review envelopes before and after the port change. */
 const estado = vi.hoisted(() => ({
   listar: vi.fn(), crear: vi.fn(), eliminar: vi.fn(),

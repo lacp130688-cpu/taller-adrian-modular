@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { COLORES_VEHICULO, VehiculoCreateSchema, VehiculoUpdateSchema } from "@/lib/validations/vehiculo.validation";
+import { COLORES_VEHICULO, VehiculoCreateSchema, VehiculoUpdateSchema } from "@/vehiculo/infrastructure/helpers/validations/vehiculo.validation";
 
 const base = { id_cliente: 1, placa: "5318ERI", color: "Gris" };
 

@@ -56,8 +56,8 @@ vi.mock("@/lib/supabase/admin", () => ({
   getSupabaseAdmin: () => fakeSupabase(driver.llamadas, driver.filas),
 }));
 
-import { ClienteRepository } from "@/lib/repositories/cliente.repository";
-import { VehiculoRepository } from "@/lib/repositories/vehiculo.repository";
+import { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
+import { VehiculoRepository } from "@/vehiculo/infrastructure/persistence/vehiculo.repository";
 
 beforeEach(() => {
   driver.llamadas.length = 0;

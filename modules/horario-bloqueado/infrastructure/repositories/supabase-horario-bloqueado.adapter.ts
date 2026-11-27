@@ -9,12 +9,12 @@ import type {
   HorarioBloqueadoInsert,
   HorarioBloqueadoUpdate,
   Paginado,
-} from "@/domain/entities/horario-bloqueado";
+} from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 import type {
   FiltroBloqueos,
   HorarioBloqueadoRepositoryPort,
   LecturaBloqueosPort,
-} from "@/domain/ports/horario-bloqueado";
+} from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { HorarioBloqueadoRepository } from "@/lib/repositories";
 
 export class SupabaseHorarioBloqueadoRepository

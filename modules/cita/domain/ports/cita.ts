@@ -1,9 +1,9 @@
 /** Appointment contracts consumed by the service; signatures mirror `CitaRepository`. */
-import type { CitaConVehiculo, CitaConVehiculoOpcional, CitaFila, CitaInsert, CitaUpdate, CitaEstado, FiltroCitas, OrdenServicioFila, OrdenServicioInsert, Paginado } from "@/domain/entities/cita";
-import type { VehiculoFila } from "@/domain/entities/vehiculo";
+import type { CitaConVehiculo, CitaConVehiculoOpcional, CitaFila, CitaInsert, CitaUpdate, CitaEstado, FiltroCitas, OrdenServicioFila, OrdenServicioInsert, Paginado } from "@/cita/domain/entities/cita";
+import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
 
 /** Already defined in the bloqueos slice; re-exported for the cita boundary. */
-export type { LecturaBloqueosPort } from "@/domain/ports/horario-bloqueado";
+export type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 
 export interface CitaRepositoryPort {
   listar(filtro?: FiltroCitas): Promise<Paginado<CitaFila>>;

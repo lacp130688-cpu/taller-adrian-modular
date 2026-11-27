@@ -7,16 +7,16 @@
  * update harmless - nothing to lose - and makes an out-of-band edit of the
  * catalogue impossible to mistake for a stock change.
  */
-import { ConsultarStock } from "@/application/use-cases/consultar-stock";
-import type { FiltroMovimientos, Paginado } from "@/domain/entities/repuesto-inventario";
+import { ConsultarStock } from "@/inventario/application/use-cases/consultar-stock";
+import type { FiltroMovimientos, Paginado } from "@/inventario/domain/entities/repuesto-inventario";
 import type {
   InventarioRepositoryPort,
   RepuestoRepositoryPort,
-} from "@/domain/ports/repuesto-inventario";
+} from "@/inventario/domain/ports/repuesto-inventario";
 import {
   SupabaseInventarioRepository,
   SupabaseRepuestoRepository,
-} from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
+} from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import type { MovimientoInventarioRow, RepuestoInsumoRow } from "@/infrastructure/core/supabase/types";
 import type { PaginationParams } from "@/infrastructure/helpers/utils/pagination";

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { COLORES_VEHICULO } from "@/lib/validations/vehiculo.validation";
+import { COLORES_VEHICULO } from "@/vehiculo/infrastructure/helpers/validations/vehiculo.validation";
 
 /**
  * The color catalog necessarily lives in three places:

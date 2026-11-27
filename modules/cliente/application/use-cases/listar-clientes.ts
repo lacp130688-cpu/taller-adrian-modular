@@ -9,8 +9,8 @@ import type {
   ClienteFila,
   Paginado,
   RangoPaginado,
-} from "@/domain/entities/cliente";
-import type { ClientePort } from "@/domain/ports/cliente";
+} from "@/cliente/domain/entities/cliente";
+import type { ClientePort } from "@/cliente/domain/ports/cliente";
 
 export class ListarClientes {
   constructor(private readonly clientes: ClientePort) {}

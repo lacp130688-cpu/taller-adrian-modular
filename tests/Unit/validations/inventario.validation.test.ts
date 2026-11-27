@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   MovimientoInventarioCreateSchema,
   MovimientoInventarioUpdateSchema,
-} from "@/lib/validations/inventario.validation";
+} from "@/inventario/infrastructure/helpers/validations/inventario.validation";
 import { TIPOS_MOVIMIENTO } from "@/types/api";
 
 const TIPO = TIPOS_MOVIMIENTO[0];

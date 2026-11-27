@@ -16,7 +16,7 @@ import type {
 import { aMinutos, rangosSeSolapan } from "@/lib/utils/horario";
 import type { CitaEstado } from "@/types/api";
 
-import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "./shared";
+import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "@/infrastructure/persistence/shared";
 
 /** Optional filters accepted by {@link CitaRepository.listar}. */
 export interface FiltroCitas {

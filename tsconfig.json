@@ -32,6 +32,156 @@
       "@/app/Controllers/*": [
         "./interfaces/http/controllers/*"
       ],
+      "@/app/Controllers/api-auth-bootstrap-admin.controller": [
+        "./modules/auth/interfaces/http/controllers/api-auth-bootstrap-admin.controller"
+      ],
+      "@/app/Controllers/api-auth-forgot-password.controller": [
+        "./modules/auth/interfaces/http/controllers/api-auth-forgot-password.controller"
+      ],
+      "@/app/Controllers/api-auth-login.controller": [
+        "./modules/auth/interfaces/http/controllers/api-auth-login.controller"
+      ],
+      "@/app/Controllers/api-auth-logout.controller": [
+        "./modules/auth/interfaces/http/controllers/api-auth-logout.controller"
+      ],
+      "@/app/Controllers/api-auth-me.controller": [
+        "./modules/auth/interfaces/http/controllers/api-auth-me.controller"
+      ],
+      "@/app/Controllers/api-auth-register.controller": [
+        "./modules/auth/interfaces/http/controllers/api-auth-register.controller"
+      ],
+      "@/app/Controllers/api-citas-alertas.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas-alertas.controller"
+      ],
+      "@/app/Controllers/api-citas-conteo.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas-conteo.controller"
+      ],
+      "@/app/Controllers/api-citas-disponibilidad.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas-disponibilidad.controller"
+      ],
+      "@/app/Controllers/api-citas-id-confirmar.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas-id-confirmar.controller"
+      ],
+      "@/app/Controllers/api-citas-id-estado.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas-id-estado.controller"
+      ],
+      "@/app/Controllers/api-citas-id-pdf.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas-id-pdf.controller"
+      ],
+      "@/app/Controllers/api-citas-id.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas-id.controller"
+      ],
+      "@/app/Controllers/api-citas.controller": [
+        "./modules/cita/interfaces/http/controllers/api-citas.controller"
+      ],
+      "@/app/Controllers/api-clientes-id-historial.controller": [
+        "./modules/cliente/interfaces/http/controllers/api-clientes-id-historial.controller"
+      ],
+      "@/app/Controllers/api-clientes-id.controller": [
+        "./modules/cliente/interfaces/http/controllers/api-clientes-id.controller"
+      ],
+      "@/app/Controllers/api-clientes-me.controller": [
+        "./modules/cliente/interfaces/http/controllers/api-clientes-me.controller"
+      ],
+      "@/app/Controllers/api-clientes.controller": [
+        "./modules/cliente/interfaces/http/controllers/api-clientes.controller"
+      ],
+      "@/app/Controllers/api-comentarios-id.controller": [
+        "./modules/comentario/interfaces/http/controllers/api-comentarios-id.controller"
+      ],
+      "@/app/Controllers/api-comentarios.controller": [
+        "./modules/comentario/interfaces/http/controllers/api-comentarios.controller"
+      ],
+      "@/app/Controllers/api-consumos-id.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-consumos-id.controller"
+      ],
+      "@/app/Controllers/api-horarios-bloqueados-abastecimiento.controller": [
+        "./modules/horario-bloqueado/interfaces/http/controllers/api-horarios-bloqueados-abastecimiento.controller"
+      ],
+      "@/app/Controllers/api-horarios-bloqueados-conflictos.controller": [
+        "./modules/horario-bloqueado/interfaces/http/controllers/api-horarios-bloqueados-conflictos.controller"
+      ],
+      "@/app/Controllers/api-horarios-bloqueados-id.controller": [
+        "./modules/horario-bloqueado/interfaces/http/controllers/api-horarios-bloqueados-id.controller"
+      ],
+      "@/app/Controllers/api-horarios-bloqueados.controller": [
+        "./modules/horario-bloqueado/interfaces/http/controllers/api-horarios-bloqueados.controller"
+      ],
+      "@/app/Controllers/api-inventario-entradas.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-inventario-entradas.controller"
+      ],
+      "@/app/Controllers/api-inventario-movimientos.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-inventario-movimientos.controller"
+      ],
+      "@/app/Controllers/api-inventario-salidas.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-inventario-salidas.controller"
+      ],
+      "@/app/Controllers/api-inventario-stock-id.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-inventario-stock-id.controller"
+      ],
+      "@/app/Controllers/api-inventario.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-inventario.controller"
+      ],
+      "@/app/Controllers/api-mis-citas-id-confirmar.controller": [
+        "./modules/cita/interfaces/http/controllers/api-mis-citas-id-confirmar.controller"
+      ],
+      "@/app/Controllers/api-mis-citas-id.controller": [
+        "./modules/cita/interfaces/http/controllers/api-mis-citas-id.controller"
+      ],
+      "@/app/Controllers/api-mis-citas.controller": [
+        "./modules/cita/interfaces/http/controllers/api-mis-citas.controller"
+      ],
+      "@/app/Controllers/api-mis-vehiculos-id-historial.controller": [
+        "./modules/vehiculo/interfaces/http/controllers/api-mis-vehiculos-id-historial.controller"
+      ],
+      "@/app/Controllers/api-mis-vehiculos-id.controller": [
+        "./modules/vehiculo/interfaces/http/controllers/api-mis-vehiculos-id.controller"
+      ],
+      "@/app/Controllers/api-mis-vehiculos.controller": [
+        "./modules/vehiculo/interfaces/http/controllers/api-mis-vehiculos.controller"
+      ],
+      "@/app/Controllers/api-repuestos-id-movimientos.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-repuestos-id-movimientos.controller"
+      ],
+      "@/app/Controllers/api-repuestos-id.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-repuestos-id.controller"
+      ],
+      "@/app/Controllers/api-repuestos.controller": [
+        "./modules/inventario/interfaces/http/controllers/api-repuestos.controller"
+      ],
+      "@/app/Controllers/api-servicios-id-concluir.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-servicios-id-concluir.controller"
+      ],
+      "@/app/Controllers/api-servicios-id-consumos.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-servicios-id-consumos.controller"
+      ],
+      "@/app/Controllers/api-servicios-id-costo.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-servicios-id-costo.controller"
+      ],
+      "@/app/Controllers/api-servicios-id-reabrir.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-servicios-id-reabrir.controller"
+      ],
+      "@/app/Controllers/api-servicios-id-recibo.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-servicios-id-recibo.controller"
+      ],
+      "@/app/Controllers/api-servicios-id.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-servicios-id.controller"
+      ],
+      "@/app/Controllers/api-servicios.controller": [
+        "./modules/servicio/interfaces/http/controllers/api-servicios.controller"
+      ],
+      "@/app/Controllers/api-vehiculos-id-foto.controller": [
+        "./modules/vehiculo/interfaces/http/controllers/api-vehiculos-id-foto.controller"
+      ],
+      "@/app/Controllers/api-vehiculos-id-historial.controller": [
+        "./modules/vehiculo/interfaces/http/controllers/api-vehiculos-id-historial.controller"
+      ],
+      "@/app/Controllers/api-vehiculos-id.controller": [
+        "./modules/vehiculo/interfaces/http/controllers/api-vehiculos-id.controller"
+      ],
+      "@/app/Controllers/api-vehiculos.controller": [
+        "./modules/vehiculo/interfaces/http/controllers/api-vehiculos.controller"
+      ],
       "@/app/Middleware/*": [
         "./interfaces/http/middleware/*"
       ],

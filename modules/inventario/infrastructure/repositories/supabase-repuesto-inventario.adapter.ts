@@ -4,8 +4,8 @@
  * delegate keeps the contracts testable and lets a double and an adapter be
  * compared with the same input.
  */
-import type { FiltroMovimientos, Paginado, RangoPaginado, RepuestosConLedger, RepuestoFila, RepuestoInsert, RepuestoUpdate, TipoRepuesto, MovimientoFila, MovimientoInsert } from "@/domain/entities/repuesto-inventario";
-import type { InventarioRepositoryPort, LecturaInventarioPort, LecturaRepuestosPort, RepuestoRepositoryPort } from "@/domain/ports/repuesto-inventario";
+import type { FiltroMovimientos, Paginado, RangoPaginado, RepuestosConLedger, RepuestoFila, RepuestoInsert, RepuestoUpdate, TipoRepuesto, MovimientoFila, MovimientoInsert } from "@/inventario/domain/entities/repuesto-inventario";
+import type { InventarioRepositoryPort, LecturaInventarioPort, LecturaRepuestosPort, RepuestoRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
 import { InventarioRepository, RepuestoRepository } from "@/lib/repositories";
 
 export class SupabaseRepuestoRepository

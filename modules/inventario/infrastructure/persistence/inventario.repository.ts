@@ -18,7 +18,7 @@ import type {
   RepuestoInsumoRow,
 } from "@/lib/supabase/types";
 
-import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "./shared";
+import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "@/infrastructure/persistence/shared";
 
 /**
  * The ledger columns needed to derive stock, plus which part they belong to.

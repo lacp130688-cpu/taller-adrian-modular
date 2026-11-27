@@ -9,26 +9,26 @@
  * defaults, so a route handler can just do `new ClienteService()` while a test
  * can inject fakes.
  */
-export { ClienteService } from "./cliente.service";
+export { ClienteService } from "@/cliente/application/use-cases/cliente.service";
 
-export { VehiculoService } from "./vehiculo.service";
+export { VehiculoService } from "@/vehiculo/application/use-cases/vehiculo.service";
 
-export { CitaService } from "./cita.service";
-export type { DisponibilidadDia, EstadoCitaEntrada, FranjaDisponibilidad } from "./cita.service";
+export { CitaService } from "@/cita/application/use-cases/cita.service";
+export type { DisponibilidadDia, EstadoCitaEntrada, FranjaDisponibilidad } from "@/cita/application/use-cases/cita.service";
 
-export { HorarioBloqueadoService } from "./horario-bloqueado.service";
+export { HorarioBloqueadoService } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 
-export { ServicioService } from "./servicio.service";
+export { ServicioService } from "@/servicio/application/use-cases/servicio.service";
 export type {
   CostoServicio,
   ConsumoActualizacionInput,
   ConsumoRegistroInput,
-} from "./servicio.service";
+} from "@/servicio/application/use-cases/servicio.service";
 
-export { RepuestoService } from "./repuesto.service";
+export { RepuestoService } from "@/inventario/application/use-cases/repuesto.service";
 
-export { InventarioService } from "./inventario.service";
-export type { RepuestoConStock } from "./inventario.service";
+export { InventarioService } from "@/inventario/application/use-cases/inventario.service";
+export type { RepuestoConStock } from "@/inventario/application/use-cases/inventario.service";
 
-export { ComentarioService, CITAS_ATENDIDAS_MINIMAS } from "./comentario.service";
-export type { ComentarioPublico } from "./comentario.service";
+export { ComentarioService, CITAS_ATENDIDAS_MINIMAS } from "@/comentario/application/use-cases/comentario.service";
+export type { ComentarioPublico } from "@/comentario/application/use-cases/comentario.service";

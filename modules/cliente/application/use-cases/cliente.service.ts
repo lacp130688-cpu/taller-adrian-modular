@@ -4,10 +4,10 @@
  * This is the layer that owns the Spanish end-user messages, the 404/409
  * decisions and the cross-repository coordination. Repositories only move rows.
  */
-import { ListarClientes } from "@/application/use-cases/listar-clientes";
-import type { ClienteInsert, ClienteRango, ClienteUpdate } from "@/domain/entities/cliente";
-import type { ClientePort } from "@/domain/ports/cliente";
-import { SupabaseClienteRepository } from "@/infrastructure/repositories/supabase-cliente.repository";
+import { ListarClientes } from "@/cliente/application/use-cases/listar-clientes";
+import type { ClienteInsert, ClienteRango, ClienteUpdate } from "@/cliente/domain/entities/cliente";
+import type { ClientePort } from "@/cliente/domain/ports/cliente";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import type { ClienteConHistorial } from "@/infrastructure/persistence";
 import type { Paginado } from "@/infrastructure/persistence";

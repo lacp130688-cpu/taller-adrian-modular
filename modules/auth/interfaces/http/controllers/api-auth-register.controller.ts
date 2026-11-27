@@ -49,12 +49,12 @@ import {
 } from "@/lib/validations/reglas";
 
 import { parseBody } from "@/app/api/_lib/route-helpers";
-import { CrearCuentaCompensada } from "@/application/use-cases/crear-cuenta-compensada";
-import type { GestionCuentasPort } from "@/domain/ports/auth";
-import { SupabaseGestionCuentasAdapter } from "@/infrastructure/repositories/supabase-auth.adapter";
+import { CrearCuentaCompensada } from "@/auth/application/use-cases/crear-cuenta-compensada";
+import type { GestionCuentasPort } from "@/auth/domain/ports/auth";
+import { SupabaseGestionCuentasAdapter } from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ClienteService } from "@/application/use-cases/cliente.service";
+import { ClienteService } from "@/cliente/application/use-cases/cliente.service";
 import { created } from "@/lib/utils/response";
 
 /** Supabase refuses anything shorter than 6 characters by default. */

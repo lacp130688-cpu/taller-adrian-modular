@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ClienteCreateSchema, ClienteUpdateSchema } from "@/lib/validations/cliente.validation";
+import { ClienteCreateSchema, ClienteUpdateSchema } from "@/cliente/infrastructure/helpers/validations/cliente.validation";
 
 /**
  * The customer name is now stored as `nombres` + `apellidos`, not as one free

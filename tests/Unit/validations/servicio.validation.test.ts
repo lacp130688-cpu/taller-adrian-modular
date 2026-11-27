@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ServicioMecanicoCreateSchema,
   ServicioMecanicoUpdateSchema,
-} from "@/lib/validations/servicio.validation";
+} from "@/servicio/infrastructure/helpers/validations/servicio.validation";
 
 describe("ServicioMecanicoCreateSchema", () => {
   it("accepts the minimal payload and defaults money/time to zero", () => {

@@ -21,8 +21,8 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 
-import type { RevocacionSesionesPort } from "@/domain/ports/auth";
-import { SupabaseRevocacionSesionesAdapter } from "@/infrastructure/repositories/supabase-auth.adapter";
+import type { RevocacionSesionesPort } from "@/auth/domain/ports/auth";
+import { SupabaseRevocacionSesionesAdapter } from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { getSupabaseAnon } from "@/lib/supabase/server";

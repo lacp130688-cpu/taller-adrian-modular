@@ -27,8 +27,8 @@ import {
   normalizarTerminoBusqueda,
   type Paginado,
   type RangoPaginado,
-} from "./shared";
-import type { ConsumoConRepuesto } from "./servicio.repository";
+} from "@/infrastructure/persistence/shared";
+import type { ConsumoConRepuesto } from "@/servicio/infrastructure/persistence/servicio.repository";
 
 /** Cliente plus its vehicles. Result of {@link ClienteRepository.obtenerConVehiculos}. */
 export interface ClienteConVehiculos {

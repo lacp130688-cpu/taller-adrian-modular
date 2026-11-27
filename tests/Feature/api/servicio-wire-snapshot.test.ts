@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ServicioService } from "@/application/use-cases/servicio.service";
+import type { ServicioService } from "@/servicio/application/use-cases/servicio.service";
 /** Byte-level approval of the service envelopes before and after the port change. */
 const estado = vi.hoisted(() => ({
   getUser: vi.fn(), requireAdmin: vi.fn(), listar: vi.fn(), crear: vi.fn(),

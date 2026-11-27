@@ -31,7 +31,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ComentarioInsert, ComentarioRow } from "@/lib/supabase/types";
 import { nombreCompletoPersona } from "@/lib/validations/reglas";
 
-import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "./shared";
+import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "@/infrastructure/persistence/shared";
 
 /**
  * A review joined with the display name of its author.

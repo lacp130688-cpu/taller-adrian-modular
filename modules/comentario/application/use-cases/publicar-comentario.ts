@@ -1,6 +1,6 @@
 /** Thin review operations; workshop and authorization rules stay in `ComentarioService`. */
-import type { ComentarioFila, ComentarioInsert, ComentarioRow, Paginado, RangoPaginado } from "@/domain/entities/comentario";
-import type { ComentarioRepositoryPort, LecturaCitasAtendidasPort } from "@/domain/ports/comentario";
+import type { ComentarioFila, ComentarioInsert, ComentarioRow, Paginado, RangoPaginado } from "@/comentario/domain/entities/comentario";
+import type { ComentarioRepositoryPort, LecturaCitasAtendidasPort } from "@/comentario/domain/ports/comentario";
 export class PublicarComentario {
   constructor(private readonly comentarios: ComentarioRepositoryPort, private readonly citas: LecturaCitasAtendidasPort) {}
   contarCitasAtendidas(idCliente: number): Promise<number> { return this.citas.contarCitasAtendidasPorCliente(idCliente); }

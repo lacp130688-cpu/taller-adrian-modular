@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { RepuestoService, type RepuestoPuerto } from "@/application/use-cases/repuesto.service";
+import { RepuestoService, type RepuestoPuerto } from "@/inventario/application/use-cases/repuesto.service";
 import type { RepuestoInsumoRow } from "@/lib/supabase/types";
 
 // ---------------------------------------------------------------------------

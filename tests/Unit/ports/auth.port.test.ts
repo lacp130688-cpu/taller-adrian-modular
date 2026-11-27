@@ -1,22 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CrearCuentaCompensada } from "@/application/use-cases/crear-cuenta-compensada";
+import { CrearCuentaCompensada } from "@/auth/application/use-cases/crear-cuenta-compensada";
 import type {
   CuentaCreadaPort,
   DatosCuentaPort,
   ErrorRevocacion,
   PrincipalAutenticado,
-} from "@/domain/ports/auth";
+} from "@/auth/domain/ports/auth";
 import type {
   AutenticacionPort,
   GestionCuentasPort,
   RevocacionSesionesPort,
-} from "@/domain/ports/auth";
+} from "@/auth/domain/ports/auth";
 import {
   SupabaseAutenticacionAdapter,
   SupabaseGestionCuentasAdapter,
   SupabaseRevocacionSesionesAdapter,
-} from "@/infrastructure/repositories/supabase-auth.adapter";
+} from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 
 const principal: PrincipalAutenticado = {

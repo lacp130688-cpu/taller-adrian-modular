@@ -1,8 +1,8 @@
 /** Structural work-order and consumption types, mirroring persisted rows. */
-import type { OrdenServicioFila, OrdenServicioInsert } from "@/domain/entities/cita";
-import type { VehiculoFila } from "@/domain/entities/vehiculo";
-export type { OrdenServicioFila, OrdenServicioInsert } from "@/domain/entities/cita";
-export type { Paginado, RangoPaginado } from "@/domain/entities/cliente";
+import type { OrdenServicioFila, OrdenServicioInsert } from "@/cita/domain/entities/cita";
+import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
+export type { OrdenServicioFila, OrdenServicioInsert } from "@/cita/domain/entities/cita";
+export type { Paginado, RangoPaginado } from "@/cliente/domain/entities/cliente";
 /** Derived lifecycle filter, kept in the domain so application never imports `Models`. */
 export type FiltroEstadoServicio = "pendiente" | "atendida" | "concluida";
 export type OrdenServicioUpdate = Partial<OrdenServicioInsert>;

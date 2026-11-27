@@ -58,7 +58,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   getSupabaseAdmin: () => fakeSupabase({ pageError: driver.pageError, total: driver.total }),
 }));
 
-import { ComentarioRepository } from "@/lib/repositories/comentario.repository";
+import { ComentarioRepository } from "@/comentario/infrastructure/persistence/comentario.repository";
 
 describe("ComentarioRepository.listarPublicos", () => {
   it("returns an empty page with the true total when the range starts past the last row (PGRST103)", async () => {

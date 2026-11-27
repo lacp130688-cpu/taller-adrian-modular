@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { CerrarOrdenServicio, CrearOrdenServicio, ListarConsumosServicio, ListarOrdenesServicio } from "@/application/use-cases/ordenes-servicio";
-import type { ConsumoConRepuestoFila, OrdenServicioFila } from "@/domain/entities/servicio";
-import type { ServicioRepositoryPort } from "@/domain/ports/servicio";
-import { SupabaseServicioRepository } from "@/infrastructure/repositories/supabase-servicio.adapter";
+import { CerrarOrdenServicio, CrearOrdenServicio, ListarConsumosServicio, ListarOrdenesServicio } from "@/servicio/application/use-cases/ordenes-servicio";
+import type { ConsumoConRepuestoFila, OrdenServicioFila } from "@/servicio/domain/entities/servicio";
+import type { ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
+import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";
 const orden: OrdenServicioFila = { id: 1, id_vehiculo: 1, id_cita: 5, descripcion: null, mano_obra: 100, tiempo_trabajo: 2, fecha: "2026-05-01", created_at: "2026-04-30T00:00:00Z", concluido_at: null, concluido_por: null };
 const otra = { ...orden, id: 2, id_vehiculo: 3, id_cita: null, mano_obra: 0 };
 const consumo: ConsumoConRepuestoFila = { id: 1, id_servicio: 1, id_repuesto: 10, cantidad: 2, precio_unitario: 50, created_at: "2026-05-01T00:00:00Z", repuesto_nombre: "Filtro", repuesto_marca: null, repuesto_tamano: null, repuesto_modelo_aplica: null, repuesto_nro_parte: null, repuesto_unidad_medida: null };

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CitaService, type BloqueosPuerto, type CitaPuerto, type ServiciosPuerto, type VehiculosPuerto } from "@/application/use-cases/cita.service";
-import { ahoraEnTaller } from "@/application/use-cases/horario-bloqueado.service";
+import { CitaService, type BloqueosPuerto, type CitaPuerto, type ServiciosPuerto, type VehiculosPuerto } from "@/cita/application/use-cases/cita.service";
+import { ahoraEnTaller } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 import type { CitaMecanicaRow } from "@/lib/supabase/types";
 
 // ---------------------------------------------------------------------------

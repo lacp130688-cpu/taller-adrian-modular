@@ -1,6 +1,6 @@
 /** Thin work-order operations; every business rule stays in `ServicioService`. */
-import type { ConsumoConRepuestoFila, FiltroEstadoServicio, OrdenServicioFila, OrdenServicioInsert, OrdenServicioUpdate, Paginado, RangoPaginado } from "@/domain/entities/servicio";
-import type { ServicioRepositoryPort } from "@/domain/ports/servicio";
+import type { ConsumoConRepuestoFila, FiltroEstadoServicio, OrdenServicioFila, OrdenServicioInsert, OrdenServicioUpdate, Paginado, RangoPaginado } from "@/servicio/domain/entities/servicio";
+import type { ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
 export class ListarOrdenesServicio {
   constructor(private readonly servicios: ServicioRepositoryPort) {}
   ejecutar(rango?: RangoPaginado, estado?: FiltroEstadoServicio): Promise<Paginado<OrdenServicioFila>> { return this.servicios.listar(rango, estado); }

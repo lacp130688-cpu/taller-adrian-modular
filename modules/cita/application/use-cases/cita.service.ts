@@ -16,10 +16,10 @@
  * a mechanic's blocked range (409 `HORARIO_BLOQUEADO`), and `disponibilidad`
  * computes the day's free slots from the very same overlap rule.
  */
-import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/application/use-cases/agenda-citas";
-import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from "@/domain/ports/cita";
-import type { LecturaBloqueosPort } from "@/domain/ports/horario-bloqueado";
-import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/infrastructure/repositories/supabase-cita.adapter";
+import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/cita/application/use-cases/agenda-citas";
+import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
+import type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
+import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import { ApiError, ERROR_CODES } from "@/infrastructure/core/errors/api-error";
 import type { CitaConVehiculo } from "@/infrastructure/persistence";
 import type { Paginado } from "@/infrastructure/persistence";

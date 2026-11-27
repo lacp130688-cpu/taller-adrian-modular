@@ -18,11 +18,11 @@
  */
 import { NextRequest } from "next/server";
 
-import type { AutenticacionPort, RevocacionSesionesPort } from "@/domain/ports/auth";
+import type { AutenticacionPort, RevocacionSesionesPort } from "@/auth/domain/ports/auth";
 import {
   SupabaseAutenticacionAdapter,
   SupabaseRevocacionSesionesAdapter,
-} from "@/infrastructure/repositories/supabase-auth.adapter";
+} from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ok } from "@/lib/utils/response";

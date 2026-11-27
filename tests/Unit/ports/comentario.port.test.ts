@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { LeerComentarios, ModerarComentario, PublicarComentario } from "@/application/use-cases/publicar-comentario";
-import type { ComentarioFila, ComentarioInsert, ComentarioRow } from "@/domain/entities/comentario";
-import type { ComentarioRepositoryPort, LecturaCitasAtendidasPort } from "@/domain/ports/comentario";
-import { SupabaseComentarioRepository } from "@/infrastructure/repositories/supabase-comentario.adapter";
+import { LeerComentarios, ModerarComentario, PublicarComentario } from "@/comentario/application/use-cases/publicar-comentario";
+import type { ComentarioFila, ComentarioInsert, ComentarioRow } from "@/comentario/domain/entities/comentario";
+import type { ComentarioRepositoryPort, LecturaCitasAtendidasPort } from "@/comentario/domain/ports/comentario";
+import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 
 const fila: ComentarioRow = { id: 8, id_cliente: 3, calificacion: 5, comentario: "Excelente servicio", created_at: "2026-05-01T00:00:00Z" };
 const publica: ComentarioFila = { ...fila, nombre_cliente: "Ana Perez" };

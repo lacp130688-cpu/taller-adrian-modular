@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CitaService } from "@/application/use-cases/cita.service";
-import type { HorarioBloqueadoService } from "@/application/use-cases/horario-bloqueado.service";
+import type { CitaService } from "@/cita/application/use-cases/cita.service";
+import type { HorarioBloqueadoService } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 
 /** Byte-level approval of the blocked-range and availability reads. */
 const estado = vi.hoisted(() => ({

@@ -16,7 +16,7 @@ vi.mock("@/lib/repositories", () => ({
   },
   ClienteRepository: class { obtenerPorId() { return Promise.resolve(estado.cliente); } },
 }));
-import { ComentarioService } from "@/application/use-cases/comentario.service";
+import { ComentarioService } from "@/comentario/application/use-cases/comentario.service";
 beforeEach(() => {
   vi.clearAllMocks();
   estado.citasAtendidas = 1;

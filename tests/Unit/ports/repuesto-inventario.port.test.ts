@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ConsultarStock } from "@/application/use-cases/consultar-stock";
-import type { MovimientoFila, RepuestoFila } from "@/domain/entities/repuesto-inventario";
-import type { InventarioRepositoryPort, LecturaInventarioPort, LecturaRepuestosPort, RepuestoRepositoryPort } from "@/domain/ports/repuesto-inventario";
-import { SupabaseInventarioRepository, SupabaseRepuestoRepository } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
-import { InventarioService, type InventarioPuerto } from "@/application/use-cases/inventario.service";
-import { RepuestoService, type RepuestoPuerto } from "@/application/use-cases/repuesto.service";
+import { ConsultarStock } from "@/inventario/application/use-cases/consultar-stock";
+import type { MovimientoFila, RepuestoFila } from "@/inventario/domain/entities/repuesto-inventario";
+import type { InventarioRepositoryPort, LecturaInventarioPort, LecturaRepuestosPort, RepuestoRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
+import { SupabaseInventarioRepository, SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
+import { InventarioService, type InventarioPuerto } from "@/inventario/application/use-cases/inventario.service";
+import { RepuestoService, type RepuestoPuerto } from "@/inventario/application/use-cases/repuesto.service";
 
 const repuesto: RepuestoFila = {
   id: 10, nombre: "Filtro", tipo: "FILTROS", marca: null, nro_parte: null,

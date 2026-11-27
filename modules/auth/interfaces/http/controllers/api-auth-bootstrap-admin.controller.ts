@@ -40,9 +40,9 @@ import {
 } from "@/lib/validations/reglas";
 
 import { parseBody } from "@/app/api/_lib/route-helpers";
-import { CrearCuentaCompensada } from "@/application/use-cases/crear-cuenta-compensada";
-import type { GestionCuentasPort } from "@/domain/ports/auth";
-import { SupabaseGestionCuentasAdapter } from "@/infrastructure/repositories/supabase-auth.adapter";
+import { CrearCuentaCompensada } from "@/auth/application/use-cases/crear-cuenta-compensada";
+import type { GestionCuentasPort } from "@/auth/domain/ports/auth";
+import { SupabaseGestionCuentasAdapter } from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError, ERROR_CODES } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { created } from "@/lib/utils/response";

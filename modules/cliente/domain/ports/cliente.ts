@@ -12,7 +12,7 @@ import type {
   ClienteUpdate,
   Paginado,
   RangoPaginado,
-} from "@/domain/entities/cliente";
+} from "@/cliente/domain/entities/cliente";
 
 export interface ClientePort<THistorialResto = unknown> {
   listar(rango?: RangoPaginado, buscar?: string): Promise<Paginado<ClienteFila>>;

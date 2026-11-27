@@ -22,7 +22,7 @@ import {
   escapeLike,
   type Paginado,
   type RangoPaginado,
-} from "./shared";
+} from "@/infrastructure/persistence/shared";
 
 export class RepuestoRepository {
   /**

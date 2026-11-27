@@ -1,6 +1,6 @@
 /** Thin read of blocked ranges: date, interval and reminder rules stay in services. */
-import type { HorarioBloqueadoFila } from "@/domain/entities/horario-bloqueado";
-import type { LecturaBloqueosPort } from "@/domain/ports/horario-bloqueado";
+import type { HorarioBloqueadoFila } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
+import type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 
 export class ConsultarBloqueos {
   constructor(private readonly bloqueos: LecturaBloqueosPort) {}

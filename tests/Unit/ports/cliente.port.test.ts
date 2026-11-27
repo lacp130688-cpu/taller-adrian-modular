@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ListarClientes } from "@/application/use-cases/listar-clientes";
-import type { ClientePort } from "@/domain/ports/cliente";
-import { SupabaseClienteRepository } from "@/infrastructure/repositories/supabase-cliente.repository";
+import { ListarClientes } from "@/cliente/application/use-cases/listar-clientes";
+import type { ClientePort } from "@/cliente/domain/ports/cliente";
+import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import type { ClienteConHistorial } from "@/lib/repositories";
 import type { ClienteRow } from "@/lib/supabase/types";
-import { ClienteService } from "@/application/use-cases/cliente.service";
+import { ClienteService } from "@/cliente/application/use-cases/cliente.service";
 
 type ClientePuerto = ClientePort<Omit<ClienteConHistorial, "cliente">>;
 

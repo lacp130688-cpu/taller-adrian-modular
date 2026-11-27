@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CitaMecanicaCreateSchema,
   CitaMecanicaUpdateSchema,
-} from "@/lib/validations/cita.validation";
+} from "@/cita/infrastructure/helpers/validations/cita.validation";
 
 /** Minimal valid create payload. */
 const base = { id_vehiculo: 1, fecha: "2026-05-01", hora: "10:00" };

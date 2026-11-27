@@ -1,6 +1,6 @@
 /** Thin agenda, alert and confirmation reads; all rules stay in `CitaService`. */
-import type { CitaFila, FiltroCitas, Paginado } from "@/domain/entities/cita";
-import type { CitaRepositoryPort } from "@/domain/ports/cita";
+import type { CitaFila, FiltroCitas, Paginado } from "@/cita/domain/entities/cita";
+import type { CitaRepositoryPort } from "@/cita/domain/ports/cita";
 
 export class CancelarCitasVencidas { constructor(private readonly citas: CitaRepositoryPort) {}
   ejecutar(fecha: string, hora: string): Promise<CitaFila[]> { return this.citas.cancelarVencidas(fecha, hora); }

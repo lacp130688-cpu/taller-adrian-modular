@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { VehiculoService } from "@/application/use-cases/vehiculo.service";
+import type { VehiculoService } from "@/vehiculo/application/use-cases/vehiculo.service";
 /** Byte-level approval of the two vehicle reads touched by the ports refactor. */
 const estado = vi.hoisted(() => ({
   listar: vi.fn(),

@@ -23,14 +23,14 @@ export {
 // ---------------------------------------------------------------------------
 // cliente
 // ---------------------------------------------------------------------------
-export { ClienteCreateSchema, ClienteUpdateSchema } from "./cliente.validation";
-export type { ClienteCreateInput, ClienteUpdateInput } from "./cliente.validation";
+export { ClienteCreateSchema, ClienteUpdateSchema } from "@/cliente/infrastructure/helpers/validations/cliente.validation";
+export type { ClienteCreateInput, ClienteUpdateInput } from "@/cliente/infrastructure/helpers/validations/cliente.validation";
 
 // ---------------------------------------------------------------------------
 // vehiculo
 // ---------------------------------------------------------------------------
-export { VehiculoCreateSchema, VehiculoUpdateSchema } from "./vehiculo.validation";
-export type { VehiculoCreateInput, VehiculoUpdateInput } from "./vehiculo.validation";
+export { VehiculoCreateSchema, VehiculoUpdateSchema } from "@/vehiculo/infrastructure/helpers/validations/vehiculo.validation";
+export type { VehiculoCreateInput, VehiculoUpdateInput } from "@/vehiculo/infrastructure/helpers/validations/vehiculo.validation";
 
 // ---------------------------------------------------------------------------
 // cita_mecanica
@@ -38,8 +38,8 @@ export type { VehiculoCreateInput, VehiculoUpdateInput } from "./vehiculo.valida
 export {
   CitaMecanicaCreateSchema,
   CitaMecanicaUpdateSchema,
-} from "./cita.validation";
-export type { CitaMecanicaCreateInput, CitaMecanicaUpdateInput } from "./cita.validation";
+} from "@/cita/infrastructure/helpers/validations/cita.validation";
+export type { CitaMecanicaCreateInput, CitaMecanicaUpdateInput } from "@/cita/infrastructure/helpers/validations/cita.validation";
 
 // ---------------------------------------------------------------------------
 // horario_bloqueado
@@ -49,13 +49,13 @@ export {
   HorarioBloqueadoConflictosQuerySchema,
   HorarioBloqueadoCreateSchema,
   HorarioBloqueadoUpdateSchema,
-} from "./horario-bloqueado.validation";
+} from "@/horario-bloqueado/infrastructure/helpers/validations/horario-bloqueado.validation";
 export type {
   AbastecimientoAtenderInput,
   HorarioBloqueadoConflictosQuery,
   HorarioBloqueadoCreateInput,
   HorarioBloqueadoUpdateInput,
-} from "./horario-bloqueado.validation";
+} from "@/horario-bloqueado/infrastructure/helpers/validations/horario-bloqueado.validation";
 
 // ---------------------------------------------------------------------------
 // servicio_mecanico
@@ -63,11 +63,11 @@ export type {
 export {
   ServicioMecanicoCreateSchema,
   ServicioMecanicoUpdateSchema,
-} from "./servicio.validation";
+} from "@/servicio/infrastructure/helpers/validations/servicio.validation";
 export type {
   ServicioMecanicoCreateInput,
   ServicioMecanicoUpdateInput,
-} from "./servicio.validation";
+} from "@/servicio/infrastructure/helpers/validations/servicio.validation";
 
 // ---------------------------------------------------------------------------
 // repuesto_insumo
@@ -75,11 +75,11 @@ export type {
 export {
   RepuestoInsumoCreateSchema,
   RepuestoInsumoUpdateSchema,
-} from "./repuesto.validation";
+} from "@/inventario/infrastructure/helpers/validations/repuesto.validation";
 export type {
   RepuestoInsumoCreateInput,
   RepuestoInsumoUpdateInput,
-} from "./repuesto.validation";
+} from "@/inventario/infrastructure/helpers/validations/repuesto.validation";
 
 // ---------------------------------------------------------------------------
 // movimiento_inventario
@@ -87,16 +87,16 @@ export type {
 export {
   MovimientoInventarioCreateSchema,
   MovimientoInventarioUpdateSchema,
-} from "./inventario.validation";
+} from "@/inventario/infrastructure/helpers/validations/inventario.validation";
 export type {
   MovimientoInventarioCreateInput,
   MovimientoInventarioUpdateInput,
-} from "./inventario.validation";
+} from "@/inventario/infrastructure/helpers/validations/inventario.validation";
 
 // ---------------------------------------------------------------------------
 // comentario
 // NOTE: no Update schema on purpose - a review is immutable in the MVP.
 // See `comentario.validation.ts` for the reasoning.
 // ---------------------------------------------------------------------------
-export { ComentarioCreateSchema } from "./comentario.validation";
-export type { ComentarioCreateInput } from "./comentario.validation";
+export { ComentarioCreateSchema } from "@/comentario/infrastructure/helpers/validations/comentario.validation";
+export type { ComentarioCreateInput } from "@/comentario/infrastructure/helpers/validations/comentario.validation";

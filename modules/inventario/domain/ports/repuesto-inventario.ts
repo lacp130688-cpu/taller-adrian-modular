@@ -6,7 +6,7 @@
  * read views are deliberately small: `servicio` consumes data, never a
  * foreign use case.
  */
-import type { FiltroMovimientos, MovimientoFila, MovimientoInsert, Paginado, RangoPaginado, RepuestosConLedger, RepuestoFila, RepuestoInsert, RepuestoUpdate, TipoRepuesto } from "@/domain/entities/repuesto-inventario";
+import type { FiltroMovimientos, MovimientoFila, MovimientoInsert, Paginado, RangoPaginado, RepuestosConLedger, RepuestoFila, RepuestoInsert, RepuestoUpdate, TipoRepuesto } from "@/inventario/domain/entities/repuesto-inventario";
 
 export interface RepuestoRepositoryPort {
   listar(rango?: RangoPaginado, tipo?: TipoRepuesto): Promise<Paginado<RepuestoFila>>;

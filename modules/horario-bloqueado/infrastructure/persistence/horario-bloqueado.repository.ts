@@ -13,7 +13,7 @@ import type {
 } from "@/lib/supabase/types";
 import { aMinutos, rangosSeSolapan } from "@/lib/utils/horario";
 
-import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "./shared";
+import { assertNoError, assertRows, assertSingle, type Paginado, type RangoPaginado } from "@/infrastructure/persistence/shared";
 
 /** Optional filters accepted by {@link HorarioBloqueadoRepository.listar}. */
 export interface FiltroHorarioBloqueado {

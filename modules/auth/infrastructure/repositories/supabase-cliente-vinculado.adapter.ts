@@ -12,7 +12,7 @@ import type {
   ClienteVinculadoPort,
   DatosClienteVinculado,
   ResultadoInsercionCliente,
-} from "@/domain/ports/auth";
+} from "@/auth/domain/ports/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export class SupabaseClienteVinculadoAdapter implements ClienteVinculadoPort<PostgrestError> {

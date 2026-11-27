@@ -3,8 +3,8 @@ import type {
   Paginado,
   RangoPaginado,
   VehiculoFila,
-} from "@/domain/entities/vehiculo";
-import type { VehiculoRepositoryPort } from "@/domain/ports/vehiculo";
+} from "@/vehiculo/domain/entities/vehiculo";
+import type { VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
 
 export class BuscarVehiculos {
   constructor(private readonly vehiculos: VehiculoRepositoryPort) {}

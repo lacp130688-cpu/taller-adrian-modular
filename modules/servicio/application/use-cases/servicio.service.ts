@@ -14,21 +14,21 @@ import {
   CrearOrdenServicio,
   ListarConsumosServicio,
   ListarOrdenesServicio,
-} from "@/application/use-cases/ordenes-servicio";
+} from "@/servicio/application/use-cases/ordenes-servicio";
 import type {
   Paginado,
   ConsumoConRepuestoFila as ConsumoConRepuesto,
   ConsumoFila as ConsumoRow,
   OrdenServicioFila as ServicioMecanicoRow,
   OrdenServicioUpdate as ServicioMecanicoUpdate,
-} from "@/domain/entities/servicio";
-import type { RepuestoFila as RepuestoInsumoRow } from "@/domain/entities/repuesto-inventario";
-import type { InventarioRepositoryPort, LecturaRepuestosPort } from "@/domain/ports/repuesto-inventario";
-import type { LecturaCitasPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/domain/ports/servicio";
-import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/infrastructure/repositories/supabase-cita.adapter";
-import { SupabaseInventarioRepository, SupabaseRepuestoRepository } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
-import { SupabaseServicioRepository } from "@/infrastructure/repositories/supabase-servicio.adapter";
-import { ahoraEnTaller } from "@/application/use-cases/horario-bloqueado.service";
+} from "@/servicio/domain/entities/servicio";
+import type { RepuestoFila as RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
+import type { InventarioRepositoryPort, LecturaRepuestosPort } from "@/inventario/domain/ports/repuesto-inventario";
+import type { LecturaCitasPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
+import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
+import { SupabaseInventarioRepository, SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
+import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";
+import { ahoraEnTaller } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 import {
   calcularTotalMateriales,
   calcularTotalServicio,

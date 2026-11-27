@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/errors/api-error";
-import type { CitaFila } from "@/domain/entities/cita";
-import type { OrdenServicioFila as ServicioMecanicoRow } from "@/domain/entities/servicio";
-import type { RepuestoFila as RepuestoInsumoRow } from "@/domain/entities/repuesto-inventario";
-import { ahoraEnTaller } from "@/application/use-cases/horario-bloqueado.service";
-import { ServicioService } from "@/application/use-cases/servicio.service";
+import type { CitaFila } from "@/cita/domain/entities/cita";
+import type { OrdenServicioFila as ServicioMecanicoRow } from "@/servicio/domain/entities/servicio";
+import type { RepuestoFila as RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
+import { ahoraEnTaller } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
+import { ServicioService } from "@/servicio/application/use-cases/servicio.service";
 import { citaRow, vehiculoRow } from "./servicio.fakes";
 
 // ---------------------------------------------------------------------------

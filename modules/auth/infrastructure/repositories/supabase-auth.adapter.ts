@@ -15,7 +15,7 @@ import type {
   GestionCuentasPort,
   ResultadoRevocacion,
   RevocacionSesionesPort,
-} from "@/domain/ports/auth";
+} from "@/auth/domain/ports/auth";
 import { getUser } from "@/lib/auth/get-user";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 

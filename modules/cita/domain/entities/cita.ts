@@ -1,6 +1,6 @@
 /** Structural appointment types owned by the domain; they mirror persisted rows. */
-import type { ClienteFila, Paginado, RangoPaginado } from "@/domain/entities/cliente";
-import type { VehiculoFila } from "@/domain/entities/vehiculo";
+import type { ClienteFila, Paginado, RangoPaginado } from "@/cliente/domain/entities/cliente";
+import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
 export type { Paginado, RangoPaginado };
 
 export type CitaEstado = "PROGRAMADA" | "ATENDIDA" | "CANCELADA";

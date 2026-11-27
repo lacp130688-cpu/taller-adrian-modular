@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   RepuestoInsumoCreateSchema,
   RepuestoInsumoUpdateSchema,
-} from "@/lib/validations/repuesto.validation";
+} from "@/inventario/infrastructure/helpers/validations/repuesto.validation";
 import { TIPOS_REPUESTO } from "@/types/api";
 
 const TIPO_VALIDO = TIPOS_REPUESTO[0];

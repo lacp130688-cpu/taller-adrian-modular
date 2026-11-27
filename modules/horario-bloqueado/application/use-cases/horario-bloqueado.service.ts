@@ -9,10 +9,10 @@
  *      already happened is always a typo (the mechanic closes TODAY or later).
  * Both are 400s with a Spanish message, never a Postgres error.
  */
-import { ConsultarBloqueos } from "@/application/use-cases/consultar-bloqueos";
+import { ConsultarBloqueos } from "@/horario-bloqueado/application/use-cases/consultar-bloqueos";
 import { utcOffsetMinutos } from "@/config/env";
-import type { HorarioBloqueadoRepositoryPort } from "@/domain/ports/horario-bloqueado";
-import { SupabaseHorarioBloqueadoRepository } from "@/infrastructure/repositories/supabase-horario-bloqueado.adapter";
+import type { HorarioBloqueadoRepositoryPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
+import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import { CitaRepository } from "@/infrastructure/persistence";
 import type { Paginado } from "@/infrastructure/persistence";

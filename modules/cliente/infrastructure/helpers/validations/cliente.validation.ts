@@ -19,7 +19,7 @@ import {
   TELEFONO_REGEX,
   nombreCompletoPersona,
   partirNombreCompletoPersona,
-} from "./reglas";
+} from "@/infrastructure/helpers/validations/reglas";
 
 const NOMBRE_MAX = 120;
 const EMAIL_MAX = 255;

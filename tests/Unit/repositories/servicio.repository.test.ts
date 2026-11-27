@@ -59,7 +59,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   getSupabaseAdmin: () => fakeSupabase(driver.llamadas),
 }));
 
-import { ServicioRepository } from "@/lib/repositories/servicio.repository";
+import { ServicioRepository } from "@/servicio/infrastructure/persistence/servicio.repository";
 
 function listarCon(estado?: "pendiente" | "atendida" | "concluida") {
   driver.llamadas = [];

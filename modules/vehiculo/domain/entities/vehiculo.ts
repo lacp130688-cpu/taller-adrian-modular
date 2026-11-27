@@ -4,7 +4,7 @@
  * They mirror the persisted rows without importing Supabase or the legacy
  * data-access tree. The adapter keeps them in sync with the concrete repository.
  */
-export type { Paginado, RangoPaginado } from "@/domain/entities/cliente";
+export type { Paginado, RangoPaginado } from "@/cliente/domain/entities/cliente";
 
 /** Persisted vehicle row. */
 export interface VehiculoFila {

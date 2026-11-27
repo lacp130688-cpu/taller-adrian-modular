@@ -10,8 +10,8 @@ import type {
   VehiculoFila,
   VehiculoInsert,
   VehiculoUpdate,
-} from "@/domain/entities/vehiculo";
-import type { VehiculoRepositoryPort } from "@/domain/ports/vehiculo";
+} from "@/vehiculo/domain/entities/vehiculo";
+import type { VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
 import { VehiculoRepository, type VehiculoConHistorial } from "@/lib/repositories";
 
 type Puerto = VehiculoRepositoryPort<Omit<VehiculoConHistorial, "vehiculo">>;

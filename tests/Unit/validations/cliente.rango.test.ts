@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ClienteCreateSchema, ClienteUpdateSchema } from "@/lib/validations/cliente.validation";
+import { ClienteCreateSchema, ClienteUpdateSchema } from "@/cliente/infrastructure/helpers/validations/cliente.validation";
 
 /**
  * `rango` is a closed set stored in `cliente.rango`.

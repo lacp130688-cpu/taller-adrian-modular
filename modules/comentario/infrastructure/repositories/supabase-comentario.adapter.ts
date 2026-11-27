@@ -1,6 +1,6 @@
 /** Delegating review adapter: no SQL, RLS, credentials or foreign use case. */
-import type { ComentarioFila, ComentarioInsert, ComentarioRow, FiltroComentarios, Paginado } from "@/domain/entities/comentario";
-import type { ComentarioRepositoryPort } from "@/domain/ports/comentario";
+import type { ComentarioFila, ComentarioInsert, ComentarioRow, FiltroComentarios, Paginado } from "@/comentario/domain/entities/comentario";
+import type { ComentarioRepositoryPort } from "@/comentario/domain/ports/comentario";
 import { ComentarioRepository } from "@/lib/repositories";
 export class SupabaseComentarioRepository implements ComentarioRepositoryPort {
   constructor(private readonly delegate: ComentarioRepositoryPort = new ComentarioRepository()) {}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { InventarioService } from "@/application/use-cases/inventario.service";
+import type { InventarioService } from "@/inventario/application/use-cases/inventario.service";
 
 /** Byte-level approval of the stock and movement reads after the port change. */
 const estado = vi.hoisted(() => ({

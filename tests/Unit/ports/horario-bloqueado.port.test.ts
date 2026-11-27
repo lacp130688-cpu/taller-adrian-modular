@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ConsultarBloqueos } from "@/application/use-cases/consultar-bloqueos";
+import { ConsultarBloqueos } from "@/horario-bloqueado/application/use-cases/consultar-bloqueos";
 import type {
   HorarioBloqueadoRepositoryPort,
   LecturaBloqueosPort,
-} from "@/domain/ports/horario-bloqueado";
-import { SupabaseHorarioBloqueadoRepository } from "@/infrastructure/repositories/supabase-horario-bloqueado.adapter";
+} from "@/horario-bloqueado/domain/ports/horario-bloqueado";
+import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
 import type { HorarioBloqueadoRow } from "@/lib/supabase/types";
 import {
   HorarioBloqueadoService,
   type HorarioBloqueadoPuerto,
-} from "@/application/use-cases/horario-bloqueado.service";
+} from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 
 const fila: HorarioBloqueadoRow = {
   id: 1, fecha: "2026-05-01", hora_inicio: "09:00:00", hora_fin: "10:00:00", motivo: null,

@@ -14,7 +14,7 @@ import {
   PLACA_MAX,
   PLACA_MENSAJE,
   PLACA_REGEX,
-} from "./reglas";
+} from "@/infrastructure/helpers/validations/reglas";
 
 const MODELO_MAX = 80;
 

@@ -1,6 +1,6 @@
 /** Review contracts consumed by the service; signatures mirror `ComentarioRepository`. */
-import type { ComentarioFila, ComentarioInsert, ComentarioRow, FiltroComentarios, Paginado } from "@/domain/entities/comentario";
-import type { ClientePort } from "@/domain/ports/cliente";
+import type { ComentarioFila, ComentarioInsert, ComentarioRow, FiltroComentarios, Paginado } from "@/comentario/domain/entities/comentario";
+import type { ClientePort } from "@/cliente/domain/ports/cliente";
 /** Customer names come from the existing customer port, not a new read view. */
 export type LecturaClientesPort = Pick<ClientePort, "obtenerPorId">;
 export interface ComentarioRepositoryPort {

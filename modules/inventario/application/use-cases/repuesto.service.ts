@@ -6,8 +6,8 @@
  * this service the routes would have to talk to a repository directly, which
  * would break the layering the whole design is built on.
  */
-import type { RepuestoRepositoryPort } from "@/domain/ports/repuesto-inventario";
-import { SupabaseRepuestoRepository } from "@/infrastructure/repositories/supabase-repuesto-inventario.adapter";
+import type { RepuestoRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
+import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ApiError } from "@/infrastructure/core/errors/api-error";
 import type { Paginado } from "@/infrastructure/persistence";
 import type { RepuestoInsumoRow } from "@/infrastructure/core/supabase/types";

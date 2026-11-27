@@ -3,8 +3,8 @@ import type {
   ConsumoConRepuestoFila, ConsumoFila, ConsumoInsert, ConsumoUpdate,
   FiltroEstadoServicio, OrdenConDetalles, OrdenServicioFila, OrdenServicioInsert,
   OrdenServicioUpdate, Paginado, RangoPaginado,
-} from "@/domain/entities/servicio";
-import type { ServicioRepositoryPort } from "@/domain/ports/servicio";
+} from "@/servicio/domain/entities/servicio";
+import type { ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
 import { ServicioRepository } from "@/lib/repositories";
 export class SupabaseServicioRepository implements ServicioRepositoryPort {
   constructor(private readonly delegate: ServicioRepositoryPort = new ServicioRepository()) {}

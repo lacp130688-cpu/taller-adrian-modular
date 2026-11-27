@@ -10,7 +10,7 @@ import type {
   CuentaCreadaPort,
   DatosCuentaPort,
   GestionCuentasPort,
-} from "@/domain/ports/auth";
+} from "@/auth/domain/ports/auth";
 
 export class CrearCuentaCompensada {
   constructor(private readonly cuentas: GestionCuentasPort) {}

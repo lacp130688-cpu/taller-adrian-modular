@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CitaService } from "@/application/use-cases/cita.service";
+import type { CitaService } from "@/cita/application/use-cases/cita.service";
 
 const estado = vi.hoisted(() => ({
   alertas: vi.fn(), disponibilidad: vi.fn(), listar: vi.fn(), crear: vi.fn(), confirmar: vi.fn(),

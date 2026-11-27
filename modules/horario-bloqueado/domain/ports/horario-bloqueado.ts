@@ -11,7 +11,7 @@ import type {
   HorarioBloqueadoUpdate,
   Paginado,
   RangoPaginado,
-} from "@/domain/entities/horario-bloqueado";
+} from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 
 /** Optional PostgREST window, mirroring `FiltroHorarioBloqueado`. */
 export interface FiltroBloqueos {

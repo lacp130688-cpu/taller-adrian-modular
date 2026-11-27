@@ -25,8 +25,8 @@ import {
   normalizarTerminoBusqueda,
   type Paginado,
   type RangoPaginado,
-} from "./shared";
-import type { ConsumoConRepuesto } from "./servicio.repository";
+} from "@/infrastructure/persistence/shared";
+import type { ConsumoConRepuesto } from "@/servicio/infrastructure/persistence/servicio.repository";
 
 /** Vehicle with its full workshop history. */
 export interface VehiculoConHistorial {
