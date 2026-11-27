@@ -87,6 +87,18 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const CLIENTE_RANGOS = ["RECURRENTE", "RECOMENDADO", "CONOCIO"] as const;
 export type ClienteRango = (typeof CLIENTE_RANGOS)[number];
 
+/** Inclusive PostgREST window; `null` disables pagination. */
+export interface RangoPaginado {
+  from: number | null;
+  to: number | null;
+}
+
+/** `{ data, total }` envelope returned by every list operation. */
+export interface Paginado<TData> {
+  data: TData[];
+  total: number;
+}
+
 /** Body of a successful response. */
 export interface ApiSuccess<TData> {
   success: true;

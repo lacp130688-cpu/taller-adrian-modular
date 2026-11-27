@@ -48,14 +48,4 @@ export interface ClienteUpdate {
   created_at?: string;
 }
 
-/** Inclusive PostgREST window; `null` disables pagination. */
-export interface RangoPaginado {
-  from: number | null;
-  to: number | null;
-}
-
-/** `{ data, total }` envelope returned by every list operation. */
-export interface Paginado<TData> {
-  data: TData[];
-  total: number;
-}
+export type { Paginado, RangoPaginado } from "@/types/api";

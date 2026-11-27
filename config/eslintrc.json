@@ -27,6 +27,32 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "modules/**/domain/**/*.ts",
+        "modules/**/application/**/*.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "next",
+              "next/*",
+              "@supabase/*",
+              "@/lib/*",
+              "@/Models/*",
+              "@/Services/*",
+              "@/Controllers/*",
+              "@/Core/*",
+              "@/Helpers/*",
+              "node:*",
+              "cloudflare"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

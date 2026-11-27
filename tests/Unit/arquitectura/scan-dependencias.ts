@@ -17,6 +17,29 @@ export const FORBIDDEN_IMPORT_PATTERNS = [
 
 export const LAYER_PATHS = ["domain", "application"] as const;
 
+const MODULE_LAYER_PATHS = [
+  "modules/auth/domain",
+  "modules/auth/application",
+  "modules/cliente/domain",
+  "modules/cliente/application",
+  "modules/vehiculo/domain",
+  "modules/vehiculo/application",
+  "modules/cita/domain",
+  "modules/cita/application",
+  "modules/horario-bloqueado/domain",
+  "modules/horario-bloqueado/application",
+  "modules/inventario/domain",
+  "modules/inventario/application",
+  "modules/servicio/domain",
+  "modules/servicio/application",
+  "modules/comentario/domain",
+  "modules/comentario/application",
+  "modules/recibo/domain",
+  "modules/recibo/application",
+] as const;
+
+const DEFAULT_LAYER_PATHS = [...LAYER_PATHS, ...MODULE_LAYER_PATHS] as const;
+
 export type LayerViolation = {
   file: string;
   layer: string;
@@ -72,7 +95,7 @@ function listTypeScriptFiles(directory: string): string[] {
 
 export function scanLayers(
   root: string,
-  layers: readonly string[] = LAYER_PATHS,
+  layers: readonly string[] = DEFAULT_LAYER_PATHS,
 ): LayerViolation[] {
   const violations: LayerViolation[] = [];
 
