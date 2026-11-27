@@ -10,17 +10,6 @@
  */
 
 // ---------------------------------------------------------------------------
-// reglas (identificadores del taller: telefono y placa)
-// ---------------------------------------------------------------------------
-export {
-  PLACA_MAX,
-  PLACA_MENSAJE,
-  PLACA_REGEX,
-  TELEFONO_MENSAJE,
-  TELEFONO_REGEX,
-} from "./reglas";
-
-// ---------------------------------------------------------------------------
 // cliente
 // ---------------------------------------------------------------------------
 export { ClienteCreateSchema, ClienteUpdateSchema } from "@/cliente/infrastructure/helpers/validations/cliente.validation";
@@ -50,12 +39,7 @@ export {
   HorarioBloqueadoCreateSchema,
   HorarioBloqueadoUpdateSchema,
 } from "@/horario-bloqueado/infrastructure/helpers/validations/horario-bloqueado.validation";
-export type {
-  AbastecimientoAtenderInput,
-  HorarioBloqueadoConflictosQuery,
-  HorarioBloqueadoCreateInput,
-  HorarioBloqueadoUpdateInput,
-} from "@/horario-bloqueado/infrastructure/helpers/validations/horario-bloqueado.validation";
+export type { HorarioBloqueadoCreateInput, HorarioBloqueadoUpdateInput } from "@/horario-bloqueado/infrastructure/helpers/validations/horario-bloqueado.validation";
 
 // ---------------------------------------------------------------------------
 // servicio_mecanico
@@ -87,10 +71,6 @@ export type {
 export {
   MovimientoInventarioCreateSchema,
   MovimientoInventarioUpdateSchema,
-} from "@/inventario/infrastructure/helpers/validations/inventario.validation";
-export type {
-  MovimientoInventarioCreateInput,
-  MovimientoInventarioUpdateInput,
 } from "@/inventario/infrastructure/helpers/validations/inventario.validation";
 
 // ---------------------------------------------------------------------------
