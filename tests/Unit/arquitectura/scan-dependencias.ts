@@ -13,6 +13,15 @@ export const FORBIDDEN_IMPORT_PATTERNS = [
   "@/Helpers/*",
   "node:*",
   "cloudflare",
+  "@/infrastructure/*",
+  "@/auth/infrastructure/*",
+  "@/cliente/infrastructure/*",
+  "@/vehiculo/infrastructure/*",
+  "@/cita/infrastructure/*",
+  "@/horario-bloqueado/infrastructure/*",
+  "@/inventario/infrastructure/*",
+  "@/servicio/infrastructure/*",
+  "@/comentario/infrastructure/*",
 ] as const;
 
 export const LAYER_PATHS = ["domain", "application"] as const;

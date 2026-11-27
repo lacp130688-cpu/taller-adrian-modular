@@ -22,7 +22,16 @@
               "@/Core/*",
               "@/Helpers/*",
               "node:*",
-              "cloudflare"
+              "cloudflare",
+              "@/infrastructure/*",
+              "@/auth/infrastructure/*",
+              "@/cliente/infrastructure/*",
+              "@/vehiculo/infrastructure/*",
+              "@/cita/infrastructure/*",
+              "@/horario-bloqueado/infrastructure/*",
+              "@/inventario/infrastructure/*",
+              "@/servicio/infrastructure/*",
+              "@/comentario/infrastructure/*"
             ]
           }
         ]
@@ -48,7 +57,16 @@
               "@/Core/*",
               "@/Helpers/*",
               "node:*",
-              "cloudflare"
+              "cloudflare",
+              "@/infrastructure/*",
+              "@/auth/infrastructure/*",
+              "@/cliente/infrastructure/*",
+              "@/vehiculo/infrastructure/*",
+              "@/cita/infrastructure/*",
+              "@/horario-bloqueado/infrastructure/*",
+              "@/inventario/infrastructure/*",
+              "@/servicio/infrastructure/*",
+              "@/comentario/infrastructure/*"
             ]
           }
         ]
