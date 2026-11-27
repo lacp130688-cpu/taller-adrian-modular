@@ -12,6 +12,7 @@ import { requireAdmin } from "@/lib/auth/permissions";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { RepuestoService } from "@/application/use-cases";
+import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { TIPOS_REPUESTO, type TipoRepuesto } from "@/types/api";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
@@ -21,7 +22,7 @@ import { parseBody, toPaginatedData } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const repuestos = new RepuestoService();
+const repuestos = new RepuestoService(new SupabaseRepuestoRepository());
 
 export async function GET(request: NextRequest) {
   try {

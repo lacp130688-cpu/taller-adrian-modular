@@ -7,7 +7,6 @@
  * would break the layering the whole design is built on.
  */
 import type { RepuestoRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
-import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ApiError } from "@/application/errors/api-error";
 import type { RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
 import type { Paginado, PaginationParams, TipoRepuesto } from "@/types/api";
@@ -24,7 +23,7 @@ export type RepuestoPuerto = RepuestoRepositoryPort;
 export class RepuestoService {
   private readonly repuestos: RepuestoPuerto;
 
-  constructor(repositorio: RepuestoPuerto = new SupabaseRepuestoRepository()) {
+  constructor(repositorio: RepuestoPuerto) {
     this.repuestos = repositorio;
   }
 

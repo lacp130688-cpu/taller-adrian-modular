@@ -11,6 +11,7 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { RepuestoService } from "@/application/use-cases";
+import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { noContent, ok } from "@/lib/utils/response";
 import { RepuestoInsumoUpdateSchema } from "@/lib/validations";
 
@@ -18,7 +19,7 @@ import { parseBody, parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const repuestos = new RepuestoService();
+const repuestos = new RepuestoService(new SupabaseRepuestoRepository());
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
