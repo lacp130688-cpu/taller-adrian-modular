@@ -15,7 +15,7 @@ import {
   RepuestoInsumoUpdateSchema,
   type RepuestoInsumoCreateInput,
   type RepuestoInsumoUpdateInput,
-} from "@/infrastructure/helpers/validations";
+} from "@/inventario/application/dto/repuesto.validation";
 
 /** Port shape shared by the service, its adapter and contract doubles. */
 export type RepuestoPuerto = RepuestoRepositoryPort;

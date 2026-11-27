@@ -22,7 +22,7 @@ import type { ComentarioFila, Paginado } from "@/comentario/domain/entities/come
 import type { ComentarioRepositoryPort, LecturaClientesPort } from "@/comentario/domain/ports/comentario";
 import { ApiError } from "@/application/errors/api-error";
 import type { PaginationParams } from "@/types/api";
-import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/infrastructure/helpers/validations";
+import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/comentario/application/dto/comentario.validation";
 import { nombreCompletoPersona } from "@/application/helpers/validations/reglas";
 
 /**

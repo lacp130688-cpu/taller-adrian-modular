@@ -21,7 +21,7 @@ import type {
 import type { PaginationParams } from "@/types/api";
 import { calcularStockActual, esStockBajo, type StockMovement } from "@/application/helpers/stock";
 import { TIPOS_MOVIMIENTO } from "@/types/api";
-import { MovimientoInventarioCreateSchema } from "@/infrastructure/helpers/validations";
+import { MovimientoInventarioCreateSchema } from "@/inventario/application/dto/inventario.validation";
 
 /**
  * A catalogue item enriched with its derived stock.
