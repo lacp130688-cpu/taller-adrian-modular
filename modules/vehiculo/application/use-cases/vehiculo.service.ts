@@ -7,7 +7,8 @@
 import { BuscarVehiculos } from "@/vehiculo/application/use-cases/buscar-vehiculos";
 import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
 import { ApiError } from "@/application/errors/api-error";
-import { ClienteRepository, pathFromPublicUrl } from "@/infrastructure/persistence";
+import { pathFromPublicUrl } from "@/application/helpers/path-from-public-url";
+import { ClienteRepository } from "@/infrastructure/persistence";
 import type { VehiculoConHistorial, VehiculoRow } from "@/vehiculo/domain/entities/vehiculo";
 import type { Paginado, PaginationParams } from "@/types/api";
 import {
