@@ -1,17 +1,20 @@
 /**
  * `POST /api/auth/forgot-password` - solicita recuperación de contraseña.
  *
- * Usa Supabase Auth (`resetPasswordForEmail`) como motor de recuperación.
+ * Uses Supabase Auth (`resetPasswordForEmail`) as the recovery engine through `AutenticacionAnonPort`.
  * Respuesta siempre genérica para no revelar si el correo existe.
  */
 import { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { handleApiError } from "@/lib/errors/error-handler";
-import { getSupabaseAnon } from "@/lib/supabase/server";
+import type { AutenticacionAnonPort } from "@/auth/domain/ports/auth";
+import { SupabaseAutenticacionAnonAdapter } from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ok } from "@/lib/utils/response";
 
 import { parseBody } from "@/app/api/_lib/route-helpers";
+
+const autenticacionAnon: AutenticacionAnonPort = new SupabaseAutenticacionAnonAdapter();
 
 const ForgotPasswordSchema = z
   .object({
@@ -43,10 +46,7 @@ export async function POST(request: NextRequest) {
     );
 
     const redirectTo = `${frontendBaseUrl()}/restablecer-contrasena.html`;
-    const { error } = await getSupabaseAnon().auth.resetPasswordForEmail(
-      body.email,
-      { redirectTo }
-    );
+    const { error } = await autenticacionAnon.solicitarRecuperacion(body.email, redirectTo);
 
     // No revelar si el correo existe o si falló el envío: respuesta genérica.
     if (error) {

@@ -2,8 +2,9 @@
  * `POST /api/auth/login` - exchanges credentials for a session.
  *
  * WHY THE ANON CLIENT
- * Password verification goes through `getSupabaseAnon()`, never through the
- * admin client. The service role key bypasses Row Level Security and grants
+ * Password verification uses the anon Supabase client, reached through
+ * `AutenticacionAnonPort` and its adapter, never through the admin client.
+ * The service role key bypasses Row Level Security and grants
  * `authenticate()`, so using it here would accept any password and make the
  * endpoint an authentication bypass. Only the anon key is subject to the
  * project's grants, which is exactly what a credential check needs.
@@ -21,16 +22,16 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 
-import type { RevocacionSesionesPort } from "@/auth/domain/ports/auth";
-import { SupabaseRevocacionSesionesAdapter } from "@/auth/infrastructure/repositories/supabase-auth.adapter";
+import type { AutenticacionAnonPort, RevocacionSesionesPort } from "@/auth/domain/ports/auth";
+import { SupabaseAutenticacionAnonAdapter, SupabaseRevocacionSesionesAdapter } from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { getSupabaseAnon } from "@/lib/supabase/server";
 import { ok } from "@/lib/utils/response";
 import { USER_ROLES, type UserRole } from "@/types/api";
 
 import { parseBody } from "@/app/api/_lib/route-helpers";
 
+const autenticacionAnon: AutenticacionAnonPort = new SupabaseAutenticacionAnonAdapter();
 const revocaciones: RevocacionSesionesPort = new SupabaseRevocacionSesionesAdapter();
 
 /** Body of the login request. */
@@ -74,10 +75,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = parseBody(LoginSchema, await request.json(), "Credenciales inválidas");
 
-    const { data, error } = await getSupabaseAnon().auth.signInWithPassword({
-      email: body.email,
-      password: body.password,
-    });
+    const { data, error } = await autenticacionAnon.iniciarSesion(body.email, body.password);
 
     // "Unknown e-mail" and "wrong password" are reported identically on
     // purpose: a distinguishable answer turns this endpoint into an oracle for
