@@ -8,7 +8,7 @@
  */
 import type { RepuestoRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
 import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
-import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ApiError } from "@/application/errors/api-error";
 import type { RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
 import type { Paginado, PaginationParams, TipoRepuesto } from "@/types/api";
 import {

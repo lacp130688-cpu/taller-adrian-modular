@@ -8,7 +8,7 @@ import { BuscarVehiculos } from "@/vehiculo/application/use-cases/buscar-vehicul
 import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
 import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
 import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
-import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ApiError } from "@/application/errors/api-error";
 import { ClienteRepository, pathFromPublicUrl } from "@/infrastructure/persistence";
 import type { VehiculoConHistorial, VehiculoRow } from "@/vehiculo/domain/entities/vehiculo";
 import type { Paginado, PaginationParams } from "@/types/api";

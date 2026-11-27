@@ -13,12 +13,12 @@ import { ConsultarBloqueos } from "@/horario-bloqueado/application/use-cases/con
 import { utcOffsetMinutos } from "@/config/env";
 import type { HorarioBloqueadoRepositoryPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
-import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ApiError } from "@/application/errors/api-error";
 import { CitaRepository } from "@/infrastructure/persistence";
 import type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
 import type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 import type { Paginado, PaginationParams } from "@/types/api";
-import { aMinutos, esFechaReal, formatoHora } from "@/infrastructure/helpers/utils/horario";
+import { aMinutos, esFechaReal, formatoHora } from "@/application/helpers/horario";
 import {
   HorarioBloqueadoConflictosQuerySchema,
   HorarioBloqueadoCreateSchema,
@@ -26,7 +26,7 @@ import {
   type HorarioBloqueadoCreateInput,
   type HorarioBloqueadoUpdateInput,
 } from "@/infrastructure/helpers/validations";
-import { nombreCompletoPersona } from "@/infrastructure/helpers/validations/reglas";
+import { nombreCompletoPersona } from "@/application/helpers/validations/reglas";
 
 /**
  * Today as `YYYY-MM-DD`, in the SERVER's local timezone.

@@ -22,10 +22,10 @@ import type { ComentarioFila, Paginado } from "@/comentario/domain/entities/come
 import type { ComentarioRepositoryPort, LecturaClientesPort } from "@/comentario/domain/ports/comentario";
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
-import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ApiError } from "@/application/errors/api-error";
 import type { PaginationParams } from "@/types/api";
 import { ComentarioCreateSchema, type ComentarioCreateInput } from "@/infrastructure/helpers/validations";
-import { nombreCompletoPersona } from "@/infrastructure/helpers/validations/reglas";
+import { nombreCompletoPersona } from "@/application/helpers/validations/reglas";
 
 /**
  * Minimum attended appointments a customer needs before they may review the

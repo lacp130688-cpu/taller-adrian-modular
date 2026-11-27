@@ -14,7 +14,7 @@ import type {
 } from "@/cliente/domain/entities/cliente";
 import type { ClientePort } from "@/cliente/domain/ports/cliente";
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
-import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ApiError } from "@/application/errors/api-error";
 import {
   ClienteCreateSchema,
   ClienteUpdateSchema,
@@ -26,8 +26,8 @@ import {
   senalesDuplicado,
   tokensNombre,
   type CandidatoDuplicado,
-} from "@/infrastructure/helpers/validations/duplicados";
-import { nombreCompletoPersona } from "@/infrastructure/helpers/validations/reglas";
+} from "@/application/helpers/validations/duplicados";
+import { nombreCompletoPersona } from "@/application/helpers/validations/reglas";
 import type { Paginado, PaginationParams } from "@/types/api";
 
 /**

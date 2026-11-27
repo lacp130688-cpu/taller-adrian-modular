@@ -17,13 +17,13 @@ import {
   SupabaseInventarioRepository,
   SupabaseRepuestoRepository,
 } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
-import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ApiError } from "@/application/errors/api-error";
 import type {
   MovimientoInventarioRow,
   RepuestoInsumoRow,
 } from "@/inventario/domain/entities/repuesto-inventario";
 import type { PaginationParams } from "@/types/api";
-import { calcularStockActual, esStockBajo, type StockMovement } from "@/infrastructure/helpers/utils/stock";
+import { calcularStockActual, esStockBajo, type StockMovement } from "@/application/helpers/stock";
 import { TIPOS_MOVIMIENTO } from "@/types/api";
 import { MovimientoInventarioCreateSchema } from "@/infrastructure/helpers/validations";
 

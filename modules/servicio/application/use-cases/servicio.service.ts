@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 
-import { ApiError } from "@/infrastructure/core/errors/api-error";
+import { ApiError } from "@/application/errors/api-error";
 import type { AuthUser } from "@/domain/auth";
 import {
   CerrarOrdenServicio,
@@ -33,7 +33,7 @@ import {
   calcularTotalMateriales,
   calcularTotalServicio,
   redondearMoneda,
-} from "@/infrastructure/helpers/utils/costos";
+} from "@/application/helpers/costos";
 import {
   ServicioMecanicoCreateSchema,
   ServicioMecanicoUpdateSchema,

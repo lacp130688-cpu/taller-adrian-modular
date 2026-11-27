@@ -21,7 +21,7 @@ import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from
 import type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { SupabaseBloqueosParaCita, SupabaseCitaRepository, SupabaseServiciosParaCita, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import type { CitaConVehiculo, CitaMecanicaRow } from "@/cita/domain/entities/cita";
-import { ApiError, ERROR_CODES } from "@/infrastructure/core/errors/api-error";
+import { ApiError, ERROR_CODES } from "@/application/errors/api-error";
 import {
   DIA_DOMINGO,
   DIA_SABADO,
@@ -31,8 +31,8 @@ import {
   HORA_CIERRE_SABADO,
   HORARIO_HELP,
   MESES_VENTANA_RESERVA,
-} from "@/infrastructure/core/config/horario";
-import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/infrastructure/helpers/utils/horario";
+} from "@/application/config/horario";
+import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/application/helpers/horario";
 import {
   CITA_ESTADOS,
   type CitaEstado,

@@ -64,14 +64,7 @@ export const APELLIDOS_PERSONA_REGEX = new RegExp(
 export const APELLIDOS_PERSONA_MENSAJE =
   "Ingrese 1 o 2 apellidos: solo letras, de 3 a 12 letras por palabra, sin números ni caracteres especiales";
 
-export function nombreCompletoPersona(
-  nombres: string,
-  apellidos: string,
-): string {
-  const n = String(nombres ?? "").trim().replace(/\s+/g, " ");
-  const a = String(apellidos ?? "").trim().replace(/\s+/g, " ");
-  return `${n} ${a}`.trim();
-}
+export { nombreCompletoPersona } from "@/application/helpers/validations/reglas";
 
 export function partirNombreCompletoPersona(
   nombre: string,
