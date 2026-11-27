@@ -22,7 +22,7 @@
     // The literals below are only a FALLBACK for the case where js/reglas.js
     // was not loaded; that file must ALWAYS be loaded before js/admin.js.
     var TELEFONO_RE = Reglas ? Reglas.TELEFONO_REGEX : /^[567][0-9]{7}$/;
-    var PLACA_RE = Reglas ? Reglas.PLACA_REGEX : /^\d{1,4}-[A-Za-z]{3}$/;
+    var PLACA_RE = Reglas ? Reglas.PLACA_REGEX : /^\d{1,4}[A-Za-z]{3}$/;
     var NOMBRE_PERSONA_RE = Reglas ? Reglas.NOMBRE_REGEX : /^[A-Za-z\u00c0-\u00ff\u00d1\u00f1][A-Za-z\u00c0-\u00ff\u00d1\u00f1]*(?: +[A-Za-z\u00c0-\u00ff\u00d1\u00f1][A-Za-z\u00c0-\u00ff\u00d1\u00f1]*)+$/;    var MODELO_VEHICULO_RE = Reglas ? Reglas.MODELO_VEHICULO_REGEX : /^[A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*(?: [A-Za-z\u00c0-\u00ff0-9][A-Za-z\u00c0-\u00ff0-9\-\/]*)?$/;
 
     if (typeof API === 'undefined') return;

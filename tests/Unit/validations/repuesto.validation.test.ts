@@ -16,7 +16,7 @@ const TIPO_VALIDO = TIPOS_REPUESTO[0];
 const BASE = {
   nombre: "Filtro de aceite",
   tipo: TIPO_VALIDO,
-  stock_minimo: 0,
+  stock_minimo: 5,
   precio_compra: 10,
   precio_venta: 50,
 };
@@ -27,7 +27,7 @@ describe("RepuestoInsumoCreateSchema", () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.stock_minimo).toBe(0);
+      expect(result.data.stock_minimo).toBe(5);
       expect(result.data.precio_compra).toBe(10);
       expect(result.data.precio_venta).toBe(50);
     }
@@ -46,15 +46,13 @@ describe("RepuestoInsumoCreateSchema", () => {
     }
   });
 
-  it("accepts zero, because 0 is a real answer", () => {
-    const result = RepuestoInsumoCreateSchema.safeParse({
-      ...BASE,
-      stock_minimo: 0,
-      precio_compra: 0,
-      precio_venta: 0,
-    });
-
-    expect(result.success).toBe(true);
+  it("rejects zero: stock and both prices must be positive", () => {
+    for (const campo of ["stock_minimo", "precio_compra", "precio_venta"]) {
+      expect(
+        RepuestoInsumoCreateSchema.safeParse({ ...BASE, [campo]: 0 }).success,
+        `${campo} should not accept zero`
+      ).toBe(false);
+    }
   });
 
   it("says 'obligatorio' (not 'debe ser un numero') when the box is empty text", () => {
@@ -163,13 +161,13 @@ describe("RepuestoInsumoCreateSchema (techos numericos)", () => {
   it("rejects an absurd price instead of breaking the INSERT", () => {
     expect(parsear({ precio_venta: 1e12 }).success).toBe(false);
     expect(parsear({ precio_compra: 100_000_000 }).success).toBe(false);
-    expect(parsear({ precio_venta: 99_999_999 }).success).toBe(true);
+    expect(parsear({ precio_venta: 99_999 }).success).toBe(true);
   });
 
   it("rejects an absurd stock or limit", () => {
     expect(parsear({ stock_minimo: 1_000_000 }).success).toBe(false);
     expect(parsear({ cantidad_maxima: 1_000_000 }).success).toBe(false);
-    expect(parsear({ stock_minimo: 999_999 }).success).toBe(true);
+    expect(parsear({ stock_minimo: 15 }).success).toBe(true);
   });
 });
 

@@ -29,8 +29,11 @@ vi.mock("@/app/api/_lib/crear-cuenta", () => ({
 }));
 
 // The service is the only thing that touches the database from this route, so
-// mocking it is how the database access is faked here.
-vi.mock("@/lib/services", () => ({
+// mocking it is how the database access is faked here. The route imports the
+// service by its own subpath, so the mock must use that exact specifier: the
+// barrel `@/lib/services` is a different module and would leave the real
+// database access in place (500 instead of the expected 201/409).
+vi.mock("@/lib/services/cliente.service", () => ({
   ClienteService: class {
     constructor() {
       return { detectarPosiblesDuplicados: detectarDuplicadosMock };
@@ -150,8 +153,11 @@ describe("POST /api/auth/register", () => {
     expect(crearCuentaMock).not.toHaveBeenCalled();
   });
 
-  it("accepts a name with accents and the separators a real name carries", async () => {
-    for (const nombre of ["Jose-Maria O'Brien", "St. Clair", "José María", "Ñusta Marina"]) {
+  // The public gate applies the same atomic name rule as the admin gate: the
+  // legacy `nombre` is split into `nombres`/`apellidos` of 3-12 letters each,
+  // so separators such as hyphens, apostrophes and initials are rejected.
+  it("accepts accented names made of valid name words", async () => {
+    for (const nombre of ["José María", "Ñusta Marina", "Ana María Pérez"]) {
       const response = await POST(post({ ...base, nombre }));
 
       expect(response.status).toBe(201);
@@ -187,6 +193,7 @@ describe("POST /api/auth/register", () => {
       const response = await POST(post({ ...base, email: "luchex130688@hotmail.com" }));
       const body = await response.json();
 
+      expect(response.status).toBe(409);
       expect(body.error.datos).toBeUndefined();
       expect(JSON.stringify(body)).not.toContain("luchex130688@gmail.com");
       expect(JSON.stringify(body)).not.toContain("Luis Antonio Cocaure Pinto");

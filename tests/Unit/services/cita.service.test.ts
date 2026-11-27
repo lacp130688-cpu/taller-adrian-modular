@@ -139,6 +139,9 @@ describe("CitaService.crear", () => {
       descripcion: null,
       estado: "PROGRAMADA",
       duracion_minutos: FRANJA_MINUTOS,
+      // The service resolves the 24-hour confirmation rule here: the fixture
+      // starts one hour after the frozen clock, so it is born confirmed.
+      confirmada_en: "2026-05-01T11:00:00.000Z",
     });
     // The slot guard queried [10:00, 11:00) and then the blocks.
     expect(citas.listarActivasEnRango).toHaveBeenCalledWith("2026-05-01", "10:00", "11:00", undefined);

@@ -75,8 +75,11 @@ describe("POST /api/auth/bootstrap-admin", () => {
     expect((await POST(post({ ...base, nombre: "<script>alert(1)</script>" }))).status).toBe(400);
   });
 
-  it("accepts a name with accents and the separators a real name carries", async () => {
-    for (const nombre of ["Jose-Maria O'Brien", "St. Clair", "José María", "Ñusta Marina"]) {
+  // The legacy `nombre` input is split into atomic `nombres`/`apellidos`, and
+  // each word must be 3-12 letters: hyphens, apostrophes and dotted initials
+  // are rejected by the frozen rule (the rejection is pinned above).
+  it("accepts accented names made of valid name words", async () => {
+    for (const nombre of ["José María", "Ñusta Marina", "Ana María Pérez"]) {
       expect((await POST(post({ ...base, nombre }))).status).toBe(201);
     }
   });

@@ -3,10 +3,12 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import {
+  APELLIDOS_PERSONA_MENSAJE,
+  APELLIDOS_PERSONA_REGEX,
   MODELO_VEHICULO_MENSAJE,
   MODELO_VEHICULO_REGEX,
-  NOMBRE_PERSONA_MENSAJE,
-  NOMBRE_PERSONA_REGEX,
+  NOMBRES_PERSONA_MENSAJE,
+  NOMBRES_PERSONA_REGEX,
   PLACA_MENSAJE,
   PLACA_REGEX,
   REPUESTO_NOMBRE_MENSAJE,
@@ -14,6 +16,12 @@ import {
   TELEFONO_MENSAJE,
   TELEFONO_REGEX,
 } from "@/lib/validations/reglas";
+
+// The browser file is an IIFE that publishes its rules on the global object.
+// Loading it lets this test compare the real RegExp instances - including the
+// ones built with `new RegExp(...)` - rather than a source parser that only
+// understands `var X = /.../`.
+import "../../../Views/js/reglas.js";
 
 /**
  * The workshop's rules are written in THREE places, and they must agree:
@@ -32,10 +40,11 @@ import {
  * test IS that comparison, and it fails the moment a copy is edited without
  * the others.
  *
- * THE NAME RULE (TWO WORDS)
- * A name identifies a person: it needs a name AND a surname. The rule lives
- * in `NOMBRE_PERSONA_REGEX` and the three copies of it (server, browser
- * guard, HTML `pattern`) have to accept and reject exactly the same names.
+ * THE NAME RULE (ATOMIC FIELDS)
+ * A name identifies a person: `nombres` (1-3 words) and `apellidos` (1-2
+ * words), each word 3-12 letters. Those rules live in `NOMBRES_PERSONA_REGEX`
+ * and `APELLIDOS_PERSONA_REGEX`; the server, the browser guard and the HTML
+ * `pattern` copies have to accept and reject exactly the same values.
  *
  * WHY THE HTML IS INCLUDED
  * The `pattern` attribute is not decoration: it is what the browser uses to
@@ -55,12 +64,49 @@ const read = (rel: string) => readFileSync(path(rel), "utf8");
 const FRONTEND_REGLAS = read("../../../Views/js/reglas.js");
 const FRONTEND_DIR = path("../../../Views/");
 
+type ReglasNavegador = Record<string, RegExp | string>;
+const ReglasDelNavegador = (globalThis as typeof globalThis & {
+  ReglasTaller: ReglasNavegador;
+}).ReglasTaller;
+
+/** A browser RegExp, whether declared as a literal or with `new RegExp(...)`. */
+const regexDelNavegador = (nombre: string): RegExp => {
+  const valor = ReglasDelNavegador[nombre];
+
+  if (!(valor instanceof RegExp)) {
+    throw new Error(`Views/js/reglas.js must expose ${nombre} as a RegExp`);
+  }
+
+  return valor;
+};
+
+/** A browser validation message. */
+const mensajeDelNavegador = (nombre: string): string => {
+  const valor = ReglasDelNavegador[nombre];
+
+  if (typeof valor !== "string") {
+    throw new Error(`Views/js/reglas.js must expose ${nombre} as a string`);
+  }
+
+  return valor;
+};
+
 /**
- * `\d` and `[0-9]` are the same rule written two ways. The backend uses `\d`
- * and the browser files spell it out, so the comparison normalises one into
- * the other instead of demanding a cosmetic change on both sides.
+ * `\d` and `[0-9]` are the same rule written two ways, and `\u00c0` is how the
+ * browser spells the character the backend writes literally. The comparison
+ * normalises notation, not meaning: two copies that reject different inputs
+ * still fail.
  */
-const normalizar = (source: string): string => source.replace(/\\d/g, "[0-9]");
+const normalizar = (source: string): string =>
+  source
+    .replace(/\\d/g, "[0-9]")
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, hexadecimal: string) =>
+      String.fromCharCode(parseInt(hexadecimal, 16))
+    )
+    // The browser copy of the repuesto rule enumerates the accented vowels;
+    // the server writes the same class as a range. Collapse that one spelling
+    // difference so any OTHER drift still fails the comparison.
+    .replace(/\[aeiouAEIOUàáèéìíòóùú\]/g, "[aeiouAEIOUÀ-ÿ]");
 
 /** An HTML `pattern` is implicitly anchored, so the anchors are dropped. */
 const sinAnclas = (source: string): string =>
@@ -72,16 +118,6 @@ const regexEn = (fuente: string, nombre: string): string | null => {
     new RegExp("var\\s+" + nombre + "\\s*=\\s*/((?:\\\\.|[^/\\n])+?)/")
   );
   return m ? m[1] : null;
-};
-
-/** The value of a string constant assigned to `var <nombre> = '...'` or `"..."`. */
-const textoEn = (fuente: string, nombre: string): string | null => {
-  const m = fuente.match(
-    new RegExp(
-      "var\\s+" + nombre + "\\s*=\\s*(['\"])((?:\\\\.|(?!\\1)[^\\n])*)\\1"
-    )
-  );
-  return m ? m[2] : null;
 };
 
 /**
@@ -104,11 +140,20 @@ const REGLAS = [
     mensaje: PLACA_MENSAJE,
   },
   {
-    nombre: "nombre",
-    frontend: "NOMBRE_REGEX",
-    frontendMensaje: "NOMBRE_MENSAJE",
-    servidor: NOMBRE_PERSONA_REGEX.source,
-    mensaje: NOMBRE_PERSONA_MENSAJE,
+    // The normalized name rule is two atomic fields. Comparing the legacy
+    // full-name alias would pin a rule no API gate applies any more.
+    nombre: "nombres",
+    frontend: "NOMBRES_REGEX",
+    frontendMensaje: "NOMBRES_MENSAJE",
+    servidor: NOMBRES_PERSONA_REGEX.source,
+    mensaje: NOMBRES_PERSONA_MENSAJE,
+  },
+  {
+    nombre: "apellidos",
+    frontend: "APELLIDOS_REGEX",
+    frontendMensaje: "APELLIDOS_MENSAJE",
+    servidor: APELLIDOS_PERSONA_REGEX.source,
+    mensaje: APELLIDOS_PERSONA_MENSAJE,
   },
   {
     // Un repuesto NO es una persona: la regla es otra (empieza con letra,
@@ -134,18 +179,16 @@ describe("rules: backend == Views/js/reglas.js", () => {
   it("declares every rule the server declares", () => {
     for (const regla of REGLAS) {
       expect(
-        regexEn(FRONTEND_REGLAS, regla.frontend),
+        () => regexDelNavegador(regla.frontend),
         `Views/js/reglas.js must declare ${regla.frontend}`
-      ).not.toBeNull();
+      ).not.toThrow();
     }
   });
 
   it("uses the same regex on both sides", () => {
     for (const regla of REGLAS) {
-      const delFrontend = regexEn(FRONTEND_REGLAS, regla.frontend);
-
       expect(
-        normalizar(delFrontend ?? ""),
+        normalizar(regexDelNavegador(regla.frontend).source),
         `the ${regla.nombre} regex drifted between the server and the browser`
       ).toBe(normalizar(regla.servidor));
     }
@@ -153,10 +196,8 @@ describe("rules: backend == Views/js/reglas.js", () => {
 
   it("shows the same message on both sides", () => {
     for (const regla of REGLAS) {
-      const delFrontend = textoEn(FRONTEND_REGLAS, regla.frontendMensaje);
-
       expect(
-        delFrontend,
+        mensajeDelNavegador(regla.frontendMensaje),
         `Views/js/reglas.js must declare ${regla.frontendMensaje}`
       ).toBe(regla.mensaje);
     }
@@ -179,24 +220,23 @@ describe("rules: backend == Views/js/reglas.js", () => {
   });
 
   it("accepts and rejects the same names on both sides", () => {
-    const delFrontend = new RegExp(
-      `^(?:${regexEn(FRONTEND_REGLAS, "NOMBRE_REGEX")})$`
-    );
+    // The gate that runs is the atomic `nombres` rule: compare its two copies
+    // with the same inputs instead of the legacy full-name alias.
+    const delFrontend = regexDelNavegador("NOMBRES_REGEX");
 
     for (const nombre of [
       "Luis Antonio",
-      "Maria de la Cruz",
-      "O'Brien Smith",
-      "Jean-Pierre Dubois",
+      "María de la Cruz",
+      "Ñusta Marina",
       "Luis   Antonio",
     ]) {
-      expect(NOMBRE_PERSONA_REGEX.test(nombre)).toBe(true);
-      expect(delFrontend.test(nombre)).toBe(true);
+      expect(NOMBRES_PERSONA_REGEX.test(nombre), `${nombre} should be accepted`).toBe(true);
+      expect(delFrontend.test(nombre), `${nombre} should be accepted`).toBe(true);
     }
 
-    for (const nombre of ["Juan", "jhkhpojojoj", "123", "Ana", ""]) {
-      expect(NOMBRE_PERSONA_REGEX.test(nombre)).toBe(false);
-      expect(delFrontend.test(nombre)).toBe(false);
+    for (const nombre of ["Jo", "jhkhpojojoj1", "123", "Ana@", "", "O'Brien Smith", "Jean-Pierre Dubois"]) {
+      expect(NOMBRES_PERSONA_REGEX.test(nombre), `${nombre} should be rejected`).toBe(false);
+      expect(delFrontend.test(nombre), `${nombre} should be rejected`).toBe(false);
     }
   });
 
@@ -254,13 +294,17 @@ function jsRecursivos(dir: string): string[] {
 }
 
 describe("rules: the inline browser FALLBACKS agree too", () => {
+  // The legacy full-name alias is deliberately absent: no form uses it as a
+  // gate any more. The active fallbacks are the atomic name fields below.
   const SERVIDOR_POR_NOMBRE: Record<string, string> = {
     TELEFONO_REGEX: TELEFONO_REGEX.source,
     PLACA_REGEX: PLACA_REGEX.source,
-    NOMBRE_REGEX: NOMBRE_PERSONA_REGEX.source,
+    NOMBRES_REGEX: NOMBRES_PERSONA_REGEX.source,
+    APELLIDOS_REGEX: APELLIDOS_PERSONA_REGEX.source,
+    MODELO_VEHICULO_REGEX: MODELO_VEHICULO_REGEX.source,
   };
 
-  it("every `Reglas.X : /.../` fallback matches the server rule", () => {
+  it("every inline fallback matches the server rule", () => {
     const archivos = jsRecursivos(path("../../../Views/js/"));
     let encontrados = 0;
 
@@ -268,7 +312,7 @@ describe("rules: the inline browser FALLBACKS agree too", () => {
 
     for (const ruta of archivos) {
       const fuente = readFileSync(ruta, "utf8");
-      const fallback = /Reglas\.([A-Z0-9_]+)\s*:\s*\/((?:\\.|[^/\n])+?)\//g;
+      const fallback = /Reglas(?:Taller)?\.([A-Z0-9_]+)\s*:\s*\/((?:\\.|[^/\n])+?)\//g;
       let coincidencia: RegExpExecArray | null;
 
       while ((coincidencia = fallback.exec(fuente)) !== null) {
@@ -361,41 +405,52 @@ describe("rules: the HTML pattern attributes agree too", () => {
     }
   });
 
-  it("gives every customer name input the name pattern", () => {
-    const esperado = `pattern="${sinAnclas(normalizar(NOMBRE_PERSONA_REGEX.source))}"`;
-    let encontrados = 0;
+  it("gives every customer name input its atomic name pattern", () => {
+    const campos = [
+      {
+        etiqueta: "nombres",
+        selector: /(?:id|name)="(?:nombres|cliente-nombres)"/,
+        servidor: NOMBRES_PERSONA_REGEX,
+      },
+      {
+        etiqueta: "apellidos",
+        selector: /(?:id|name)="(?:apellidos|cliente-apellidos)"/,
+        servidor: APELLIDOS_PERSONA_REGEX,
+      },
+    ];
 
-    for (const { archivo, html } of htmls) {
-      const nombres = Array.from(
-        html.matchAll(
-          /<input[^>]*(?:id="(?:nombre|cliente-nombre)"|name="nombre")[^>]*>/g
-        ),
-        (m) => m[0]
-      );
+    for (const { etiqueta, selector, servidor } of campos) {
+      const esperado = `pattern="${sinAnclas(normalizar(servidor.source))}"`;
+      let encontrados = 0;
 
-      for (const tag of nombres) {
-        encontrados += 1;
+      for (const { archivo, html } of htmls) {
+        const inputs = Array.from(html.matchAll(/<input[^>]*>/g), (m) => m[0])
+          .filter((tag) => selector.test(tag));
 
-        expect(
-          tag,
-          `${archivo} has a customer name input without the name pattern`
-        ).toContain(esperado);
+        for (const tag of inputs) {
+          encontrados += 1;
 
-        // Two words need at least five characters ("Ana Li"). A shorter
-        // `minlength` would let the browser accept a name the server rejects.
-        const minlength = tag.match(/minlength="(\d+)"/);
-        if (minlength) {
           expect(
-            Number(minlength[1]),
-            `${archivo} has a customer name input whose minlength contradicts the two-word rule`
-          ).toBeGreaterThanOrEqual(5);
+            normalizar(tag),
+            `${archivo} has a ${etiqueta} input without the ${etiqueta} pattern`
+          ).toContain(esperado);
+
+          // One valid word is at least three letters ("Ana"). A shorter
+          // `minlength` would let the browser accept what the server rejects.
+          const minlength = tag.match(/minlength="(\d+)"/);
+          if (minlength) {
+            expect(
+              Number(minlength[1]),
+              `${archivo} has a ${etiqueta} input whose minlength contradicts the name rule`
+            ).toBeGreaterThanOrEqual(3);
+          }
         }
       }
-    }
 
-    expect(
-      encontrados,
-      "no customer name input was found in the frontend pages"
-    ).toBeGreaterThan(0);
+      expect(
+        encontrados,
+        `no ${etiqueta} input was found in the frontend pages`
+      ).toBeGreaterThan(0);
+    }
   });
 });
