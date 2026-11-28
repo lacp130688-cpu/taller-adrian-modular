@@ -17,8 +17,7 @@ import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ServicioService } from "@/application/use-cases";
 import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";
-import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
-import { SupabaseRepuestoRepository, SupabaseInventarioRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
+import { createServicioService } from "@/interfaces/http/controllers/composition/servicio-service.factory";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { ServicioMecanicoCreateSchema } from "@/lib/validations";
@@ -28,13 +27,7 @@ import { parseBody, parseEnumQuery, toPaginatedData } from "@/app/api/_lib/route
 
 export const dynamic = "force-dynamic";
 
-const servicios = new ServicioService(
-  new SupabaseServicioRepository(),
-  new SupabaseVehiculosParaCita(),
-  new SupabaseRepuestoRepository(),
-  new SupabaseInventarioRepository(),
-  new SupabaseCitaRepository()
-);
+const servicios = createServicioService();
 
 /** Query filter for `?estado=`, closed set plus a Spanish message. */
 const ServicioEstadoSchema = z.enum(SERVICIO_ESTADOS_FILTRO, {
