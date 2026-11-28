@@ -5,7 +5,9 @@
  * `modules/auth/infrastructure/repositories/crear-cuenta-con-cliente.ts`. This
  * use case only forwards the payload through the port, so the HTTP layer never
  * depends on the Supabase admin client and the public response contract cannot
- * drift.
+ * drift. The compensation belongs at the adapter boundary: it coordinates two
+ * external systems with no shared transaction and reacts to provider-specific
+ * errors, so it is not an application-layer business rule.
  */
 import type {
   CuentaCreadaPort,

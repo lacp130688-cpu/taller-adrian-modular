@@ -42,6 +42,7 @@ En consecuencia, la obligatoriedad de los repositorios y la aplicación selectiv
 - La regla de repositorio obligatorio se verifica con el escaneo arquitectónico: cero usos de cliente o query builder de Supabase fuera de infraestructura y del runtime separado de Edge Functions.
 - La complejidad, no el nombre del módulo, decide la cantidad de capas. Reducir capas requiere conservar la regla de negocio que las justificaba, trasladarla a otro módulo o eliminarla con aprobación explícita.
 - Las deudas registradas aquí se cerraron en decisiones posteriores: el adaptador de `LecturaCitasPort` y el bypass en `api-vehiculos-id-foto.controller.ts` (`e4a98f5`, `3799077`), los alias heredados sin consumidores (`4b0a0f5`), los barrels compartidos (`f657d5f`) y el atajo de validación de `comentario` (`324f725`). Sigue abierta la reducción estructural de los módulos mayormente CRUD: sus archivos permanecen porque las rutas y las pruebas los fijan.
+- La compensación de creación de cuenta en `auth` se mantiene en el adaptador de infraestructura (`modules/auth/infrastructure/repositories/crear-cuenta-con-cliente.ts`): coordina dos sistemas externos sin transacción compartida y reacciona a errores propios del proveedor. El caso de uso de `application` solo reenvía el payload por el puerto, de modo que la capa HTTP no depende del cliente admin. No es una deuda pendiente ni una fuga de regla de negocio: es una excepción documentada en el límite del adaptador.
 - No se autorizan cambios de SQL, RLS, migraciones, despliegues ni publicación. Los borrados posteriores se realizaron solo con decisión explícita del responsable del sistema y pasaron por las mismas comprobaciones de referencia.
 
 ## Lista de comprobación
@@ -52,6 +53,7 @@ En consecuencia, la obligatoriedad de los repositorios y la aplicación selectiv
 - [x] Cerrar los dos puertos con implementación o consumo incompleto (`e4a98f5`, `3799077`).
 - [ ] Redimensionar los módulos mayormente CRUD: parcial. La fachada de validación ya apunta al esquema canónico (`324f725`); borrar el shim o cualquier otro archivo requiere reescribir pruebas y una decisión de borrado.
 - [x] Retirar los barrels y los alias heredados sin consumidores (`4b0a0f5`, `f657d5f`). Los alias con consumidores vivos y los que fijan los guards permanecen por diseño.
+- [x] Documentar la compensación de creación de cuenta en `auth` como excepción del límite del adaptador.
 
 ## Siguiente paso
 
