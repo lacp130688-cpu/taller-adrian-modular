@@ -17,9 +17,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ComentarioService } from "@/application/use-cases";
 import { createComentarioService } from "@/interfaces/http/controllers/composition/comentario-service.factory";
-import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 import { noContent } from "@/lib/utils/response";
 
 import { parseIdParam } from "@/app/api/_lib/route-helpers";

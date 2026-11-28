@@ -11,8 +11,6 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ServicioService } from "@/application/use-cases";
-import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";
 import { createServicioService } from "@/interfaces/http/controllers/composition/servicio-service.factory";
 import { ok } from "@/lib/utils/response";
 

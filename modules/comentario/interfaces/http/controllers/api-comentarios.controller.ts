@@ -19,9 +19,7 @@ import { NextRequest } from "next/server";
 
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ComentarioService } from "@/application/use-cases";
 import { createComentarioService } from "@/interfaces/http/controllers/composition/comentario-service.factory";
-import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
 import { ComentarioCreateSchema } from "@/lib/validations";

@@ -15,8 +15,6 @@ import { z } from "zod";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ServicioService } from "@/application/use-cases";
-import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";
 import { createServicioService } from "@/interfaces/http/controllers/composition/servicio-service.factory";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";
