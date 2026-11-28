@@ -1,12 +1,12 @@
 # Notas sobre funcionalidades implementadas
 
-**`app/` es un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`), que supera a ADR 001 conservando lo vigente.** Estas notas describen comportamientos que ya existen en el código. No son requisitos nuevos. Los controladores y servicios mencionados a continuación están en `app/Controllers/` y `app/Services/`; ahora se accede a ellos mediante los contratos de `app/src/domain/`, los casos de uso de `app/src/application/`, los adaptadores de `app/src/infrastructure/` y las fachadas de `app/src/interfaces/http/`; `app/src/app/` es el enrutador de Next.js (el equivalente técnico de `routes/web.php`), y `app/Views/` es el View Worker estático derivado del frontend original; 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación; no son páginas React.
+**`src/` es un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`), que supera a ADR 001 conservando lo vigente.** Estas notas describen comportamientos que ya existen en el código. No son requisitos nuevos. Los controladores y servicios mencionados a continuación están en `modules/*/interfaces/http/controllers/` y `modules/*/application/use-cases/`; la terminación histórica `src/domain` y `src/application` corresponde hoy a las carpetas `domain/` y `application/` de la raíz, con adaptadores en `infrastructure/` y fachadas en `interfaces/http/`; `app/api/**/route.ts` es el enrutador de Next.js (el equivalente técnico de `routes/web.php`), y `Views/` es el View Worker estático derivado del frontend original; 97 archivos rastreados, 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación; no son páginas React.
 
 ## Ruta rápida
 
 1. Rastree una funcionalidad desde el controlador hasta el puerto y el caso de uso.
-2. Use `app/openspec/api/endpoints.md` para las 50 rutas y sus métodos.
-3. Use `app/openspec/database/schema.md` para las entidades implicadas.
+2. Use `openspec/api/endpoints.md` para las 50 rutas y sus métodos.
+3. Use `openspec/database/schema.md` para las entidades implicadas.
 
 ## Detalles
 
@@ -25,4 +25,4 @@
 
 ## Siguiente paso
 
-Consulte `app/openspec/requirements/functional.md` para los requisitos y `app/openspec/decisions/002-modular-monolith.md` para la decisión de arquitectura vigente.
+Consulte `openspec/requirements/functional.md` para los requisitos y `openspec/decisions/002-modular-monolith.md` para la decisión de arquitectura vigente.
