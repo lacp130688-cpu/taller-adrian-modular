@@ -29,9 +29,6 @@
       "@/app/api/*": [
         "./app/api/*"
       ],
-      "@/app/Controllers/*": [
-        "./interfaces/http/controllers/*"
-      ],
       "@/app/Controllers/api-auth-bootstrap-admin.controller": [
         "./modules/auth/interfaces/http/controllers/api-auth-bootstrap-admin.controller"
       ],
@@ -188,32 +185,11 @@
       "@/app/*": [
         "./*"
       ],
-      "@/Controllers/*": [
-        "./interfaces/http/controllers/*"
-      ],
-      "@/Models/*": [
-        "./infrastructure/persistence/*"
-      ],
       "@/types/api": ["./domain/api"],
       "@/types/servicio": ["./domain/servicio"],
       "@/types/inventario": ["./domain/inventario"],
-      "@/types/*": [
-        "./infrastructure/persistence/types/*"
-      ],
-      "@/types": [
-        "./infrastructure/persistence/types"
-      ],
       "@/Core/*": [
         "./infrastructure/core/*"
-      ],
-      "@/Helpers/*": [
-        "./infrastructure/helpers/*"
-      ],
-      "@/Middleware/*": [
-        "./interfaces/http/middleware/*"
-      ],
-      "@/Views/*": [
-        "./Views/*"
       ],
       "@/lib/repositories/*": [
         "./infrastructure/persistence/*"
@@ -224,32 +200,17 @@
       "@/lib/auth/*": [
         "./infrastructure/core/auth/*"
       ],
-      "@/lib/auth": [
-        "./infrastructure/core/auth"
-      ],
       "@/lib/config/*": [
         "./infrastructure/core/config/*"
-      ],
-      "@/lib/config": [
-        "./infrastructure/core/config"
       ],
       "@/lib/errors/*": [
         "./infrastructure/core/errors/*"
       ],
-      "@/lib/errors": [
-        "./infrastructure/core/errors"
-      ],
       "@/lib/supabase/*": [
         "./infrastructure/core/supabase/*"
       ],
-      "@/lib/supabase": [
-        "./infrastructure/core/supabase"
-      ],
       "@/lib/utils/*": [
         "./infrastructure/helpers/utils/*"
-      ],
-      "@/lib/utils": [
-        "./infrastructure/helpers/utils"
       ],
       "@/lib/validations/*": [
         "./infrastructure/helpers/validations/*"
@@ -259,9 +220,6 @@
       ],
       "@/lib/pdf/*": [
         "./infrastructure/helpers/pdf/*"
-      ],
-      "@/lib/pdf": [
-        "./infrastructure/helpers/pdf"
       ],
       "@/lib/rate-limit": [
         "./infrastructure/core/rate-limit"
