@@ -78,5 +78,5 @@ export {
 // NOTE: no Update schema on purpose - a review is immutable in the MVP.
 // See `comentario.validation.ts` for the reasoning.
 // ---------------------------------------------------------------------------
-export { ComentarioCreateSchema } from "@/comentario/infrastructure/helpers/validations/comentario.validation";
-export type { ComentarioCreateInput } from "@/comentario/infrastructure/helpers/validations/comentario.validation";
+export { ComentarioCreateSchema } from "@/comentario/application/dto/comentario.validation";
+export type { ComentarioCreateInput } from "@/comentario/application/dto/comentario.validation";
