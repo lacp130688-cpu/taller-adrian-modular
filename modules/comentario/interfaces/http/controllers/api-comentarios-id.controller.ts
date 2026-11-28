@@ -18,7 +18,7 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { ComentarioService } from "@/application/use-cases";
-import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
+import { createComentarioService } from "@/interfaces/http/controllers/composition/comentario-service.factory";
 import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 import { noContent } from "@/lib/utils/response";
 
@@ -26,7 +26,7 @@ import { parseIdParam } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const comentarios = new ComentarioService(new SupabaseComentarioRepository(), new SupabaseClienteRepository());
+const comentarios = createComentarioService();
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
