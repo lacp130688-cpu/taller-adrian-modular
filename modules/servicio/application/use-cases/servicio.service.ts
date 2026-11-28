@@ -23,8 +23,8 @@ import type {
   OrdenServicioUpdate as ServicioMecanicoUpdate,
 } from "@/servicio/domain/entities/servicio";
 import type { RepuestoFila as RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
-import type { InventarioRepositoryPort, LecturaRepuestosPort } from "@/inventario/domain/ports/repuesto-inventario";
-import type { LecturaCitasPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
+import type { InventarioRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
+import type { LecturaCitasPort, LecturaRepuestosPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
 import { ahoraEnTaller } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 import {
   calcularTotalMateriales,

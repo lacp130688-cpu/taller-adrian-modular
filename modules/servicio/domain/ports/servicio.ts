@@ -2,12 +2,23 @@
  * Work-order contracts consumed by the service and its adapters.
  * Read views come from earlier slices; no use case crosses the `cita` boundary.
  */
+import type { CitaFila } from "@/cita/domain/entities/cita";
+import type { RepuestoFila } from "@/inventario/domain/entities/repuesto-inventario";
 import type { ConsumoConRepuestoFila, ConsumoFila, ConsumoInsert, ConsumoUpdate, FiltroEstadoServicio, OrdenConDetalles, OrdenServicioFila, OrdenServicioInsert, OrdenServicioUpdate, Paginado, RangoPaginado } from "@/servicio/domain/entities/servicio";
-import type { CitaRepositoryPort, LecturaVehiculosPort } from "@/cita/domain/ports/cita";
-import type { LecturaRepuestosPort } from "@/inventario/domain/ports/repuesto-inventario";
-export type { LecturaRepuestosPort, LecturaVehiculosPort };
-/** Narrow view of the cita-owned method; the signature is not duplicated here. */
-export type LecturaCitasPort = Pick<CitaRepositoryPort, "obtenerPorId">;
+import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
+
+/** Narrow view of the cita-owned method needed by service rules. */
+export interface LecturaCitasPort {
+  obtenerPorId(id: number): Promise<CitaFila | null>;
+}
+
+export interface LecturaVehiculosPort {
+  obtenerPorId(id: number): Promise<VehiculoFila | null>;
+}
+
+export interface LecturaRepuestosPort {
+  obtenerPorId(id: number): Promise<RepuestoFila | null>;
+}
 export interface ServicioRepositoryPort {
   listar(rango?: RangoPaginado, estado?: FiltroEstadoServicio): Promise<Paginado<OrdenServicioFila>>;
   obtenerPorId(id: number): Promise<OrdenServicioFila | null>;
