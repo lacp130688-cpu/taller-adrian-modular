@@ -1,15 +1,5 @@
 /** Structural appointment types owned by the domain; they mirror persisted rows. */
 import type { Paginado, RangoPaginado } from "@/domain/api";
-import type {
-  CitaFila,
-  CitaMecanicaRow,
-  CitaConVehiculo,
-  CitaConVehiculoOpcional,
-  OrdenServicioFila,
-  OrdenServicioInsert,
-  ClienteFila,
-  VehiculoFila,
-} from "@/domain/read-models";
 export type {
   CitaFila,
   CitaMecanicaRow,

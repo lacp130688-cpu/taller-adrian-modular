@@ -8,9 +8,7 @@ import type { Paginado, RangoPaginado } from "@/domain/api";
 export type { Paginado, RangoPaginado } from "@/domain/api";
 import type {
   RepuestoFila,
-  RepuestoInsumoRow,
   MovimientoFila,
-  MovimientoInsert,
 } from "@/domain/read-models";
 export type {
   RepuestoFila,
