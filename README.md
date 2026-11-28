@@ -1,77 +1,74 @@
 # Taller Mecánico Automotriz Adrián — Sistema web
 
-**Decisión: las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** `taller-adrian-mvc/` contiene **solo** `app/`, la raíz del proyecto Next.js 14. Las siete capas (`Controllers/`, `Models/`, `Views/`, `Services/`, `Core/`, `Helpers/`, `Middleware/`) viven en la raíz de `app/`. `src/` contiene exactamente dos entradas: `app/` (el router de Next.js) y `middleware.ts` (el adaptador del middleware). Los comandos se ejecutan dentro de `app/`.
+**Decisión: `taller-adrian-mvc/src/` es la raíz del proyecto y aloja un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`).** Los servicios viven en `modules/*/application/use-cases/`, los controladores en `modules/*/interfaces/http/controllers/` y el kernel compartido en `domain/`, `application/`, `infrastructure/` e `interfaces/`. `app/api/` contiene 50 adaptadores `route.ts` congelados y `Views/` es el View Worker estático, no páginas React. Los comandos se ejecutan en la raíz del repositorio.
 
 ## Mapa de carpetas del diagrama
 
 | Carpeta del diagrama | Ubicación real |
 | --- | --- |
-| `Controllers/` | `app/Controllers/` — 50 handlers reales, uno por endpoint. |
-| `Models/` | `app/Models/` — repositorios y tipos de dominio en `app/Models/types/`. |
-| `Services/` | `app/Services/` — reglas de negocio. |
-| `Core/` | `app/Core/` — `auth/`, `config/`, `errors/`, `supabase/`, `rate-limit.ts`. |
-| `Helpers/` | `app/Helpers/` — `utils/`, `validations/`, `pdf/`. |
-| `Middleware/` | `app/Middleware/` — CORS y rate limit. |
-| `Views/` | `app/Views/` — el View Worker estático (56 archivos HTML/CSS/JS), 
-| `routes/` | `app/src/app/api/**/route.ts` — el router de Next.js, equivalente técnico de `routes/web.php` en Laravel; solo re-exporta handlers. |
-| `src/` | `app/src/` — únicamente `app/` (router) y `middleware.ts` (adaptador). |
-| `config/`, `database/`, `public/`, `storage/`, `tests/`, `openspec/` | raíz de `app/`, donde estaban. |
+| `Controllers/` | `modules/*/interfaces/http/controllers/` — controladores por rebanada, detrás de los adaptadores `app/api/**/route.ts`. |
+| `Models/` | `infrastructure/persistence/` — repositorios; los tipos de fila están en `infrastructure/core/supabase/types.ts` y las entidades en `domain/` y `modules/*/domain/`. |
+| `Services/` | `modules/*/application/use-cases/` — casos de uso y reglas de negocio. |
+| `Core/` | `infrastructure/core/` — `auth/`, `config/`, `errors/`, `supabase/`, `rate-limit.ts`. |
+| `Helpers/` | `infrastructure/helpers/` — `utils/`, `validations/`, `pdf/`. |
+| `Middleware/` | `interfaces/http/middleware/` — CORS y rate limit. |
+| `Views/` | `Views/` — View Worker estático (97 archivos rastreados), no páginas React. |
+| `routes/` | `app/api/**/route.ts` — 50 adaptadores que solo re-exportan controladores, equivalente técnico de `routes/web.php` en Laravel. |
+| `src/` | raíz del repositorio: `app/`, `application/`, `config/`, `database/`, `domain/`, `infrastructure/`, `interfaces/`, `modules/`, `public/`, `storage/`, `tests/`, `Views/`. |
+| `config/`, `database/`, `public/`, `storage/`, `tests/`, `openspec/` | raíz del repositorio. |
 
-Los archivos de nombre fijo que resuelven npm, Next.js, Wrangler, Vitest y OpenNext (`package.json`, `tsconfig.json`, `next.config.mjs`, `wrangler.jsonc`, `open-next.config.ts`, `config/`) siguen en `app/`. No se afirma que no existan carpetas no-MVC ni archivos del framework.
+Los archivos de nombre fijo que resuelven npm, Next.js, Wrangler, Vitest y OpenNext (`package.json`, `tsconfig.json`, `next.config.mjs`, `wrangler.jsonc`, `open-next.config.ts`, `config/`) están en la raíz del repositorio. No se afirma que no existan carpetas ni archivos del framework.
 
 ### Adaptación de los nombres del diagrama
 
 El diagrama usa nombres conceptuales; los nombres reales son estos. Los nombres del diagrama NO existen como archivos y no se crearán: es una decisión deliberada (Fase 9 del changelog), no un descuido.
 
-| Nombre del diagrama | Nombre real en `app/` | Motivo |
+| Nombre del diagrama | Nombre real en la raíz | Motivo |
 | --- | --- | --- |
 | `wrangler.toml` | `wrangler.jsonc` (symlink a `config/wrangler.api.jsonc`) | Wrangler 4 + OpenNext 1.15 descubren JSONC y el worker principal es `.open-next/worker.js`; renombrar a `.toml` rompería el descubrimiento. |
 | `next.config.ts` | `next.config.mjs` | Next.js 14.2.35 carga ESM; aquí no se compila un config de TypeScript y renombrar a `.ts` rompería el build. |
-| capas bajo `src/` | capas en la raíz de `app/`; `src/` solo es adaptador | Decisión del dueño (Fase 9): MVC es la estructura visible de primer nivel; `src/app` equivale a `routes/web.php` (los `route.ts` solo re-exportan controladores) y `src/middleware.ts` es el adaptador. `Views/` sigue siendo el View Worker estático (56 archivos),  |
+| capas bajo `app/` | `domain/`, `application/`, `infrastructure/`, `interfaces/` y `modules/*` en la raíz; `app/api/**/route.ts` son adaptadores | ADR 002 describe el monolito modular por capas; los 50 `route.ts` permanecen byte-estables y `Views/` es el View Worker estático (97 archivos rastreados). |
 
 ### Checklist de consistencia
 
-- [ ] `taller-adrian-mvc/` tiene un único hijo: `app/`.
-- [ ] Las 7 capas MVC están en la raíz de `app/`; `src/` tiene exactamente `app/` y `middleware.ts`.
-- [ ] `Controllers` 50, `Views` 56 y `src/app/api/**/route.ts` 50.
-- [ ] `config/assets.wrangler.jsonc` apunta a `../Views` (los 56 archivos del worker estático).
-- [ ] Los alias `@/...` de `tsconfig.json` resuelven hacia la raíz de `app/`, salvo `@/app/api/*` → `./src/app/api/*`.
-- [ ] `app/node_modules/` sigue siendo un directorio real (493 entradas); no se movió ni se junctionó.
+- [ ] `taller-adrian-mvc/` contiene solo `src/`, la raíz del proyecto.
+- [ ] Las capas `domain/`, `application/`, `infrastructure/`, `interfaces/` y `modules/` están en la raíz; `app/api/` tiene 50 adaptadores `route.ts` congelados.
+- [ ] `app/api/**/route.ts` 50, `Views/` 97 archivos rastreados y controladores en `modules/*/interfaces/http/controllers/`.
+- [ ] `config/assets.wrangler.jsonc` apunta a `../Views` (los 97 archivos rastreados del worker estático).
+- [ ] Los alias `@/...` de `tsconfig.json` resuelven hacia la raíz del repositorio, salvo `@/app/api/*` → `./app/api/*`.
+- [ ] `node_modules/` sigue siendo un directorio real (493 entradas); no se movió ni se junctionó.
 
 ## Estructura
 
 ```
 taller-adrian-mvc/
-└── app/                              Raíz del proyecto (único hijo)
-    ├── Controllers/                  50 handlers reales
-    ├── Models/ (+ types/)            Repositorios y tipos de dominio
-    ├── Views/                        Worker estático real: 56 archivos
-    ├── Services/                     Reglas de negocio
-    ├── Core/                         auth/, config/, errors/, supabase/, rate-limit.ts
-    ├── Helpers/                      utils/, validations/, pdf/
-    ├── Middleware/                   CORS + rate limit
-    ├── src/                          Solo el adaptador Next.js
-    │   ├── app/                      Router de Next.js; api/**/route.ts son 50 adaptadores
-    │   └── middleware.ts             Adaptador Next.js del middleware
+└── src/                              Raíz del proyecto (único hijo)
+    ├── app/                          Router de Next.js; api/**/route.ts son 50 adaptadores congelados
+    ├── application/                  Errores y lógica de aplicación compartida
     ├── config/                       Config física (Wrangler API, OpenNext, ESLint, Vitest)
     ├── database/  public/  storage/  tests/  openspec/
+    ├── domain/                       Contratos y tipos compartidos del dominio
+    ├── infrastructure/               Adaptadores y servicios técnicos compartidos
+    ├── interfaces/                   Fachadas HTTP compartidas
+    ├── modules/                      Rebanadas: */application/use-cases/ y */interfaces/http/controllers/
+    ├── Views/                        View Worker estático: 97 archivos rastreados
     ├── node_modules/                 Árbol real de dependencias (directorio en la raíz; lo exige npm)
+    ├── middleware.ts                 Adaptador Next.js del middleware
     ├── wrangler.jsonc -> config\wrangler.api.jsonc  Symlink relativo de descubrimiento
     ├── open-next.config.ts           Re-export de config/open-next.config.ts
     ├── .env                          Claves reales (git-ignored)
     └── .env.example                  Plantilla versionada
 ```
 
-No hay enlace ni directorio `frontend`: los tests protegidos leen `../../../Views/...` directamente, sin cambiar aserciones. El intento histórico de mover el árbol a `vendor/node_modules/` con un junction en la raíz fue revertido porque `next build` vaciaba el árbol (493 → 0 entradas); `vendor/` ya no existe en esta copia y `node_modules/` es un directorio real en `app/`.
+No hay enlace ni directorio `frontend`: los tests protegidos leen `../../../Views/...` directamente, sin cambiar aserciones. El intento histórico de mover el árbol a `vendor/node_modules/` con un junction en la raíz fue revertido porque `next build` vaciaba el árbol (493 → 0 entradas); `vendor/` ya no existe en esta copia y `node_modules/` es un directorio real en la raíz del repositorio.
 
 ## Puesta en marcha
 
 ### API
 
-Desde `taller-adrian-mvc/`:
+Desde la raíz del repositorio (`taller-adrian-mvc/src/`):
 
 ```bash
-cd app
 npm install
 copy .env.example .env    # completar con las claves reales de Supabase
 npm run dev               # http://localhost:3000
@@ -79,20 +76,20 @@ npm run dev               # http://localhost:3000
 
 ### View (sitio estático)
 
-Desde `taller-adrian-mvc/`:
+Desde la raíz del repositorio (`taller-adrian-mvc/src/`):
 
 ```bash
-cd app/Views
+cd Views
 npx serve .               # http://localhost:8080
 ```
 
-La URL de la API se configura en cada HTML: `<script>window.API_BASE_URL = 'http://localhost:3000';</script>`.
+La URL de la API se define una sola vez en `Views/js/config.js`, que se carga antes de `js/api.js` en todas las páginas; no hay configuración inline por página.
 
 ## Documentación
 
-- `app/openspec/` — explicación completa del sistema.
-- `app/openspec/diagrams/architecture.md` — mapa de capas y adaptadores del toolchain.
-- `app/config/README.md` — política de configuración y comandos de verificación.
+- `openspec/` — explicación completa del sistema.
+- `openspec/diagrams/architecture.md` — mapa de capas y adaptadores del toolchain.
+- `config/README.md` — política de configuración y comandos de verificación.
 - Guía de conexión a Supabase y prueba end-to-end: ver `D:\Edit\README.md`.
 
 ---
@@ -103,9 +100,9 @@ API REST del **Taller Mecánico Automotriz Adrián**: clientes, vehículos, agen
 
 Construida con Next.js 14 (App Router) + Supabase (PostgreSQL + Auth + Edge Functions), con capas separadas de repositorios, servicios y validación.
 
-- **Base de la API:** `app/src/app/api/**` (50 adaptadores `route.ts`; el manifiesto de Next.js confirma 50 rutas `/api`; la colección documenta 70 peticiones)
-- **Lógica de negocio:** `app/Services/*.service.ts`
-- **Acceso a datos:** `app/Models/*.repository.ts` (PostgREST vía `supabase-js`)
+- **Base de la API:** `app/api/**` (50 adaptadores `route.ts`; el manifiesto de Next.js confirma 50 rutas `/api`; la colección documenta 70 peticiones)
+- **Lógica de negocio:** `modules/*/application/use-cases/`
+- **Acceso a datos:** `infrastructure/persistence/` y `modules/*/infrastructure/repositories/` (PostgREST vía `supabase-js`)
 - **Contrato de respuestas:** `{ success, data, message }` / `{ success, error: { code, message, details } }`
 
 ---
@@ -137,7 +134,7 @@ Luego completa `.env` con las claves reales del proyecto Supabase
 | `SUPABASE_SERVICE_ROLE_KEY` | Clave `service_role` / `secret` | **Solo servidor** |
 | `ADMIN_BOOTSTRAP_TOKEN` | Generado por vos (`openssl rand -hex 32`) | **Solo servidor**, opcional: protege `POST /api/auth/bootstrap-admin`. Si no está definida, ese endpoint responde `503` y queda deshabilitado, que es el estado correcto una vez creado el primer administrador |
 
-> ⚠️ **La `service_role` key nunca va al frontend.** Omite RLS y da lectura/escritura total sobre todas las tablas. Nunca la importes desde un Client Component, nunca la incluyas en el cuerpo de una respuesta y nunca la commitees. Se usa **solo en el servidor**: en `app/Core/supabase/admin.ts`, en `app/Core/auth/get-user.ts` y en **todos los repositorios** de `app/Models/*` (el refactor de seguridad de la migración 0005 movió las operaciones de datos del cliente anon a la service role).
+> ⚠️ **La `service_role` key nunca va al frontend.** Omite RLS y da lectura/escritura total sobre todas las tablas. Nunca la importes desde un Client Component, nunca la incluyas en el cuerpo de una respuesta y nunca la commitees. Se usa **solo en el servidor**: en `infrastructure/core/supabase/admin.ts`, en `infrastructure/core/auth/get-user.ts` y en **todos los repositorios** de `infrastructure/persistence/` y `modules/*/infrastructure/repositories/` (el refactor de seguridad de la migración 0005 movió las operaciones de datos del cliente anon a la service role).
 
 Levantar el servidor:
 
@@ -152,7 +149,7 @@ npm run lint    # ESLint
 
 ## Esquema de base de datos
 
-Nueve tablas en el esquema `public`. Los tipos de fila están definidos en `app/Core/supabase/types.ts`, que es la **única fuente de verdad** de la forma de los datos que entran y salen de PostgREST.
+Nueve tablas en el esquema `public`. Los tipos de fila están definidos en `infrastructure/core/supabase/types.ts`, con entidades en `domain/` y `modules/*/domain/`; ese conjunto es la **única fuente de verdad** de la forma de los datos que entran y salen de PostgREST.
 
 | Tabla | Columnas |
 | --- | --- |
@@ -168,9 +165,9 @@ Nueve tablas en el esquema `public`. Los tipos de fila están definidos en `app/
 
 > **Unicidad en la base de datos.** Los índices de expresión `cliente_email_unico_uidx` (`lower(btrim(translate(...)))`), `vehiculo_placa_unica_uidx` (`upper(btrim(translate(...)))`) y `cliente_telefono_unico_uidx` (`btrim(telefono)`) son los árbitros reales: normalizan mayúsculas y espacios, y son parciales (`WHERE ... IS NOT NULL`) en `email` y `telefono`. Las migraciones 0022 y 0023 los reafirman: 0022 creó los tres índices (los dos primeros ya estaban en 0013 y 0009) y 0023 añadió las restricciones directas `cliente_email_unico` y `vehiculo_placa_unica`, que son respaldos redundantes a nivel de bytes y las que hacen que el Table Editor de Supabase muestre la insignia *Unique*. El teléfono también tiene una restricción UNIQUE directa en vivo, pero no figura en ninguna migración y su nombre exacto no está verificado. 0022 revirtió de forma explícita la decisión de 0015, que permitía compartir teléfonos: desde entonces, los números repetidos se rechazan con `23505`. No hay registro de migraciones aplicadas; se ejecutan manualmente.
 
-**El stock no es una columna.** Se deriva en cada lectura como `SUM(ENTRADA) - SUM(SALIDA)` sobre `movimiento_inventario` (`app/Helpers/utils/stock.ts`). Por eso el libro mayor es append-only y no tiene endpoints de actualización.
+**El stock no es una columna.** Se deriva en cada lectura como `SUM(ENTRADA) - SUM(SALIDA)` sobre `movimiento_inventario` (`infrastructure/helpers/utils/stock.ts`). Por eso el libro mayor es append-only y no tiene endpoints de actualización.
 
-> ⚠️ **El esquema está asumido, no generado.** `app/Core/supabase/types.ts` se escribió antes de que existieran las claves reales de Supabase. Cuando el proyecto esté provisionado, regeneralo y reconciliá cualquier diferencia:
+> ⚠️ **El esquema está asumido, no generado.** `infrastructure/core/supabase/types.ts` se escribió antes de que existieran las claves reales de Supabase. Cuando el proyecto esté provisionado, regeneralo y reconciliá cualquier diferencia:
 >
 > ```bash
 > npx supabase gen types typescript --project-id <project-ref> --schema public
@@ -226,7 +223,7 @@ Orden de controles, deliberado:
 
 El token se compara con `SHA-256` + `timingSafeEqual`, nunca con un `!==`, para que el tiempo de respuesta no filtre el secreto byte a byte. El `role` está fijado en el handler: no se lee del body. **Operación recomendada: crear el admin y borrar `ADMIN_BOOTSTRAP_TOKEN` de `.env`.** Mientras exista, cualquiera que conozca el token puede mintear administradores; sin la variable, el `503` es exactamente el estado correcto.
 
-> ⚠️ **En Cloudflare, borrar el secret no alcanza.** El build hornea el contenido de `.env` dentro del bundle (`app/.open-next/cloudflare/next-env.mjs`) y ese valor gana: tras `wrangler secret delete` el endpoint sigue `403`. Para deshabilitarlo en producción hay que quitar el token de `.env`, reconstruir (`npx opennextjs-cloudflare build`) y **volver a desplegar**. Receta completa y verificación en `app/openspec/diagrams/deployment.md` → *Bootstrap de administrador (gotcha verificado)*.
+> ⚠️ **En Cloudflare, borrar el secret no alcanza.** El build hornea el contenido de `.env` dentro del bundle (`.open-next/cloudflare/next-env.mjs`) y ese valor gana: tras `wrangler secret delete` el endpoint sigue `403`. Para deshabilitarlo en producción hay que quitar el token de `.env`, reconstruir (`npx opennextjs-cloudflare build`) y **volver a desplegar**. Receta completa y verificación en `openspec/diagrams/deployment.md` → *Bootstrap de administrador (gotcha verificado)*.
 
 ### 3. Iniciar sesión
 
@@ -246,7 +243,7 @@ Todos los endpoints autenticados leen la cabecera:
 Authorization: Bearer <access_token>
 ```
 
-`app/Core/auth/get-user.ts` valida el token contra Supabase con el cliente **admin** (no el anon: la validación con la anon key queda sujeta a los grants y RLS del propio proyecto) y reduce el usuario a `{ userId, email, role }`. `app/Core/auth/own.ts` da el paso siguiente para los endpoints de autoservicio: resuelve la fila `cliente` ligada por `auth_uid` (`idCliente`), y sus variantes estrictas `requireClienteActual` / `requireClienteId` son las que usan `/api/mis-*`.
+`infrastructure/core/auth/get-user.ts` valida el token contra Supabase con el cliente **admin** (no el anon: la validación con la anon key queda sujeta a los grants y RLS del propio proyecto) y reduce el usuario a `{ userId, email, role }`. `infrastructure/core/auth/own.ts` da el paso siguiente para los endpoints de autoservicio: resuelve la fila `cliente` ligada por `auth_uid` (`idCliente`), y sus variantes estrictas `requireClienteActual` / `requireClienteId` son las que usan `/api/mis-*`.
 
 | Rol | Puede hacer |
 | --- | --- |
@@ -371,7 +368,7 @@ No hay `GET` de foto: la URL pública se sirve desde Storage con el `vehiculo` q
 
 #### Franjas, disponibilidad y bloqueos
 
-La agenda es una grilla fija: de `HORA_APERTURA` (09:00) a `HORA_CIERRE` (18:00) en pasos de `FRANJA_MINUTOS` (60) → **9 franjas**, de 09:00 a 17:00 (`app/Core/config/horario.ts`).
+La agenda es una grilla fija: de `HORA_APERTURA` (09:00) a `HORA_CIERRE` (18:00) en pasos de `FRANJA_MINUTOS` (60) → **9 franjas**, de 09:00 a 17:00 (`infrastructure/core/config/horario.ts`).
 
 Ese horario no es sólo la forma de la grilla: el `POST` y el `PATCH` de citas **rechazan con 400** cualquier franja que empiece antes de la apertura o que termine después del cierre, aunque no choque con ninguna otra cita. La alineación a la grilla sí es blanda — 09:30 se acepta —, así que la única regla dura es la ventana. Una cita `CANCELADA` no ocupa nada y no pasa por este chequeo.
 
@@ -432,7 +429,7 @@ La reseña es la regla del taller hecha ejecutable: **"para hacer un comentario,
 - El `GET` es público a propósito (la landing muestra reseñas a visitantes sin sesión) y proyecta `id, calificacion, comentario, nombre_cliente, created_at`: la superficie pública **nunca** aprende qué cuenta escribió qué.
 - El `POST` valida el body primero (`calificacion` 1–5, `comentario` 2–1000, `.strict()`) y recién después evalúa la puerta, para que un body malformado siempre sea `400` aunque el historial también esté corto.
 - Menos de 2 citas atendidas → `403 FORBIDDEN "No puedes comentar todavía"` con el detalle que dice exactamente qué falta. Es `403` y no `400`: la petición está bien formada y autenticada, el cliente simplemente aún no califica.
-- `id_cliente` nunca se lee del body: sale del JWT. El umbral vive en `CITAS_ATENDIDAS_MINIMAS` (`app/Services/comentario.service.ts`), no inline, para que el mensaje y la comparación no puedan divergir.
+- `id_cliente` nunca se lee del body: sale del JWT. El umbral vive en `CITAS_ATENDIDAS_MINIMAS` (`modules/comentario/application/use-cases/comentario.service.ts`), no inline, para que el mensaje y la comparación no puedan divergir.
 - No hay `PATCH` de comentario: moderar es borrar, no editar.
 
 ### Servicios — `/api/servicios`
@@ -497,7 +494,7 @@ Los endpoints paginados aceptan:
 
 ## Reglas de negocio
 
-Implementadas en `app/Services/*.service.ts` y `app/Helpers/utils/`. Estas son las que los servicios hacen ejecutables:
+Implementadas en `modules/*/application/use-cases/` y `infrastructure/helpers/utils/`. Estas son las que los casos de uso hacen ejecutables:
 
 - **Placa única.** No se registra dos veces la misma placa → `409 CONFLICT` ("La placa ya está registrada").
 - **Identificadores únicos.** Email de cliente (comparación sin distinguir mayúsculas, con wildcards de `LIKE` escapados), teléfono y nombre de repuesto también son únicos → `409`. Para `email`, `telefono` y `placa`, la comprobación de la app solo entrega el mensaje amigable: la base de datos es el árbitro final mediante 0022 y 0023, y `forzar: true` no puede eludirlo; un duplicado termina en `23505`.
@@ -525,7 +522,7 @@ Implementadas en `app/Services/*.service.ts` y `app/Helpers/utils/`. Estas son l
 
 ## Formato de respuesta
 
-Toda respuesta del API es una de estas dos formas. El contrato está en `app/Models/types/api.ts` y se produce exclusivamente en `app/Helpers/utils/response.ts` y `app/Core/errors/error-handler.ts`, así que no puede variar entre endpoints.
+Toda respuesta del API es una de estas dos formas. El contrato está en `domain/api.ts` y se produce exclusivamente en `infrastructure/helpers/utils/response.ts` y `infrastructure/core/errors/error-handler.ts`, así que no puede variar entre endpoints.
 
 **Éxito**
 
@@ -573,13 +570,13 @@ Toda respuesta del API es una de estas dos formas. El contrato está en `app/Mod
 
 `HORARIO_OCUPADO` y `HORARIO_BLOQUEADO` son `409` con `code` propio para que el cliente pueda ramificar sin parsear el mensaje en español: las dos condiciones significan "elegí otra hora", pero el remedio es distinto (ver la disponibilidad vs. pedir un horario que el taller no cerró).
 
-`DUPLICATE_RECORD`, `RELATION_ERROR` y `DATABASE_ERROR` existen en el catálogo (`app/Core/errors/api-error.ts`) para ampliarlo, pero las rutas actuales mapean las condiciones equivalentes a `CONFLICT`.
+`DUPLICATE_RECORD`, `RELATION_ERROR` y `DATABASE_ERROR` existen en el catálogo (`infrastructure/core/errors/api-error.ts`) para ampliarlo, pero las rutas actuales mapean las condiciones equivalentes a `CONFLICT`.
 
 Un fallo interno nunca filtra detalle: hints de PostgREST, stack traces y strings de conexión se loguean en el servidor y el cliente recibe un `500` opaco.
 
 ## Edge Functions
 
-Procesos críticos en Deno bajo `app/database/functions/`. Hablan **el mismo contrato de respuesta** que la API REST, así que un cliente no puede deducir por la forma cuál transporte respondió. Detalle operativo en [`app/database/functions/README.md`](database/functions/README.md).
+Procesos críticos en Deno bajo `database/functions/`. Hablan **el mismo contrato de respuesta** que la API REST, así que un cliente no puede deducir por la forma cuál transporte respondió. Detalle operativo en [`database/functions/README.md`](database/functions/README.md).
 
 | Función | Método y ruta (relativa a `/functions/v1/`) | Acceso | Propósito |
 | --- | --- | --- | --- |
@@ -613,9 +610,9 @@ supabase functions deploy generar-recibo     # o deploy sin nombre, para todas
 
 ## Postman
 
-La colección está en [`app/openspec/api/collection.json`](openspec/api/collection.json) (formato Collection v2.1): **70 peticiones** en 13 carpetas numeradas, que cubren las 69 operaciones de la API más la variante `GET /api/vehiculos?id_cliente=N`.
+La colección está en [`openspec/api/collection.json`](openspec/api/collection.json) (formato Collection v2.1): **70 peticiones** en 13 carpetas numeradas, que cubren las 69 operaciones de la API más la variante `GET /api/vehiculos?id_cliente=N`.
 
-**Importar**: Postman → *Import* → arrastrá `app/openspec/api/collection.json`, o `File > Import > File`.
+**Importar**: Postman → *Import* → arrastrá `openspec/api/collection.json`, o `File > Import > File`.
 
 **Usarla**:
 
@@ -641,42 +638,41 @@ Notas de uso:
 
 ```
 taller-adrian-mvc/
-└── app/                              # raíz del proyecto Next.js (único hijo)
-    ├── Controllers/                  # 50 handlers reales (uno por endpoint)
-    ├── Models/ (+ types/)            # Repositorios (PostgREST) y contratos de dominio
-    ├── Views/                        # Worker estático real (HTML/CSS/JS/img/lib), 56 archivos
-    ├── Services/                     # Reglas de negocio
-    ├── Core/                         # auth/, config/, errors/, supabase/, rate-limit.ts
-    ├── Helpers/                      # utils/, validations/, pdf/
-    ├── Middleware/                   # CORS + rate limit
-    ├── src/                          # Solo el adaptador del framework Next.js
-    │   ├── app/                      # Router de Next.js (equivalente técnico de routes/web.php)
-    │   │   ├── api/                  # Adaptadores de ruta, 50 archivos route.ts
-    │   │   │   ├── _lib/             # Helpers compartidos: NO es ruteable (prefijo _)
-    │   │   │   │   ├── route-helpers.ts  # parseIdParam, parseBody, parseEnumQuery, toPaginatedData
-    │   │   │   │   └── consumo-validation.ts # Esquemas de las líneas de consumo
-    │   │   │   ├── auth/             # register, bootstrap-admin, login, logout, me
-    │   │   │   ├── clientes/         # lista, me, [id], [id]/historial
-    │   │   │   ├── mis-vehiculos/    # autoservicio del CLIENTE, [id]
-    │   │   │   ├── mis-citas/        # autoservicio del CLIENTE, [id]
-    │   │   │   ├── vehiculos/        # lista (?id_cliente=), [id], [id]/foto, [id]/historial
-    │   │   │   ├── citas/            # lista, conteo, disponibilidad, [id], [id]/estado, [id]/pdf
-    │   │   │   ├── horarios-bloqueados/  # lista, [id] — los rangos que cierra el taller
-    │   │   │   ├── comentarios/      # público y [id] (moderación)
-    │   │   │   ├── servicios/        # lista, [id], [id]/costo, [id]/consumos
-    │   │   │   ├── consumos/[id]/    # PATCH, DELETE
-    │   │   │   ├── repuestos/        # lista, [id], [id]/movimientos
-    │   │   │   └── inventario/       # catálogo, movimientos, stock/[id], entradas, salidas
-    │   │   ├── fonts/                # Fuentes usadas por layout.tsx
-    │   │   └── globals.css, layout.tsx, page.module.css, favicon.ico, page.tsx
-    │   └── middleware.ts             # Adaptador Next.js del middleware
-    ├── node_modules/                 # Árbol real de dependencias en la raíz (lo exige npm)
-    ├── config/                       # Config física: Wrangler API, OpenNext, ESLint, Vitest
+└── src/                              # raíz del proyecto Next.js (único hijo)
+    ├── app/                          # Router de Next.js (equivalente técnico de routes/web.php)
+    │   ├── api/                      # Adaptadores de ruta, 50 archivos route.ts congelados
+    │   │   ├── _lib/                 # Helpers compartidos: NO es ruteable (prefijo _)
+    │   │   │   ├── route-helpers.ts  # parseIdParam, parseBody, parseEnumQuery, toPaginatedData
+    │   │   │   └── consumo-validation.ts # Esquemas de las líneas de consumo
+    │   │   ├── auth/                 # register, bootstrap-admin, login, logout, me
+    │   │   ├── clientes/             # lista, me, [id], [id]/historial
+    │   │   ├── mis-vehiculos/        # autoservicio del CLIENTE, [id]
+    │   │   ├── mis-citas/            # autoservicio del CLIENTE, [id]
+    │   │   ├── vehiculos/            # lista (?id_cliente=), [id], [id]/foto, [id]/historial
+    │   │   ├── citas/                # lista, conteo, disponibilidad, [id], [id]/estado, [id]/pdf
+    │   │   ├── horarios-bloqueados/  # lista, [id] — los rangos que cierra el taller
+    │   │   ├── comentarios/          # público y [id] (moderación)
+    │   │   ├── servicios/            # lista, [id], [id]/costo, [id]/consumos
+    │   │   ├── consumos/[id]/        # PATCH, DELETE
+    │   │   ├── repuestos/            # lista, [id], [id]/movimientos
+    │   │   └── inventario/           # catálogo, movimientos, stock/[id], entradas, salidas
+    │   ├── fonts/                    # Fuentes usadas por layout.tsx
+    │   └── globals.css, layout.tsx, page.module.css, favicon.ico, page.tsx
+    ├── application/                  # Errores y lógica de aplicación compartida
+    ├── config/                       # Config física: Wrangler API, OpenNext, ESLint, Vitest, env.ts
     ├── database/                     # migrations/, functions/, scripts/, seeders/
+    ├── domain/                       # Contratos y tipos compartidos del dominio
+    ├── infrastructure/               # Adaptadores y servicios técnicos compartidos
+    ├── interfaces/                   # Fachadas HTTP compartidas
+    ├── modules/                      # auth/, cita/, cliente/, comentario/, horario-bloqueado/, inventario/, servicio/, vehiculo/
+    │   └── */application/use-cases/, */interfaces/http/controllers/
+    ├── Views/                        # View Worker estático (HTML/CSS/JS/img/lib), 97 archivos rastreados
     ├── tests/                        # Unit/, Feature/, Views/
     ├── public/                       # logo.png usado por el PDF de recibo
     ├── storage/                      # caché incremental de TypeScript, logs y sesiones
     ├── openspec/                     # specs, diagramas, contrato API, decisiones y changelog
+    ├── node_modules/                 # Árbol real de dependencias en la raíz (lo exige npm)
+    ├── middleware.ts                 # Adaptador Next.js del middleware
     ├── wrangler.jsonc -> config\wrangler.api.jsonc  # Symlink relativo; config física en config/
     ├── open-next.config.ts           # Re-export de config/open-next.config.ts
     ├── config/assets.wrangler.jsonc  # Wrangler del worker estático (../Views)
@@ -684,6 +680,6 @@ taller-adrian-mvc/
     └── .env                          # Claves reales, git-ignored
 ```
 
-**Alias `@/`:** `tsconfig.json` resuelve las capas hacia `./<capa>/` y `@/app/api/*` hacia `./src/app/api/*`. No hay imports relativos `../` entre capas; por eso el movimiento no requirió editar lógica de negocio.
+**Alias `@/`:** `tsconfig.json` resuelve las capas hacia `./<capa>/` y `@/app/api/*` hacia `./app/api/*`. No hay imports relativos `../` entre capas; por eso el movimiento no requirió editar lógica de negocio.
 
-**La regla de las capas**: los route handlers validan el borde (parseo de path, query y body) y no conocen reglas de negocio; los servicios son los únicos dueños de las reglas y validan de nuevo por dentro, para que un llamador interno no pueda saltear la validación entrando directo al servicio; los repositorios solo hacen queries y normalizan el sobre `{ data, error }` de supabase-js, y nunca lanzan `ApiError`. Todo error termina en `handleApiError`, que es el único lugar que decide el status HTTP.
+**La regla de las capas**: los adaptadores `route.ts` validan el borde (parseo de path, query y body) y no conocen reglas de negocio; los casos de uso son los únicos dueños de las reglas y validan de nuevo por dentro, para que un llamador interno no pueda saltear la validación entrando directo al caso de uso; los repositorios solo hacen queries y normalizan el sobre `{ data, error }` de supabase-js, y nunca lanzan `ApiError`. Todo error termina en `handleApiError`, que es el único lugar que decide el status HTTP.
