@@ -54,8 +54,7 @@ import type { GestionCuentasPort } from "@/auth/domain/ports/auth";
 import { SupabaseGestionCuentasAdapter } from "@/auth/infrastructure/repositories/supabase-auth.adapter";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ClienteService } from "@/cliente/application/use-cases/cliente.service";
-import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
+import { createClientesService } from "@/interfaces/http/controllers/composition/cliente-service.factory";
 import { created } from "@/lib/utils/response";
 
 /** Supabase refuses anything shorter than 6 characters by default. */
@@ -66,7 +65,7 @@ const PASSWORD_MIN = 6;
  * `app/api/clientes/route.ts`: it holds no state and touches the environment
  * only when a query actually runs.
  */
-const clientes = new ClienteService(new SupabaseClienteRepository());
+const clientes = createClientesService();
 const cuentas: GestionCuentasPort = new SupabaseGestionCuentasAdapter();
 const crearCuenta = new CrearCuentaCompensada(cuentas);
 
