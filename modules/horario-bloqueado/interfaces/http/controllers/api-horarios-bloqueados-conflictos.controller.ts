@@ -23,6 +23,7 @@ import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { HorarioBloqueadoService } from "@/application/use-cases";
 import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
+import { SupabaseCitasParaBloqueo } from "@/horario-bloqueado/infrastructure/repositories/supabase-citas-para-bloqueo.adapter";
 import { CitaRepository } from "@/infrastructure/persistence";
 import { ok } from "@/lib/utils/response";
 import { HorarioBloqueadoConflictosQuerySchema } from "@/lib/validations";
@@ -31,7 +32,7 @@ import { parseBody } from "@/app/api/_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
-const bloqueos = new HorarioBloqueadoService(new SupabaseHorarioBloqueadoRepository(), new CitaRepository());
+const bloqueos = new HorarioBloqueadoService(new SupabaseHorarioBloqueadoRepository(), new SupabaseCitasParaBloqueo(new CitaRepository()));
 
 export async function GET(request: NextRequest) {
   try {
