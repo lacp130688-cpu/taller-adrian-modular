@@ -18,7 +18,7 @@ Sitio web **estático** (HTML + CSS + JS, sin build system) del Taller Mecánico
 El `fetch` a la API **no funciona con `file://`** (CORS/origen). Servir por HTTP:
 
 ```bash
-cd taller-adrian/frontend
+cd Views
 npx serve .          # o: python -m http.server 8080
 ```
 
@@ -26,14 +26,15 @@ Entrar por `http://localhost:8080`.
 
 ## Configuración de la API
 
-La base URL de la API se inyecta **antes** de `js/api.js` en cada página:
+La base URL de la API se define en `js/config.js` (`window.API_BASE_URL`), que se carga **antes** de `js/api.js` en todas las páginas. No hay `<script>` inline por página.
 
-```html
-<script>window.API_BASE_URL = 'http://localhost:3000';</script>
-<script src="js/api.js"></script>
+Para desarrollo local, cambie esa única línea en `js/config.js` por:
+
+```js
+window.API_BASE_URL = 'http://localhost:3000';
 ```
 
-Al deployar (Cloudflare Pages, Netlify, etc.) se cambia en un solo lugar por página — o se reemplaza por el origen real del backend.
+Al deployar reemplácela por el origen real del backend.
 
 ## Sesión (JWT)
 
@@ -45,7 +46,7 @@ Al deployar (Cloudflare Pages, Netlify, etc.) se cambia en un solo lugar por pá
 ## Estructura
 
 ```
-taller-adrian\frontend\
+Views\
 ├── index.html  login.html  registro.html  citas.html  mis-citas.html  admin.html
 ├── css\   bootstrap.min.css (recoloreada)  style.css (plantilla)  site.css (propio)
 ├── js\    api.js (HTTP+sesión)  citas-utils.js  main-site.js  config.js  login.js
