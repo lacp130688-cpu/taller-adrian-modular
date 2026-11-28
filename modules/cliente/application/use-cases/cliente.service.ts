@@ -25,7 +25,7 @@ import {
   senalesDuplicado,
   tokensNombre,
   type CandidatoDuplicado,
-} from "@/application/helpers/validations/duplicados";
+} from "@/cliente/application/helpers/duplicados";
 import { nombreCompletoPersona } from "@/application/helpers/validations/reglas";
 import type { Paginado, PaginationParams } from "@/types/api";
 
