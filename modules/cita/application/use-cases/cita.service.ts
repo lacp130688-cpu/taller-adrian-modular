@@ -30,7 +30,7 @@ import {
   HORA_CIERRE_SABADO,
   HORARIO_HELP,
   MESES_VENTANA_RESERVA,
-} from "@/application/config/horario";
+} from "@/cita/application/config/horario";
 import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/application/helpers/horario";
 import {
   CITA_ESTADOS,
