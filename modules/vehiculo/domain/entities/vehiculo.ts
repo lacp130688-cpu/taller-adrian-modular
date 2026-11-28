@@ -4,22 +4,14 @@
  * They mirror the persisted rows without importing Supabase or the legacy
  * data-access tree. The adapter keeps them in sync with the concrete repository.
  */
-import type { CitaFila, OrdenServicioFila } from "@/cita/domain/entities/cita";
-import type { ConsumoConRepuestoFila } from "@/servicio/domain/entities/servicio";
+import type {
+  VehiculoFila,
+  CitaFila,
+  OrdenServicioFila,
+  ConsumoConRepuestoFila,
+} from "@/domain/read-models";
+export type { VehiculoFila } from "@/domain/read-models";
 export type { Paginado, RangoPaginado } from "@/domain/api";
-
-/** Persisted vehicle row. */
-export interface VehiculoFila {
-  id: number;
-  id_cliente: number;
-  placa: string;
-  marca: string | null;
-  modelo: string | null;
-  anio: number | null;
-  color: string | null;
-  foto_url: string | null;
-  created_at: string;
-}
 
 /** Persisted vehicle row under its legacy name, kept for old importers. */
 export type VehiculoRow = { [K in keyof VehiculoFila]: VehiculoFila[K] };

@@ -22,7 +22,7 @@ import type {
   OrdenServicioFila as ServicioMecanicoRow,
   OrdenServicioUpdate as ServicioMecanicoUpdate,
 } from "@/servicio/domain/entities/servicio";
-import type { RepuestoFila as RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
+import type { RepuestoFila as RepuestoInsumoRow } from "@/domain/read-models";
 import type { InventarioPuerto, LecturaCitasPort, LecturaRepuestosPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
 export type { InventarioPuerto } from "@/servicio/domain/ports/servicio";
 import { ahoraEnTaller } from "@/application/helpers/ahora-taller";

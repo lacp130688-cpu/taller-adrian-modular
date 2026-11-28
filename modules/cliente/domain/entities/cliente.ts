@@ -6,25 +6,17 @@
  * responsible for keeping them in sync with the concrete repository; no runtime
  * mapping is needed because the shapes are structurally identical.
  */
-import type { CitaFila, OrdenServicioFila } from "@/cita/domain/entities/cita";
-import type { ConsumoConRepuestoFila } from "@/servicio/domain/entities/servicio";
-import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
+import type {
+  ClienteFila,
+  CitaFila,
+  OrdenServicioFila,
+  ConsumoConRepuestoFila,
+  VehiculoFila,
+} from "@/domain/read-models";
+export type { ClienteFila } from "@/domain/read-models";
 
 /** Customer rank, mirrored from the database check constraint. */
 export type ClienteRango = "CONOCIO" | "RECOMENDADO" | "RECURRENTE";
-
-/** Persisted customer row. */
-export interface ClienteFila {
-  id: number;
-  nombres: string | null;
-  apellidos: string | null;
-  telefono: string | null;
-  email: string | null;
-  direccion: string | null;
-  auth_uid: string | null;
-  rango: ClienteRango | null;
-  created_at: string;
-}
 
 /** Persisted customer row under its legacy name, kept for old importers. */
 export type ClienteRow = { [K in keyof ClienteFila]: ClienteFila[K] };

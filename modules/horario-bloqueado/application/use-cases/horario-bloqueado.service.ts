@@ -13,7 +13,7 @@ import { ConsultarBloqueos } from "@/horario-bloqueado/application/use-cases/con
 import { ahoraEnTaller, type AhoraTaller } from "@/application/helpers/ahora-taller";
 import type { HorarioBloqueadoRepositoryPort, LecturaCitasPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { ApiError } from "@/application/errors/api-error";
-import type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
+import type { CitaMecanicaRow } from "@/domain/read-models";
 import type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 import type { Paginado, PaginationParams } from "@/types/api";
 import { aMinutos, esFechaReal, formatoHora } from "@/domain/horario";
