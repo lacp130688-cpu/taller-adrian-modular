@@ -1,8 +1,7 @@
 /** Delegating adapters: no SQL, RLS, credentials or foreign use case lives here. */
 import type { CitaConVehiculo, CitaConVehiculoOpcional, CitaFila, CitaInsert, CitaUpdate, CitaEstado, FiltroCitas, OrdenServicioFila, OrdenServicioInsert, Paginado } from "@/cita/domain/entities/cita";
 import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
-import type { CitaRepositoryPort, LecturaServiciosPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
-import type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
+import type { CitaRepositoryPort, LecturaBloqueosPort, LecturaServiciosPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
 import { CitaRepository, HorarioBloqueadoRepository, ServicioRepository, VehiculoRepository } from "@/lib/repositories";
 
 export class SupabaseCitaRepository implements CitaRepositoryPort { constructor(private readonly delegate: CitaRepositoryPort = new CitaRepository()) {}

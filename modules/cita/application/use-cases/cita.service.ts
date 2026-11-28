@@ -17,8 +17,7 @@
  * computes the day's free slots from the very same overlap rule.
  */
 import { CancelarCitasVencidas, ConfirmarCita, ConsultarAlertas } from "@/cita/application/use-cases/agenda-citas";
-import type { CitaRepositoryPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
-import type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
+import type { CitaRepositoryPort, LecturaBloqueosPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
 import type { CitaConVehiculo, CitaMecanicaRow } from "@/cita/domain/entities/cita";
 import { ApiError, ERROR_CODES } from "@/application/errors/api-error";
 import {

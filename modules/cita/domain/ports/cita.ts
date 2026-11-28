@@ -1,9 +1,13 @@
 /** Appointment contracts consumed by the service; signatures mirror `CitaRepository`. */
 import type { CitaConVehiculo, CitaConVehiculoOpcional, CitaFila, CitaInsert, CitaUpdate, CitaEstado, FiltroCitas, OrdenServicioFila, OrdenServicioInsert, Paginado } from "@/cita/domain/entities/cita";
+import type { HorarioBloqueadoFila } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
 
-/** Already defined in the bloqueos slice; re-exported for the cita boundary. */
-export type { LecturaBloqueosPort } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
+/** Read-only blocked-range view used by appointment availability rules. */
+export interface LecturaBloqueosPort {
+  listarPorFecha(fecha: string): Promise<HorarioBloqueadoFila[]>;
+  tieneBloqueoEn(fecha: string, horaInicio: string, horaFin: string): Promise<boolean>;
+}
 
 export interface CitaRepositoryPort {
   listar(filtro?: FiltroCitas): Promise<Paginado<CitaFila>>;
