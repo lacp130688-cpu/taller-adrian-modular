@@ -1,5 +1,5 @@
 /** Review contracts consumed by the service; signatures mirror `ComentarioRepository`. */
-import type { ClienteFila } from "@/cliente/domain/entities/cliente";
+import type { ClienteFila } from "@/domain/read-models";
 import type { ComentarioFila, ComentarioInsert, ComentarioRow, FiltroComentarios, Paginado } from "@/comentario/domain/entities/comentario";
 /** Customer names needed to render public review author labels. */
 export interface LecturaClientesPort {

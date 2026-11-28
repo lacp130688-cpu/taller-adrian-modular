@@ -5,7 +5,7 @@
  * detects drift without any coercion. The history remainder is generic: the
  * domain declares no rows from other tables while the service keeps its type.
  */
-import type { ClienteFila } from "@/cliente/domain/entities/cliente";
+import type { ClienteFila } from "@/domain/read-models";
 import type {
   Paginado,
   RangoPaginado,

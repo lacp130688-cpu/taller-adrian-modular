@@ -1,7 +1,14 @@
 /** Appointment contracts consumed by the service; signatures mirror `CitaRepository`. */
-import type { CitaConVehiculo, CitaConVehiculoOpcional, CitaFila, CitaInsert, CitaUpdate, CitaEstado, FiltroCitas, OrdenServicioFila, OrdenServicioInsert, Paginado } from "@/cita/domain/entities/cita";
-import type { HorarioBloqueadoFila } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
-import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
+import type { CitaInsert, CitaUpdate, CitaEstado, FiltroCitas, Paginado } from "@/cita/domain/entities/cita";
+import type {
+  CitaConVehiculo,
+  CitaConVehiculoOpcional,
+  CitaFila,
+  HorarioBloqueadoFila,
+  OrdenServicioFila,
+  OrdenServicioInsert,
+  VehiculoFila,
+} from "@/domain/read-models";
 
 /** Read-only blocked-range view used by appointment availability rules. */
 export interface LecturaBloqueosPort {

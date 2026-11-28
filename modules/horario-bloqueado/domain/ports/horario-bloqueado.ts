@@ -5,7 +5,7 @@
  * on the adapter detects drift without a coercion. The overlap view is a
  * read-only subset: agenda rules depend on it, never on a foreign use case.
  */
-import type { CitaConVehiculoOpcional } from "@/cita/domain/entities/cita";
+import type { CitaConVehiculoOpcional } from "@/domain/read-models";
 import type {
   HorarioBloqueadoFila,
   HorarioBloqueadoInsert,

@@ -2,10 +2,18 @@
  * Work-order contracts consumed by the service and its adapters.
  * Read views come from earlier slices; no use case crosses the `cita` boundary.
  */
-import type { CitaFila } from "@/cita/domain/entities/cita";
-import type { MovimientoFila, MovimientoInsert, RepuestoFila } from "@/inventario/domain/entities/repuesto-inventario";
-import type { ConsumoConRepuestoFila, ConsumoFila, ConsumoInsert, ConsumoUpdate, FiltroEstadoServicio, OrdenConDetalles, OrdenServicioFila, OrdenServicioInsert, OrdenServicioUpdate, Paginado, RangoPaginado } from "@/servicio/domain/entities/servicio";
-import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
+import type { ConsumoInsert, ConsumoUpdate, FiltroEstadoServicio, OrdenConDetalles, OrdenServicioUpdate, Paginado, RangoPaginado } from "@/servicio/domain/entities/servicio";
+import type {
+  CitaFila,
+  ConsumoConRepuestoFila,
+  ConsumoFila,
+  MovimientoFila,
+  MovimientoInsert,
+  OrdenServicioFila,
+  OrdenServicioInsert,
+  RepuestoFila,
+  VehiculoFila,
+} from "@/domain/read-models";
 
 /** Narrow view of the cita-owned method needed by service rules. */
 export interface LecturaCitasPort {
