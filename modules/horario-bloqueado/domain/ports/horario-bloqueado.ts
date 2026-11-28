@@ -5,6 +5,7 @@
  * on the adapter detects drift without a coercion. The overlap view is a
  * read-only subset: agenda rules depend on it, never on a foreign use case.
  */
+import type { CitaConVehiculoOpcional } from "@/cita/domain/entities/cita";
 import type {
   HorarioBloqueadoFila,
   HorarioBloqueadoInsert,
@@ -12,6 +13,15 @@ import type {
   Paginado,
   RangoPaginado,
 } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
+
+/** Read-only appointment view used to detect conflicts with blocked ranges. */
+export interface LecturaCitasPort {
+  listarActivasEnRangoConVehiculo(
+    fecha: string,
+    inicio: string,
+    fin: string
+  ): Promise<CitaConVehiculoOpcional[]>;
+}
 
 /** Optional PostgREST window, mirroring `FiltroHorarioBloqueado`. */
 export interface FiltroBloqueos {
