@@ -23,8 +23,8 @@ import type {
   OrdenServicioUpdate as ServicioMecanicoUpdate,
 } from "@/servicio/domain/entities/servicio";
 import type { RepuestoFila as RepuestoInsumoRow } from "@/inventario/domain/entities/repuesto-inventario";
-import type { InventarioRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
-import type { LecturaCitasPort, LecturaRepuestosPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
+import type { InventarioPuerto, LecturaCitasPort, LecturaRepuestosPort, LecturaVehiculosPort, ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
+export type { InventarioPuerto } from "@/servicio/domain/ports/servicio";
 import { ahoraEnTaller } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 import {
   calcularTotalMateriales,
@@ -119,7 +119,6 @@ export type ServicioPuerto = ServicioRepositoryPort;
 export type CitasPuerto = LecturaCitasPort;
 export type VehiculosPuerto = Pick<LecturaVehiculosPort, "obtenerPorId">;
 export type RepuestosPuerto = LecturaRepuestosPort;
-export type InventarioPuerto = Pick<InventarioRepositoryPort, "stockDeRepuesto" | "crearMovimiento">;
 
 export class ServicioService {
   private readonly servicios: ServicioPuerto;

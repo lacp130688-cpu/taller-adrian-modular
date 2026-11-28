@@ -3,7 +3,7 @@
  * Read views come from earlier slices; no use case crosses the `cita` boundary.
  */
 import type { CitaFila } from "@/cita/domain/entities/cita";
-import type { RepuestoFila } from "@/inventario/domain/entities/repuesto-inventario";
+import type { MovimientoFila, MovimientoInsert, RepuestoFila } from "@/inventario/domain/entities/repuesto-inventario";
 import type { ConsumoConRepuestoFila, ConsumoFila, ConsumoInsert, ConsumoUpdate, FiltroEstadoServicio, OrdenConDetalles, OrdenServicioFila, OrdenServicioInsert, OrdenServicioUpdate, Paginado, RangoPaginado } from "@/servicio/domain/entities/servicio";
 import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
 
@@ -19,6 +19,13 @@ export interface LecturaVehiculosPort {
 export interface LecturaRepuestosPort {
   obtenerPorId(id: number): Promise<RepuestoFila | null>;
 }
+
+/** Inventory write view used when a service registers a consumed part. */
+export interface InventarioPuerto {
+  stockDeRepuesto(idRepuesto: number): Promise<number>;
+  crearMovimiento(data: MovimientoInsert): Promise<MovimientoFila>;
+}
+
 export interface ServicioRepositoryPort {
   listar(rango?: RangoPaginado, estado?: FiltroEstadoServicio): Promise<Paginado<OrdenServicioFila>>;
   obtenerPorId(id: number): Promise<OrdenServicioFila | null>;
