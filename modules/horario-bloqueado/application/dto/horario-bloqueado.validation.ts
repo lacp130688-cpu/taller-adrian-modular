@@ -14,7 +14,7 @@
 import { z } from "zod";
 
 import { TIPOS_HORARIO_BLOQUEADO } from "@/types/api";
-import { esFechaReal } from "@/application/helpers/horario";
+import { esFechaReal } from "@/domain/horario";
 
 /** 24-hour `HH:mm`, validated without pulling in a date library. */
 const HORA_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;

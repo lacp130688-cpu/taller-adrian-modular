@@ -17,7 +17,7 @@ import type { CitaRepositoryPort } from "@/cita/domain/ports/cita";
 import type { CitaMecanicaRow } from "@/cita/domain/entities/cita";
 import type { HorarioBloqueadoRow } from "@/horario-bloqueado/domain/entities/horario-bloqueado";
 import type { Paginado, PaginationParams } from "@/types/api";
-import { aMinutos, esFechaReal, formatoHora } from "@/application/helpers/horario";
+import { aMinutos, esFechaReal, formatoHora } from "@/domain/horario";
 import {
   HorarioBloqueadoConflictosQuerySchema,
   HorarioBloqueadoCreateSchema,

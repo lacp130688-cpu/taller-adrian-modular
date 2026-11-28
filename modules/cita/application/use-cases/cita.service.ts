@@ -31,7 +31,7 @@ import {
   HORARIO_HELP,
   MESES_VENTANA_RESERVA,
 } from "@/cita/application/config/horario";
-import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/application/helpers/horario";
+import { aMinutos, esFechaReal, formatoHora, rangosSeSolapan } from "@/domain/horario";
 import {
   CITA_ESTADOS,
   type CitaEstado,
