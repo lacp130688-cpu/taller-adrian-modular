@@ -20,7 +20,6 @@ import { VehiculoService } from "@/application/use-cases";
 import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
 import { ClienteRepository } from "@/infrastructure/persistence";
 import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
-import { VehiculoRepository } from "@/lib/repositories";
 import { ok } from "@/lib/utils/response";
 import { sanitizeImageContentType, MAX_FOTO_BYTES } from "@/lib/repositories/storage.repository";
 import { parseIdParam } from "@/app/api/_lib/route-helpers";
@@ -32,7 +31,7 @@ const vehiculos = new VehiculoService(
   new ClienteRepository(),
   new SupabaseAlmacenamientoFotos()
 );
-const vehiculoRepo = new VehiculoRepository();
+const vehiculoRepo = new SupabaseVehiculoRepository();
 
 async function verificarAcceso(request: NextRequest, vehiculoId: number): Promise<void> {
   const user = await getUser(request);
