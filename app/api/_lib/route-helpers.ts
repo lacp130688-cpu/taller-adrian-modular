@@ -22,7 +22,7 @@
 import { z } from "zod";
 
 import { ApiError, DEFAULT_ERROR_MESSAGES } from "@/lib/errors/api-error";
-import type { Paginado } from "@/lib/repositories";
+import type { Paginado } from "@/infrastructure/persistence/shared";
 import type { PaginationParams } from "@/lib/utils/pagination";
 
 /** Pagination metadata returned next to every list payload. */

@@ -15,7 +15,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { RepuestoService } from "@/application/use-cases";
+import { RepuestoService } from "@/inventario/application/use-cases/repuesto.service";
 import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { ok } from "@/lib/utils/response";
 

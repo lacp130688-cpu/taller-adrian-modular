@@ -4,7 +4,7 @@
  * Every call builds a fresh service and fresh adapters, preserving the distinct
  * module-scoped instance that each controller owns today.
  */
-import { ServicioService } from "@/application/use-cases";
+import { ServicioService } from "@/servicio/application/use-cases/servicio.service";
 import { SupabaseCitaRepository, SupabaseVehiculosParaCita } from "@/cita/infrastructure/repositories/supabase-cita.adapter";
 import { SupabaseRepuestoRepository, SupabaseInventarioRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { SupabaseServicioRepository } from "@/servicio/infrastructure/repositories/supabase-servicio.adapter";

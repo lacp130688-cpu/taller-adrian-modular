@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { VehiculoConHistorial } from "@/lib/repositories";
+import type { VehiculoConHistorial } from "@/vehiculo/infrastructure/persistence/vehiculo.repository";
 import type { VehiculoRow } from "@/lib/supabase/types";
 import type { VehiculoPuerto } from "@/vehiculo/application/use-cases/vehiculo.service";
 import { VehiculoService } from "@/vehiculo/application/use-cases/vehiculo.service";
 import type { AlmacenamientoFotosPort } from "@/vehiculo/domain/ports/vehiculo";
-import type { ClienteRepository } from "@/infrastructure/persistence";
+import type { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
 
 const fila: VehiculoRow = {
   id: 12,

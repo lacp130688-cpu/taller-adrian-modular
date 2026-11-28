@@ -11,7 +11,7 @@ import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { RepuestoService } from "@/application/use-cases";
+import { RepuestoService } from "@/inventario/application/use-cases/repuesto.service";
 import { SupabaseRepuestoRepository } from "@/inventario/infrastructure/repositories/supabase-repuesto-inventario.adapter";
 import { TIPOS_REPUESTO, type TipoRepuesto } from "@/types/api";
 import { parsePagination } from "@/lib/utils/pagination";

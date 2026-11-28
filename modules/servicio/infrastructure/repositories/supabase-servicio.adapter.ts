@@ -5,7 +5,7 @@ import type {
   OrdenServicioUpdate, Paginado, RangoPaginado,
 } from "@/servicio/domain/entities/servicio";
 import type { ServicioRepositoryPort } from "@/servicio/domain/ports/servicio";
-import { ServicioRepository } from "@/lib/repositories";
+import { ServicioRepository } from "@/servicio/infrastructure/persistence/servicio.repository";
 export class SupabaseServicioRepository implements ServicioRepositoryPort {
   constructor(private readonly delegate: ServicioRepositoryPort = new ServicioRepository()) {}
   listar(rango?: RangoPaginado, estado?: FiltroEstadoServicio): Promise<Paginado<OrdenServicioFila>> { return this.delegate.listar(rango, estado); }

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ListarClientes } from "@/cliente/application/use-cases/listar-clientes";
 import type { ClientePort } from "@/cliente/domain/ports/cliente";
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
-import type { ClienteConHistorial } from "@/lib/repositories";
+import type { ClienteConHistorial } from "@/cliente/infrastructure/persistence/cliente.repository";
 import type { ClienteRow } from "@/lib/supabase/types";
 import { ClienteService } from "@/cliente/application/use-cases/cliente.service";
 

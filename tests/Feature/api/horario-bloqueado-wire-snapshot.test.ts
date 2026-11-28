@@ -8,12 +8,14 @@ const estado = vi.hoisted(() => ({
   pendientes: vi.fn(), atender: vi.fn(), conflictos: vi.fn(), disponibilidad: vi.fn(),
   getUser: vi.fn(), requireAdmin: vi.fn(),
 }));
-vi.mock("@/application/use-cases", () => ({
+vi.mock("@/horario-bloqueado/application/use-cases/horario-bloqueado.service", () => ({
   HorarioBloqueadoService: class {
     recordatoriosAbastecimientoPendientes(...a: Parameters<HorarioBloqueadoService["recordatoriosAbastecimientoPendientes"]>) { return estado.pendientes(...a); }
     atenderRecordatorioAbastecimiento(...a: Parameters<HorarioBloqueadoService["atenderRecordatorioAbastecimiento"]>) { return estado.atender(...a); }
     conflictosDeBloqueo(...a: Parameters<HorarioBloqueadoService["conflictosDeBloqueo"]>) { return estado.conflictos(...a); }
   },
+}));
+vi.mock("@/cita/application/use-cases/cita.service", () => ({
   CitaService: class {
     disponibilidad(...a: Parameters<CitaService["disponibilidad"]>) { return estado.disponibilidad(...a); }
   },

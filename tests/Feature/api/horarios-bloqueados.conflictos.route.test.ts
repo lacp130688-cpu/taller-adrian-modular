@@ -7,7 +7,7 @@ const { bloqueoMock, getUserMock } = vi.hoisted(() => ({
   getUserMock: vi.fn(),
 }));
 
-vi.mock("@/application/use-cases", () => ({
+vi.mock("@/horario-bloqueado/application/use-cases/horario-bloqueado.service", () => ({
   HorarioBloqueadoService: class {
     constructor() {
       return bloqueoMock;

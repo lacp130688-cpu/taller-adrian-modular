@@ -10,10 +10,10 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { HorarioBloqueadoService } from "@/application/use-cases";
+import { HorarioBloqueadoService } from "@/horario-bloqueado/application/use-cases/horario-bloqueado.service";
 import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
 import { SupabaseCitasParaBloqueo } from "@/horario-bloqueado/infrastructure/repositories/supabase-citas-para-bloqueo.adapter";
-import { CitaRepository } from "@/infrastructure/persistence";
+import { CitaRepository } from "@/cita/infrastructure/persistence/cita.repository";
 import { noContent, ok } from "@/lib/utils/response";
 import { HorarioBloqueadoUpdateSchema } from "@/lib/validations";
 

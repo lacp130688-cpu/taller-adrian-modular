@@ -9,7 +9,7 @@ const { getUserMock, obtenerPorAuthUidMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/auth/get-user", () => ({ getUser: getUserMock }));
-vi.mock("@/lib/repositories", () => ({
+vi.mock("@/cliente/infrastructure/persistence/cliente.repository", () => ({
   ClienteRepository: class {
     obtenerPorAuthUid = obtenerPorAuthUidMock;
   },

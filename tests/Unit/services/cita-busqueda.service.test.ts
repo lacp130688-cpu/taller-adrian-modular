@@ -1,12 +1,10 @@
 import { describe, expect, it, vi, type Mock } from "vitest";
 
 import { CitaService, type BloqueosPuerto, type CitaPuerto, type ServiciosPuerto, type VehiculosPuerto } from "@/cita/application/use-cases/cita.service";
-import type {
-  CitaRepository,
-  HorarioBloqueadoRepository,
-  ServicioRepository,
-  VehiculoRepository,
-} from "@/lib/repositories";
+import type { CitaRepository } from "@/cita/infrastructure/persistence/cita.repository";
+import type { HorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/persistence/horario-bloqueado.repository";
+import type { ServicioRepository } from "@/servicio/infrastructure/persistence/servicio.repository";
+import type { VehiculoRepository } from "@/vehiculo/infrastructure/persistence/vehiculo.repository";
 
 // ---------------------------------------------------------------------------
 // Fakes: the service takes its repositories by constructor, so plain objects

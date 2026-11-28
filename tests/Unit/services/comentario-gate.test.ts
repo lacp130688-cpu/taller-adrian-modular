@@ -5,7 +5,7 @@ const estado = vi.hoisted(() => ({
   fila: null as null | { id: number; id_cliente: number; calificacion: number; comentario: string; created_at: string },
   crear: vi.fn(), eliminar: vi.fn(), listar: vi.fn(),
 }));
-vi.mock("@/lib/repositories", () => ({
+vi.mock("@/comentario/infrastructure/persistence/comentario.repository", () => ({
   ComentarioRepository: class {
     contarCitasAtendidasPorCliente() { return Promise.resolve(estado.citasAtendidas); }
     crear(data: unknown) { estado.crear(data); return Promise.resolve(estado.fila); }
@@ -14,6 +14,8 @@ vi.mock("@/lib/repositories", () => ({
     eliminar(id: number) { estado.eliminar(id); return Promise.resolve(true); }
     contar() { return Promise.resolve(0); }
   },
+}));
+vi.mock("@/cliente/infrastructure/persistence/cliente.repository", () => ({
   ClienteRepository: class { obtenerPorId() { return Promise.resolve(estado.cliente); } },
 }));
 import { ComentarioService } from "@/comentario/application/use-cases/comentario.service";

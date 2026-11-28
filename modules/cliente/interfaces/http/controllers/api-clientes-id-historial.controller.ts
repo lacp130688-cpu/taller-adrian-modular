@@ -12,7 +12,7 @@ import { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ClienteService } from "@/application/use-cases";
+import { ClienteService } from "@/cliente/application/use-cases/cliente.service";
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { ok } from "@/lib/utils/response";
 

@@ -5,7 +5,7 @@ import type { InventarioService } from "@/inventario/application/use-cases/inven
 const estado = vi.hoisted(() => ({
   getUser: vi.fn(), requireRole: vi.fn(), stock: vi.fn(), movimientos: vi.fn(),
 }));
-vi.mock("@/application/use-cases", () => ({
+vi.mock("@/inventario/application/use-cases/inventario.service", () => ({
   InventarioService: class {
     stockRepuesto(...a: Parameters<InventarioService["stockRepuesto"]>) { return estado.stock(...a); }
     listarMovimientos(...a: Parameters<InventarioService["listarMovimientos"]>) {

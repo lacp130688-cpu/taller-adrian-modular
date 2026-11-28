@@ -2,7 +2,10 @@
 import type { CitaConVehiculo, CitaConVehiculoOpcional, CitaFila, CitaInsert, CitaUpdate, CitaEstado, FiltroCitas, OrdenServicioFila, OrdenServicioInsert, Paginado } from "@/cita/domain/entities/cita";
 import type { VehiculoFila } from "@/vehiculo/domain/entities/vehiculo";
 import type { CitaRepositoryPort, LecturaBloqueosPort, LecturaServiciosPort, LecturaVehiculosPort, OrdenServicioPort } from "@/cita/domain/ports/cita";
-import { CitaRepository, HorarioBloqueadoRepository, ServicioRepository, VehiculoRepository } from "@/lib/repositories";
+import { CitaRepository } from "@/cita/infrastructure/persistence/cita.repository";
+import { HorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/persistence/horario-bloqueado.repository";
+import { ServicioRepository } from "@/servicio/infrastructure/persistence/servicio.repository";
+import { VehiculoRepository } from "@/vehiculo/infrastructure/persistence/vehiculo.repository";
 
 export class SupabaseCitaRepository implements CitaRepositoryPort { constructor(private readonly delegate: CitaRepositoryPort = new CitaRepository()) {}
   listar(filtro?: FiltroCitas): Promise<Paginado<CitaFila>> { return this.delegate.listar(filtro); }

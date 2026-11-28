@@ -22,9 +22,9 @@ import { NextRequest } from "next/server";
 
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { VehiculoService } from "@/application/use-cases";
+import { VehiculoService } from "@/vehiculo/application/use-cases/vehiculo.service";
 import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
-import { ClienteRepository } from "@/infrastructure/persistence";
+import { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
 import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
 import { parsePagination } from "@/lib/utils/pagination";
 import { created, ok } from "@/lib/utils/response";

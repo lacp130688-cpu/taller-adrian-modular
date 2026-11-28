@@ -6,7 +6,7 @@ import type {
   LecturaBloqueosPort,
 } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
 import { SupabaseHorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/repositories/supabase-horario-bloqueado.adapter";
-import type { CitaRepository } from "@/infrastructure/persistence";
+import type { CitaRepository } from "@/cita/infrastructure/persistence/cita.repository";
 import type { HorarioBloqueadoRow } from "@/lib/supabase/types";
 import {
   HorarioBloqueadoService,

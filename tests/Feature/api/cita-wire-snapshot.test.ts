@@ -5,7 +5,7 @@ const estado = vi.hoisted(() => ({
   alertas: vi.fn(), disponibilidad: vi.fn(), listar: vi.fn(), crear: vi.fn(), confirmar: vi.fn(),
   getUser: vi.fn(), requireAdmin: vi.fn(),
 }));
-vi.mock("@/application/use-cases", () => ({
+vi.mock("@/cita/application/use-cases/cita.service", () => ({
   CitaService: class {
     alertas(...a: Parameters<CitaService["alertas"]>) { return estado.alertas(...a); }
     disponibilidad(...a: Parameters<CitaService["disponibilidad"]>) { return estado.disponibilidad(...a); }

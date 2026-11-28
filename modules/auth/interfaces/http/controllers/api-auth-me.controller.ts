@@ -36,7 +36,7 @@ import { NextRequest } from "next/server";
 
 import { getClienteAutenticado } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ClienteRepository } from "@/lib/repositories";
+import { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
 import { ok } from "@/lib/utils/response";
 import { nombreCompletoPersona } from "@/lib/validations/reglas";
 

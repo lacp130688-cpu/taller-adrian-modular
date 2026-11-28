@@ -23,7 +23,7 @@
  */
 import { getUser } from "@/lib/auth/get-user";
 import { ApiError } from "@/lib/errors/api-error";
-import { ClienteRepository } from "@/lib/repositories";
+import { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
 import { nombreCompletoPersona } from "@/lib/validations/reglas";
 import type { UserRole } from "@/types/api";
 

@@ -19,7 +19,7 @@ import { z } from "zod";
 import { getUser } from "@/lib/auth/get-user";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/application/use-cases";
+import { CitaService } from "@/cita/application/use-cases/cita.service";
 import {
   SupabaseBloqueosParaCita,
   SupabaseCitaRepository,

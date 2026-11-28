@@ -19,7 +19,7 @@ import { NextRequest } from "next/server";
 
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { CitaService } from "@/application/use-cases";
+import { CitaService } from "@/cita/application/use-cases/cita.service";
 import {
   SupabaseBloqueosParaCita,
   SupabaseCitaRepository,

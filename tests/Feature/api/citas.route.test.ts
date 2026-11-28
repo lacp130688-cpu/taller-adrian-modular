@@ -7,7 +7,7 @@ const { citaMock, getUserMock } = vi.hoisted(() => ({
   getUserMock: vi.fn(),
 }));
 
-vi.mock("@/application/use-cases", () => ({
+vi.mock("@/cita/application/use-cases/cita.service", () => ({
   CitaService: class {
     constructor() {
       return citaMock;

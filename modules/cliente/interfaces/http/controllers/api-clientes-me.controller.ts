@@ -29,7 +29,7 @@ import { NextRequest } from "next/server";
 import { getClienteAutenticado, requireClienteActual } from "@/lib/auth/own";
 import { ApiError } from "@/lib/errors/api-error";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { ClienteService } from "@/application/use-cases";
+import { ClienteService } from "@/cliente/application/use-cases/cliente.service";
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { ok } from "@/lib/utils/response";
 import { ClienteUpdateSchema } from "@/lib/validations";

@@ -5,7 +5,7 @@ const estado = vi.hoisted(() => ({
   getUser: vi.fn(), requireAdmin: vi.fn(), listar: vi.fn(), crear: vi.fn(),
   costo: vi.fn(), consumos: vi.fn(), concluir: vi.fn(),
 }));
-vi.mock("@/application/use-cases", () => ({
+vi.mock("@/servicio/application/use-cases/servicio.service", () => ({
   ServicioService: class {
     listar(...a: Parameters<ServicioService["listar"]>) { return estado.listar(...a); }
     crear(...a: Parameters<ServicioService["crear"]>) { return estado.crear(...a); }

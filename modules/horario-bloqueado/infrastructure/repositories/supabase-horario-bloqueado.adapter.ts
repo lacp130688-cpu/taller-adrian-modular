@@ -15,7 +15,7 @@ import type {
   HorarioBloqueadoRepositoryPort,
   LecturaBloqueosPort,
 } from "@/horario-bloqueado/domain/ports/horario-bloqueado";
-import { HorarioBloqueadoRepository } from "@/lib/repositories";
+import { HorarioBloqueadoRepository } from "@/horario-bloqueado/infrastructure/persistence/horario-bloqueado.repository";
 
 export class SupabaseHorarioBloqueadoRepository
   implements HorarioBloqueadoRepositoryPort, LecturaBloqueosPort

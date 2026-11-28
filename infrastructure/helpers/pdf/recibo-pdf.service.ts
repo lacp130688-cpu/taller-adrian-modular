@@ -20,7 +20,10 @@
 import { PDFDocument, StandardFonts, rgb, type Color, type PDFFont, type PDFPage } from "pdf-lib";
 
 import { ApiError } from "@/lib/errors/api-error";
-import { CitaRepository, ClienteRepository, ServicioRepository, StorageRepository, pathFromPublicUrl } from "@/lib/repositories";
+import { CitaRepository } from "@/cita/infrastructure/persistence/cita.repository";
+import { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
+import { ServicioRepository } from "@/servicio/infrastructure/persistence/servicio.repository";
+import { StorageRepository, pathFromPublicUrl } from "@/infrastructure/persistence/storage.repository";
 import { nombreCompletoPersona } from "@/lib/validations/reglas";
 
 export class ReciboPdfService {

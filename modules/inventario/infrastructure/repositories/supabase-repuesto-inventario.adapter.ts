@@ -6,7 +6,8 @@
  */
 import type { FiltroMovimientos, Paginado, RangoPaginado, RepuestosConLedger, RepuestoFila, RepuestoInsert, RepuestoUpdate, TipoRepuesto, MovimientoFila, MovimientoInsert } from "@/inventario/domain/entities/repuesto-inventario";
 import type { InventarioRepositoryPort, LecturaInventarioPort, LecturaRepuestosPort, RepuestoRepositoryPort } from "@/inventario/domain/ports/repuesto-inventario";
-import { InventarioRepository, RepuestoRepository } from "@/lib/repositories";
+import { InventarioRepository } from "@/inventario/infrastructure/persistence/inventario.repository";
+import { RepuestoRepository } from "@/inventario/infrastructure/persistence/repuesto.repository";
 
 export class SupabaseRepuestoRepository
   implements RepuestoRepositoryPort, LecturaRepuestosPort

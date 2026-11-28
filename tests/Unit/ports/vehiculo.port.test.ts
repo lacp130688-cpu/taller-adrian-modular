@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { BuscarVehiculos } from "@/vehiculo/application/use-cases/buscar-vehiculos";
 import type { AlmacenamientoFotosPort, VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
-import type { ClienteRepository } from "@/infrastructure/persistence";
+import type { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
 import { SupabaseAlmacenamientoFotos } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo-fotos.adapter";
 import { SupabaseVehiculoRepository } from "@/vehiculo/infrastructure/repositories/supabase-vehiculo.adapter";
-import type { VehiculoConHistorial } from "@/lib/repositories";
+import type { VehiculoConHistorial } from "@/vehiculo/infrastructure/persistence/vehiculo.repository";
 import type { VehiculoRow } from "@/lib/supabase/types";
 import type { VehiculoPuerto } from "@/vehiculo/application/use-cases/vehiculo.service";
 import { VehiculoService } from "@/vehiculo/application/use-cases/vehiculo.service";

@@ -13,7 +13,7 @@ import type {
   RangoPaginado,
 } from "@/cliente/domain/entities/cliente";
 import type { ClientePort } from "@/cliente/domain/ports/cliente";
-import { ClienteRepository, type ClienteConHistorial } from "@/lib/repositories";
+import { ClienteRepository, type ClienteConHistorial } from "@/cliente/infrastructure/persistence/cliente.repository";
 
 type ClientePuerto = ClientePort<Omit<ClienteConHistorial, "cliente">>;
 

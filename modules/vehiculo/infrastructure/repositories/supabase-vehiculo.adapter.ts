@@ -12,7 +12,7 @@ import type {
   VehiculoUpdate,
 } from "@/vehiculo/domain/entities/vehiculo";
 import type { VehiculoRepositoryPort } from "@/vehiculo/domain/ports/vehiculo";
-import { VehiculoRepository, type VehiculoConHistorial } from "@/lib/repositories";
+import { VehiculoRepository, type VehiculoConHistorial } from "@/vehiculo/infrastructure/persistence/vehiculo.repository";
 
 type Puerto = VehiculoRepositoryPort<Omit<VehiculoConHistorial, "vehiculo">>;
 

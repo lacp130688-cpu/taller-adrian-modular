@@ -7,7 +7,7 @@ const estado = vi.hoisted(() => ({
   getUser: vi.fn(),
   requireClienteId: vi.fn(),
 }));
-vi.mock("@/application/use-cases", () => ({
+vi.mock("@/vehiculo/application/use-cases/vehiculo.service", () => ({
   VehiculoService: class {
     listar(...args: Parameters<VehiculoService["listar"]>) {
       return estado.listar(...args);

@@ -1,7 +1,7 @@
 /** Forwards photo operations to Storage; path and bucket rules stay there. */
 import type { SubidaFoto } from "@/vehiculo/domain/entities/vehiculo";
 import type { AlmacenamientoFotosPort } from "@/vehiculo/domain/ports/vehiculo";
-import { StorageRepository } from "@/lib/repositories";
+import { StorageRepository } from "@/infrastructure/persistence/storage.repository";
 
 export class SupabaseAlmacenamientoFotos implements AlmacenamientoFotosPort {
   constructor(private readonly delegate: AlmacenamientoFotosPort = new StorageRepository()) {}

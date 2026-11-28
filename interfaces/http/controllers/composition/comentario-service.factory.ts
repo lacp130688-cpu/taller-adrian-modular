@@ -4,7 +4,7 @@
  * Every call builds a fresh service with a fresh repository pair, preserving
  * the module-scoped identity of each consumer.
  */
-import { ComentarioService } from "@/application/use-cases";
+import { ComentarioService } from "@/comentario/application/use-cases/comentario.service";
 import { SupabaseClienteRepository } from "@/cliente/infrastructure/repositories/supabase-cliente.repository";
 import { SupabaseComentarioRepository } from "@/comentario/infrastructure/repositories/supabase-comentario.adapter";
 

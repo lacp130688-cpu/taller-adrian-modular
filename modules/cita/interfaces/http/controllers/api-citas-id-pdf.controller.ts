@@ -16,7 +16,7 @@ import { isAdmin } from "@/lib/auth/permissions";
 import { requireClienteId } from "@/lib/auth/own";
 import { handleApiError } from "@/lib/errors/error-handler";
 import { cargarLogoPng } from "@/lib/pdf/logo";
-import { CitaService } from "@/application/use-cases";
+import { CitaService } from "@/cita/application/use-cases/cita.service";
 import {
   SupabaseBloqueosParaCita,
   SupabaseCitaRepository,

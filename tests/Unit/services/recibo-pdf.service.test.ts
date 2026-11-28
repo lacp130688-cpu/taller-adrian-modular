@@ -10,13 +10,10 @@ import {
 
 import { ApiError } from "@/lib/errors/api-error";
 import { ReciboPdfService } from "@/infrastructure/helpers/pdf/recibo-pdf.service";
-import type {
-  CitaConVehiculo,
-  CitaRepository,
-  ClienteRepository,
-  ServicioRepository,
-  StorageRepository,
-} from "@/lib/repositories";
+import type { CitaConVehiculo, CitaRepository } from "@/cita/infrastructure/persistence/cita.repository";
+import type { ClienteRepository } from "@/cliente/infrastructure/persistence/cliente.repository";
+import type { ServicioRepository } from "@/servicio/infrastructure/persistence/servicio.repository";
+import type { StorageRepository } from "@/infrastructure/persistence/storage.repository";
 
 // ---------------------------------------------------------------------------
 // Helpers
