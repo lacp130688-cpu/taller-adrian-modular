@@ -4,7 +4,7 @@
  * They mirror the persisted rows without importing Supabase or the legacy
  * data-access tree. The adapter keeps them in sync with the concrete repository.
  */
-export type { Paginado, RangoPaginado } from "@/cliente/domain/entities/cliente";
+export type { Paginado, RangoPaginado } from "@/domain/api";
 
 /** Kinds of agenda block, mirroring the database CHECK constraint. */
 export type TipoBloqueo = "GENERAL" | "ABASTECIMIENTO";

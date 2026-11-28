@@ -4,8 +4,8 @@
  * They mirror the persisted rows without importing Supabase or the legacy
  * data-access tree. The adapter keeps them in sync with the concrete repositories.
  */
-import type { Paginado, RangoPaginado } from "@/cliente/domain/entities/cliente";
-export type { Paginado, RangoPaginado } from "@/cliente/domain/entities/cliente";
+import type { Paginado, RangoPaginado } from "@/domain/api";
+export type { Paginado, RangoPaginado } from "@/domain/api";
 
 /** Catalogue categories, mirroring the database CHECK constraint. */
 export type TipoRepuesto =

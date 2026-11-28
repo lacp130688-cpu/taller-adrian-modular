@@ -6,7 +6,7 @@
  */
 import type { CitaFila, OrdenServicioFila } from "@/cita/domain/entities/cita";
 import type { ConsumoConRepuestoFila } from "@/servicio/domain/entities/servicio";
-export type { Paginado, RangoPaginado } from "@/cliente/domain/entities/cliente";
+export type { Paginado, RangoPaginado } from "@/domain/api";
 
 /** Persisted vehicle row. */
 export interface VehiculoFila {

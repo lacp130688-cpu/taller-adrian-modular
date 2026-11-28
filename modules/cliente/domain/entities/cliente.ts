@@ -66,4 +66,4 @@ export interface ClienteConHistorial {
   consumos: ConsumoConRepuestoFila[];
 }
 
-export type { Paginado, RangoPaginado } from "@/types/api";
+export type { Paginado, RangoPaginado } from "@/domain/api";
