@@ -1,8 +1,10 @@
 /** Review contracts consumed by the service; signatures mirror `ComentarioRepository`. */
+import type { ClienteFila } from "@/cliente/domain/entities/cliente";
 import type { ComentarioFila, ComentarioInsert, ComentarioRow, FiltroComentarios, Paginado } from "@/comentario/domain/entities/comentario";
-import type { ClientePort } from "@/cliente/domain/ports/cliente";
-/** Customer names come from the existing customer port, not a new read view. */
-export type LecturaClientesPort = Pick<ClientePort, "obtenerPorId">;
+/** Customer names needed to render public review author labels. */
+export interface LecturaClientesPort {
+  obtenerPorId(id: number): Promise<Pick<ClienteFila, "nombres" | "apellidos"> | null>;
+}
 export interface ComentarioRepositoryPort {
   listarPublicos(filtro?: FiltroComentarios): Promise<Paginado<ComentarioFila>>;
   contar(): Promise<number>;
