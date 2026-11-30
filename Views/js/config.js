@@ -11,7 +11,7 @@
  *
  * Si algún día cambia la URL del backend, este es el único lugar del frontend.
  */
-window.API_BASE_URL = 'https://taller-adrian-api-mvc.lacp130688.workers.dev';
+window.API_BASE_URL = 'https://taller-adrian-modular-api.lacp130688.workers.dev';
 
 // Config pública de Supabase (anon key es pública por diseño; usada para
 // flujos como recuperación de contraseña en el navegador).

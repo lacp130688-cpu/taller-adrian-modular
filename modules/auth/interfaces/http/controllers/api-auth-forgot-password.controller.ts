@@ -33,7 +33,7 @@ function frontendBaseUrl(): string {
     process.env.PUBLIC_FRONTEND_URL;
   const base = typeof configured === "string" && configured.trim().length > 0
     ? configured.trim().replace(/\/+$/, "")
-    : "https://taller-adrian.lacp130688.workers.dev";
+    : "https://taller-adrian-modular.lacp130688.workers.dev";
   return base;
 }
 
