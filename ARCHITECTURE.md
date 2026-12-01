@@ -198,3 +198,58 @@ En el camino de regreso, los errores se normalizan mediante el manejo de errores
 - Mantener contratos HTTP existentes.
 - Preferir cambios pequeños y verificables.
 - Documentar decisiones arquitectónicas relevantes en `openspec/decisions/`.
+
+## 10. Patrones, paradigma y stack tecnológico
+
+### 10.1 Patrones de diseño aplicados
+
+| Patrón | Dónde se aplica |
+|---|---|
+| **Repository** | Obligatorio para abstraer Supabase. Los casos de uso dependen de puertos; los adaptadores viven en `modules/*/infrastructure/`. |
+| **Ports & Adapters (Hexagonal)** | Selectivo, en módulos con lógica de negocio compleja (`cita`, `inventario`, `servicio`). |
+| **Vertical Slice** | Organización por capacidad de negocio en `modules/*`, no por capa técnica global. |
+| **Shared Kernel** | Código transversal neutro en `domain/`, `application/`, `infrastructure/`, `interfaces/` y `config/`. |
+| **Composition Root / Factory** | `modules/*/interfaces/http/controllers/composition/`: arma casos de uso con sus adaptadores concretos. |
+| **DTO + Mapper** | Traducción request/response sin filtrar detalles de infraestructura al dominio. |
+| **Error Handler + Mapper HTTP** | Normalización de errores y respuestas en `infrastructure/core/errors/` e `interfaces/http/errors/`. |
+| **Value Objects / reglas puras** | Encapsulan invariantes de dominio donde aportan claridad. |
+
+### 10.2 Paradigma de programación
+
+- **Orientado a objetos** en TypeScript: clases, interfaces, puertos e inyección manual por constructor.
+- **Programación funcional** de forma parcial: helpers puros y transformaciones sin efectos secundarios.
+- **Tipado estático** como red de seguridad en tiempo de compilación.
+- **UI declarativa/imperativa clásica** en JavaScript estático (`Views/`), sin framework reactivo.
+
+No es funcional puro ni reactivo: es OOP pragmática con separación estricta de capas.
+
+### 10.3 Tecnologías seleccionadas
+
+| Área | Tecnología |
+|---|---|
+| Lenguaje | TypeScript 5 |
+| Framework API | Next.js 14.2.35 (App Router) |
+| UI base del framework | React 18 (dependencia de Next; la UI real es estática) |
+| Datos y autenticación | `@supabase/supabase-js` 2.x |
+| Validación | `zod` |
+| Generación de PDF | `pdf-lib` |
+| Pruebas | Vitest 4 + jsdom |
+| Calidad | ESLint + `eslint-config-next` |
+| Build y despliegue | OpenNext Cloudflare 1.15 + Wrangler 4 |
+| Edge Functions | Deno (Supabase Functions) |
+
+### 10.4 Infraestructura tecnológica
+
+| Componente | Detalle |
+|---|---|
+| API Worker | `taller-adrian-modular-api` — Next.js/OpenNext sobre Cloudflare Workers. |
+| Assets Worker | `taller-adrian-modular` — sirve `Views/` como frontend estático. |
+| Cloudflare KV | `RATE_LIMIT_KV` para rate limiting. |
+| Base de datos | Supabase Postgres (persistencia). |
+| Autenticación | Supabase Auth (identidad y sesiones). |
+| Archivos | Supabase Storage (fotos y binarios). |
+| Edge Functions | Supabase Functions sobre Deno. |
+| Configuración | `config/wrangler.api.jsonc`, `config/assets.wrangler.jsonc` y variantes de staging. |
+| Secretos | Variables de Wrangler (`wrangler secret put`); nunca versionados. |
+| Repositorio | GitHub (`taller-adrian-modular`, privado). |
+| Entorno local | Next.js en `:3000` y servidor estático sobre `Views/` en `:8080`. |
