@@ -1,61 +1,65 @@
-# Ejecución local en Visual Studio Code
+# Ejecución local (Visual Studio Code)
 
-## Despliegue de staging (en vivo)
+Guía para ejecutar Taller Adrián en entorno local.
 
-Esta copia se despliega por separado del sistema original. No se tocó producción.
+## 1. Abrir la carpeta correcta
 
-- Frontend: https://taller-adrian-mvc.lacp130688.workers.dev
-- API: https://taller-adrian-api-mvc.lacp130688.workers.dev
-- Source: https://github.com/lacp130688-cpu/taller-adrian-mvc (private)
+Abre `D:\Edit\taller-adrian-mvc\src` en VS Code. Esta es la raíz del proyecto.
 
-Los Workers de staging se despliegan con `config/staging.api.wrangler.jsonc` y `config/staging.view.wrangler.jsonc`. Como `--config` apunta dentro de `config/`, Wrangler resuelve `main`, `assets.directory` y `$schema` relativos a esa carpeta; de ahí los prefijos `../`.
-
-## 1. Abra la carpeta correcta
-
-Abra **`D:\Edit\taller-adrian-mvc\src`** en VS Code: es la raíz del proyecto. La carpeta superior `taller-adrian-mvc` solo contiene `src/`.
-
-> Visual Studio Code es el editor adecuado aquí. El IDE completo de Visual Studio está pensado para .NET/C++ y no ejecuta Next.js de forma nativa.
+> Visual Studio Code es el editor adecuado. Visual Studio (IDE completo) está orientado a .NET/C++ y no es el flujo natural para Next.js.
 
 ## 2. Requisitos previos
 
-- Node.js 18.17+ (en esta máquina: v24.19.0, correcto) y npm.
-- Las dependencias ya están instaladas: `node_modules` es un directorio real en la raíz del proyecto. Ejecute `npm install` solo si lo elimina.
-- `.env` ya contiene las claves reales de Supabase. No lo incluya en commits ni lo comparta.
+- Node.js 18.17+ y npm.
+- Dependencias instaladas (`npm install` si falta `node_modules`).
+- Archivo `.env` con las variables necesarias. No lo incluyas en commits ni lo compartas.
 
-## 3. Apunte el frontend a la API LOCAL (un archivo)
+## 3. Apuntar el frontend a la API local
 
-La base URL de la API se define una sola vez en `Views/js/config.js`, que se carga antes de `js/api.js` en todas las páginas; no hay configuración inline por página. Actualmente, `Views/js/config.js:14` apunta a la API desplegada en Cloudflare. Cambie esa única línea por:
+La URL base de la API se define en `Views/js/config.js`. Para desarrollo local, cambia:
 
 ```js
 window.API_BASE_URL = 'http://localhost:3000';
 ```
 
-Deje `SUPABASE_URL` y cualquier valor VAPID como están. Para volver a producción más adelante, restaure en este archivo la URL original de `workers.dev`.
+Para volver al despliegue modular, restaura:
 
-## 4. Inicie los dos servidores (dos terminales)
+```js
+window.API_BASE_URL = 'https://taller-adrian-modular-api.lacp130688.workers.dev';
+```
 
-Terminal 1: API (Next.js, puerto 3000). Desde la raíz del proyecto:
+No modifiques claves públicas de Supabase ni valores VAPID salvo que sea necesario.
+
+## 4. Iniciar servidores
+
+### Terminal 1 — API (Next.js, puerto 3000)
+
+Desde la raíz del proyecto:
 
 ```bash
 npm run dev
 ```
 
-Terminal 2: View Worker estático (puerto 8080). Desde la raíz del proyecto:
+### Terminal 2 — Frontend estático (puerto 8080)
+
+Desde la raíz del proyecto:
 
 ```bash
 cd Views
 npx serve .
 ```
 
-Abra **http://localhost:8080** en el navegador. El registro, el inicio de sesión, las citas, el inventario y el panel de administración provienen del sitio estático; todas las llamadas a `/api/*` van a la API local en el puerto 3000.
+Abre `http://localhost:8080` en el navegador. El frontend estático consume la API local en `http://localhost:3000`.
 
-Alternativa para la terminal 2: instale la extensión de VS Code "Live Server", haga clic derecho en `Views/index.html` → "Open with Live Server".
+Alternativa: extensión "Live Server" de VS Code sobre `Views/index.html`.
 
 ## 5. Primer administrador
 
-El registro público solo crea usuarios `CLIENTE`. El primer administrador se crea mediante `POST /api/auth/bootstrap-admin`, que requiere `ADMIN_BOOTSTRAP_TOKEN` en `.env`. Esa variable **no** está configurada en el `.env` actual, así que el endpoint responde 503; este es el estado estable previsto. Si necesita crear un administrador en local, añada el token de forma temporal, llame al endpoint y luego retírelo.
+El registro público crea usuarios `CLIENTE`. El primer administrador se crea con `POST /api/auth/bootstrap-admin` y requiere `ADMIN_BOOTSTRAP_TOKEN` en `.env`.
 
-## 6. Verificación de la pila (opcional)
+Si el endpoint responde 503, falta configurar `ADMIN_BOOTSTRAP_TOKEN`. Para usarlo en local: define el token temporalmente, llama al endpoint y retíralo después.
+
+## 6. Verificación opcional
 
 Desde la raíz del proyecto:
 
@@ -66,11 +70,12 @@ npm run test:api
 npm run build
 ```
 
-`npm run build` + `npm start` son para el build de producción; use `npm run dev` para el desarrollo local.
+Para desarrollo usa `npm run dev`. `npm run build` + `npm start` son para flujo de producción.
 
 ## 7. Problemas frecuentes
 
-- **El frontend muestra datos de producción** → se omitió el paso 3; `config.js` sigue apuntando a `workers.dev`.
-- **Error de CORS en el navegador** → confirme que la terminal de la API esté activa en el puerto 3000 y que `config.js` indique `localhost:3000`. En desarrollo local, CORS tiene como valor predeterminado `*`.
-- **`MODULE_NOT_FOUND`** → `node_modules` se eliminó o es una unión (junction); reinstale con `npm install` en la raíz del proyecto.
-- **Puerto ocupado** → cambie a `npx serve -l 8081 .` (nada más; la API sigue en 3000).
+- **El frontend muestra datos del despliegue**: revisa `Views/js/config.js`; probablemente sigue apuntando a Workers.
+- **Error CORS**: confirma que la API local esté activa en el puerto 3000 y que `API_BASE_URL` sea `http://localhost:3000`.
+- **`MODULE_NOT_FOUND`**: reinstala dependencias con `npm install`.
+- **Puerto ocupado**: usa `npx serve -l 8081 .` para la UI; la API sigue en 3000.
+- **Warning de `getCloudflareContext` en dev**: puede aparecer en local; revisa `next.config.mjs` si se quiere inicializar OpenNext para dev. No es regresión del cleanup arquitectónico.

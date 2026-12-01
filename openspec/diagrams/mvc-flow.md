@@ -1,52 +1,43 @@
-# Flujo de solicitudes MVC
+# Flujo de solicitudes
 
-**Las capas MVC son la estructura de primer nivel en `app/`; `src/` es solo el adaptador del framework Next.js.** Todas las llamadas `/api/*` pasan por el adaptador delgado de rutas antes de llegar al controlador que contiene el código original del manejador.
+Este documento describe el flujo vigente de una solicitud `/api/*` en la arquitectura modular.
 
-| Carpeta del diagrama | Ubicación real |
-|----------------------|----------------|
-| `Views/` | `app/Views/` — el View Worker estático de 56 archivos, no páginas React. Derivado del frontend original; 8 recursos sin referencias eliminados y 4 botones de auth/hero/citas con relleno simétrico; todas las funcionalidades, ids, etiquetas y hooks de JS permanecen sin cambios. La paridad funcional se verificó con la suite completa de pruebas y la compilación. |
-| `Middleware/` | `app/Middleware/middleware.ts`, al que se accede mediante el adaptador `app/src/middleware.ts`. |
-| `routes/` | `app/src/app/api/**/route.ts` — el enrutador de Next.js, el equivalente técnico de `routes/web.php`. |
-| `Controllers/`, `Services/`, `Models/`, `Core/`, `Helpers/` | `app/<layer>/`. |
-
-## Ruta rápida
-
-1. `app/Views/` envía `fetch` con `Authorization: Bearer <JWT>` y `Content-Type: application/json`.
-2. `app/src/middleware.ts` reexporta el middleware de CORS y de limitación de velocidad de `app/Middleware/middleware.ts`.
-3. El adaptador reexporta el `GET`, `POST`, `PATCH` o `DELETE` del controlador.
-4. La envoltura de respuesta la producen las utilidades compartidas.
-
-## Detalles
+## Flujo
 
 ```mermaid
 sequenceDiagram
-  participant V as worker de Views
-  participant MW as Middleware
-  participant R as adaptador route.ts
-  participant C as Controlador
-  participant S as Servicio
-  participant M as repositorio del modelo
+  participant B as Navegador/Cliente
+  participant R as app/api/**/route.ts
+  participant C as Controller (módulo)
+  participant U as Caso de uso (application)
+  participant P as Puerto (domain)
+  participant A as Repositorio/Adaptador (infrastructure)
   participant DB as Supabase
 
-  V->>MW: /api/* (Authorization JWT)
-  MW->>MW: cabeceras CORS, limitación de velocidad por ventana fija
-  MW->>R: despacho de Next.js
-  R->>C: manejador reexportado
-  C->>S: entrada validada
-  S->>M: llamada al repositorio
-  M->>DB: PostgREST / Auth / Storage
-  DB-->>M: filas o error
-  M-->>S: datos tipados
-  S-->>C: resultado de dominio
-  C-->>R: respuesta de éxito o error
-  R-->>V: envoltura JSON
+  B->>R: HTTP /api/*
+  R->>C: reexporta handler
+  C->>C: parsea request, auth, validación de entrada
+  C->>U: ejecuta caso de uso
+  U->>P: llama puerto
+  P->>A: implementación concreta
+  A->>DB: consulta/mutación
+  DB-->>A: datos/error
+  A-->>U: resultado de dominio/aplicación
+  U-->>C: resultado
+  C-->>B: JSON { success, data/error, message? }
 ```
 
-## Lista de verificación
+## Reglas del flujo
 
-- [ ] Las comprobaciones de autenticación permanecen en los controladores y en las utilidades de Core.
-- [ ] Las formas de las respuestas no han cambiado desde la fase 1.
+- `app/api/**/route.ts` no contiene lógica de negocio; son adaptadores finos.
+- Los controladores viven en `modules/<modulo>/interfaces/http/controllers/`.
+- Los casos de uso viven en `modules/<modulo>/application/use-cases/`.
+- Los puertos viven en `modules/<modulo>/domain/ports/`.
+- Los repositorios/adaptadores viven en `modules/<modulo>/infrastructure/`.
+- Los errores se normalizan con el manejo compartido en `infrastructure/core/errors/` e `interfaces/http/errors/`.
 
-## Siguiente paso
+## Referencias
 
-Abra `app/Controllers/api-citas.controller.ts` como controlador representativo.
+- `../../ARCHITECTURE.md`
+- `architecture.md`
+- `../api/endpoints.md`

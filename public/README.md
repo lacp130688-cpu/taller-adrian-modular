@@ -1,12 +1,12 @@
 # Assets públicos
 
-**`src/` es la raíz del proyecto y usa un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`).** Los assets públicos del navegador los sirve el worker independiente `Views/`. La carpeta `public/` contiene solo los assets estáticos de Next.js para esta API.
+Los assets públicos del navegador los sirve el worker independiente `Views/`. La carpeta `public/` contiene solo los assets estáticos que necesita la API Next.js/OpenNext. La arquitectura vigente está descrita en `../ARCHITECTURE.md`.
 
 | Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
-| `Views/` | `Views/` — el View Worker estático de 97 archivos rastreados, no páginas React. Derivado del frontend original; 8 assets sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada por pruebas y build. |
-| `src/` | raíz del repositorio: `app/` (enrutador, equivalente técnico de `routes/web.php`), `domain/`, `application/`, `infrastructure/`, `interfaces/`, `modules/` y `middleware.ts`. |
-| `public/` | `public/` — assets de Next.js para el worker de la API. |
+| `Views/` | `Views/` — frontend estático servido por Cloudflare Assets Worker. |
+| Raíz del proyecto | `app/`, `modules/`, `domain/`, `application/`, `infrastructure/`, `interfaces/`, `config/` | Estructura modular vigente. |
+| `public/` | `public/` — assets estáticos de la API Next.js. |
 
 ## Ruta rápida
 

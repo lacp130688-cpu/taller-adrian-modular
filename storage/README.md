@@ -1,13 +1,13 @@
 # Marcadores de Storage
 
-**`src/` es la raíz del proyecto y usa un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`).** Los Cloudflare Workers no tienen sistema de archivos escribible, por lo que `logs/` y `sessions/` son marcadores lógicos, no almacenamiento en tiempo de ejecución; `cache/` guarda además el build info incremental de TypeScript. La persistencia real de archivos la gestiona Supabase Storage mediante `infrastructure/persistence/storage.repository.ts`.
+Los Cloudflare Workers no tienen sistema de archivos escribible, por lo que `logs/` y `sessions/` son marcadores lógicos, no almacenamiento en tiempo de ejecución; `cache/` guarda además el build info incremental de TypeScript. La persistencia real de archivos la gestiona Supabase Storage mediante `infrastructure/persistence/storage.repository.ts`. La arquitectura vigente está descrita en `../ARCHITECTURE.md`.
 
 | Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
-| `Models/` | `infrastructure/persistence/` — acceso a repositorios de Supabase Storage. |
-| `routes/` | `app/api/**/route.ts` — 50 adaptadores delgados, el equivalente técnico de `routes/web.php`. |
-| `Views/` | `Views/` — View Worker estático de 97 archivos rastreados, no páginas React. Derivado del frontend original; 8 assets sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada por pruebas y build. |
-| `storage/` | `storage/` — esta carpeta, sin cambios. |
+| Persistencia de archivos | `infrastructure/persistence/storage.repository.ts` | Acceso a Supabase Storage. |
+| Adaptadores HTTP | `app/api/**/route.ts` | 50 adaptadores finos; contrato congelado. |
+| Frontend | `Views/` | Frontend estático servido por Cloudflare Assets Worker. |
+| Storage local | `storage/` | Marcadores y caché de build; no datos de runtime. |
 
 ## Ruta rápida
 

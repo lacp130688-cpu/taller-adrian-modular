@@ -1,13 +1,13 @@
 # Base de datos
 
-**`src/` es la raíz del proyecto y usa un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`).** La fuente de verdad del esquema sigue siendo `database/migrations/`. Esta carpeta documenta dónde viven las fuentes del esquema y conserva un marcador vacío `seeders/`; los archivos SQL de siembra puntuales que antes estaban en la raíz del proyecto se eliminaron de esta copia.
+La fuente de verdad del esquema sigue siendo `database/migrations/`. La arquitectura vigente es el monolito modular descrito en `../ARCHITECTURE.md`. Esta carpeta documenta las fuentes de esquema, funciones, scripts y marcadores de base de datos.
 
 | Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
-| `Models/` | `infrastructure/persistence/` — acceso a repositorios; tipos de fila en `infrastructure/core/supabase/types.ts` y entidades en `domain/` y `modules/*/domain/`. |
-| `routes/` | `app/api/**/route.ts` — 50 adaptadores delgados, el equivalente técnico de `routes/web.php`. |
-| `Views/` | `Views/` — View Worker estático de 97 archivos rastreados, no páginas React. Derivado del frontend original; 8 assets sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada por pruebas y build. |
-| `database/` | `database/` — esta carpeta, sin cambios. |
+| Acceso a datos | `infrastructure/persistence/` y `modules/*/infrastructure/persistence/` | Repositorios y persistencia; tipos de fila en `infrastructure/core/supabase/types.ts`. |
+| Adaptadores HTTP | `app/api/**/route.ts` | 50 adaptadores finos; contrato congelado. |
+| Frontend | `Views/` | Frontend estático servido por Cloudflare Assets Worker. |
+| Base de datos | `database/` | Migraciones, funciones, scripts y documentación. |
 
 ## Ruta rápida
 

@@ -364,44 +364,33 @@ erDiagram
 flowchart TB
   Navegador["Navegador"]
 
-  subgraph ViewsLayer["Views/ - Worker estático de assets, no páginas React"]
-    Views["Views/"]
+  subgraph ViewsLayer["Views/ - Frontend estático"]
+    Views["Assets HTML/CSS/JS"]
   end
 
-  subgraph SrcLayer["src/ - adaptadores del framework"]
-    MiddlewareAdapter["src/middleware.ts"]
-    Router["src/app/api/**/route.ts"]
+  subgraph ApiLayer["API Worker - Next.js/OpenNext"]
+    RouteAdapters["app/api/**/route.ts\nAdaptadores finos"]
+    Controllers["modules/*/interfaces/http/controllers"]
+    UseCases["modules/*/application/use-cases"]
+    Ports["modules/*/domain/ports"]
+    Repos["modules/*/infrastructure/repositories + persistence"]
+    Shared["Shared Kernel\ndomain/, application/, infrastructure/, interfaces/"]
   end
 
-  subgraph MiddlewareLayer["Middleware/ y Core/"]
-    Middleware["Middleware/middleware.ts"]
-    RateLimit["Core/rate-limit.ts"]
-    KV["RATE_LIMIT_KV"]
-  end
-
-  subgraph MVC["Capas MVC en la raíz de app/"]
-    Controllers["Controllers/"]
-    Services["Services/"]
-    Models["Models/"]
-    Core["Core/"]
-    Helpers["Helpers/"]
-  end
-
-  Supabase["Supabase<br/>Postgres + Auth + Storage"]
+  Supabase["Supabase\nPostgres + Auth + Storage"]
+  KV["RATE_LIMIT_KV"]
 
   Navegador -->|"HTML/CSS/JS"| Views
-  Views -->|"fetch /api/*"| MiddlewareAdapter
-  MiddlewareAdapter -->|"reexporta"| Middleware
-  Middleware -->|"aplica"| RateLimit
-  RateLimit -->|"usa"| KV
-  MiddlewareAdapter -->|"despacha"| Router
-  Router -->|"reexporta"| Controllers
-  Controllers -->|"delega"| Services
-  Services -->|"usa"| Models
-  Models -->|"PostgREST"| Supabase
-  Core -->|"soporte"| Controllers
-  Core -->|"soporte"| Services
-  Helpers -->|"soporte"| Services
+  Navegador -->|"fetch /api/*"| RouteAdapters
+  RouteAdapters --> Controllers
+  Controllers --> UseCases
+  UseCases --> Ports
+  Repos -.implementa.-> Ports
+  Repos --> Supabase
+  Controllers -.usa.-> Shared
+  UseCases -.usa.-> Shared
+  Repos -.usa.-> Shared
+  Shared --> KV
 ```
 
 ## Secuencia: inicio de sesión con sesión única

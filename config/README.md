@@ -1,12 +1,12 @@
 # Política de configuración
 
-**Decisión: `src/` es un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`), que supera a ADR 001 y conserva lo que sigue vigente.** La configuración vive en `config/`, con los archivos de nombre fijo en la raíz del repositorio, porque npm, Next.js, Wrangler y la CLI de OpenNext los resuelven desde el directorio actual. `taller-adrian-mvc/` contiene solo `src/`. Las capas compartidas `domain/`, `application/`, `infrastructure/` e `interfaces/` están en la raíz, al igual que `modules/` y `app/api/` (50 adaptadores `route.ts`). Los servicios y controladores por rebanada viven en `modules/*/application/use-cases/` y `modules/*/interfaces/http/controllers/`. Las antiguas carpetas `routes/` y `vendor/` se eliminaron.
+**Decisión:** la configuración vive en `config/` y en archivos de nombre fijo en la raíz del proyecto, porque npm, Next.js, Wrangler y la CLI de OpenNext los resuelven desde el directorio actual. La arquitectura vigente es el **monolito modular por funcionalidades (Vertical Slice)** descrito en `../ARCHITECTURE.md` y los ADR 002/003. Las capas compartidas `domain/`, `application/`, `infrastructure/` e `interfaces/`, junto con `modules/` y `app/api/` (50 adaptadores `route.ts`), forman la estructura activa.
 
 | Carpeta del diagrama | Ubicación real |
 |----------------|---------------|
 | `Controllers/`, `Models/`, `Services/`, `Core/`, `Helpers/`, `Middleware/` | `modules/*/interfaces/http/controllers/`, `infrastructure/persistence/`, `modules/*/application/use-cases/`, `infrastructure/core/`, `infrastructure/helpers/` e `interfaces/http/middleware/` — equivalencia actual por capa. |
 | `domain/`, `application/`, `infrastructure/`, `interfaces/`, `config/` | raíz del repositorio — capas del monolito modular (ADR 002). |
-| `Views/` | `Views/` — View Worker estático de 97 archivos rastreados, no páginas React. |
+| `Views/` | `Views/` — frontend estático servido por Cloudflare Assets Worker, no páginas React. |
 | `routes/` | `app/api/**/route.ts` — 50 adaptadores delgados, sin cambios de URL. |
 | `src/` | raíz del repositorio: `app/`, capas compartidas, `modules/`, `Views/` y `middleware.ts`. |
 
@@ -14,11 +14,11 @@ Esto no implica que no haya archivos del framework: npm, Next.js, Wrangler, Vite
 
 ## Ruta rápida
 
-1. Ejecute todos los comandos desde la raíz del repositorio (`taller-adrian-mvc/src/`).
-2. Modifique la configuración de Next.js o TypeScript en `next.config.mjs` o `tsconfig.json`.
-3. Modifique la configuración del API Worker en `config/wrangler.api.jsonc`; el `wrangler.jsonc` de la raíz solo sirve como nombre de descubrimiento.
-4. Modifique el destino de OpenNext en `config/open-next.config.ts`; el archivo de la raíz es una reexportación de tres líneas.
-5. Modifique la detección de pruebas en `config/vitest.backend.config.mjs` o `config/vitest.view.config.mjs`.
+1. Ejecuta todos los comandos desde la raíz del proyecto.
+2. Modifica la configuración de Next.js o TypeScript en `next.config.mjs` o `tsconfig.json`.
+3. Modifica la configuración del API Worker en `config/wrangler.api.jsonc`; el `wrangler.jsonc` de la raíz es un symlink relativo de descubrimiento.
+4. Modifica el destino de OpenNext en `config/open-next.config.ts`; el archivo de la raíz es una reexportación de tres líneas.
+5. Modifica la detección de pruebas en `config/vitest.backend.config.mjs` o `config/vitest.view.config.mjs`.
 
 ## Detalles
 
@@ -51,7 +51,7 @@ Los diagramas de OpenSpec usan nombres de configuración conceptuales. Esta pila
 
 ## Verificación
 
-Ejecute estos desde la raíz del repositorio (`taller-adrian-mvc/src/`):
+Ejecuta estos comandos desde la raíz del proyecto:
 
 ```bash
 .\node_modules\.bin\tsc.cmd --noEmit

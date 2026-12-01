@@ -1,6 +1,6 @@
 # Supabase Edge Functions
 
-Funciones de procesos críticos del backend de Taller Adrian. Hablan el **mismo contrato de respuesta** que la API REST de Next.js en `app/src/app/api/**`, de modo que un cliente no puede distinguir por la forma de la respuesta qué transporte respondió.
+Funciones de procesos críticos del backend de Taller Adrián en Supabase Edge Functions. Hablan el **mismo contrato de respuesta** que la API REST en `app/api/**`, de modo que un cliente no puede distinguir por la forma de la respuesta qué transporte respondió.
 
 | Contrato | Forma |
 | --- | --- |
@@ -27,7 +27,7 @@ supabase --version
 ## Desarrollo local
 
 ```bash
-# desde la raíz del proyecto (app/)
+# desde la raíz del proyecto
 supabase start          # inicia la pila local de Supabase (requiere Docker)
 supabase functions serve
 ```

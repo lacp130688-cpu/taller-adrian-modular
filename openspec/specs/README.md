@@ -1,6 +1,8 @@
 # Notas sobre funcionalidades implementadas
 
-**`src/` es un monolito modular por capas según ADR 002 (`openspec/decisions/002-modular-monolith.md`), que supera a ADR 001 conservando lo vigente.** Estas notas describen comportamientos que ya existen en el código. No son requisitos nuevos. Los controladores y servicios mencionados a continuación están en `modules/*/interfaces/http/controllers/` y `modules/*/application/use-cases/`; la terminación histórica `src/domain` y `src/application` corresponde hoy a las carpetas `domain/` y `application/` de la raíz, con adaptadores en `infrastructure/` y fachadas en `interfaces/http/`; `app/api/**/route.ts` es el enrutador de Next.js (el equivalente técnico de `routes/web.php`), y `Views/` es el View Worker estático derivado del frontend original; 97 archivos rastreados, 8 recursos sin referencias eliminados, 4 botones simetrizados, ids/etiquetas/hooks sin cambios; paridad verificada mediante pruebas y compilación; no son páginas React.
+Estas notas describen comportamientos que ya existen en el código. La arquitectura vigente es el monolito modular por funcionalidades (Vertical Slice) descrito en `../../ARCHITECTURE.md` y los ADR 002/003.
+
+Los controladores viven en `modules/*/interfaces/http/controllers/`, los casos de uso en `modules/*/application/use-cases/`, y `app/api/**/route.ts` contiene adaptadores finos con contrato congelado. `Views/` es el frontend estático servido por Cloudflare Assets Worker.
 
 ## Ruta rápida
 
@@ -20,8 +22,8 @@
 ## Lista de verificación
 
 - [ ] Cada funcionalidad tiene una referencia a un controlador, un puerto o un servicio.
-- [ ] No se añadió ningún comportamiento durante la reestructuración MVC ni la modularización por capas.
-- [ ] Las respuestas HTTP siguen siendo byte-estables y el guard de dependencias permanece activo.
+- [ ] No se añadió comportamiento nuevo durante refactors arquitectónicos.
+- [ ] Las respuestas HTTP mantienen el contrato esperado y las guardas de dependencias permanecen activas.
 
 ## Siguiente paso
 
