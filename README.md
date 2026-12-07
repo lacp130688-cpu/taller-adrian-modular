@@ -2,6 +2,8 @@
 
 Sistema web para la gestión de un taller mecánico automotriz.
 
+**Dirección del sistema:** https://taller-adrian-modular.lacp130688.workers.dev
+
 ## Arquitectura
 
 El proyecto implementa un **monolito modular organizado por funcionalidades (Vertical Slice)**, con un **Shared Kernel** para capacidades transversales, aplicando **Clean Architecture** y principios de **Arquitectura Hexagonal (Ports & Adapters)** de forma selectiva en los módulos con lógica de negocio compleja, y el **Patrón Repositorio** de forma obligatoria para abstraer el acceso a Supabase.
